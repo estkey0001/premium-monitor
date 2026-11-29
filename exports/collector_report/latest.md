@@ -1,6 +1,6 @@
 # Collector Quality Report
 
-生成日時: 2026-11-28 20:43:05 UTC+09:00
+生成日時: 2026-11-29 20:55:39 UTC+09:00
 
 ## サマリ
 
@@ -198,13 +198,9 @@
 | ps5_pro | tsutaya | SKIP | not_supported |
 | iphone16pro256 | kaitori_shouten | FAILED | product_not_listed |
 
-## 価格変動一覧 (3件)
+## 価格変動一覧 (0件)
 
-| 商品 | 店舗 | 前回 | 今回 | 変化率 |
-|------|------|------|------|--------|
-| airpods_pro3 | kaitori_shouten | ¥32,500 | ¥31,500 | ↓3.1% |
-| gr4 | kaitori_shouten | ¥205,000 | ¥200,000 | ↓2.4% |
-| switch2 | kaitori_shouten | ¥54,400 | ¥54,200 | ↓0.4% |
+（前回との変動なし）
 
 ## ⚠️ suspicious_price 一覧 (1件)
 

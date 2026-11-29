@@ -2,7 +2,7 @@
   "schema": 1,
   "type": "RESEARCH_SUMMARY",
   "audience": "public_aggregate",
-  "generated_at": "2026-11-28T22:31:54+09:00",
+  "generated_at": "2026-11-29T22:44:19+09:00",
   "description": "調査候補の集計（件数だけ）。個別の候補（商品・価格・価格差・売却先）は公開しない。確定の利益ではない",
   "research_candidate_count": 4,
   "positive_raw_spread_count": 5,
@@ -131,7 +131,7 @@
     "unreachable_sources": 4,
     "not_implemented_sources": 11,
     "sources_with_active_lottery": 6,
-    "lottery_events_found": 26,
+    "lottery_events_found": 24,
     "source_classes": {
       "WORKING": 12,
       "IMPLEMENTED_BUT_BLOCKED": 2,
@@ -142,15 +142,15 @@
   },
   "tcg_working_sources": 12,
   "tcg_funnel": {
-    "raw_announcements": 46,
-    "parsed_events": 44,
+    "raw_announcements": 44,
+    "parsed_events": 42,
     "review_required": 2,
-    "rejected": 215,
-    "active_lotteries": 26,
+    "rejected": 216,
+    "active_lotteries": 24,
     "sources_with_gap": 11,
     "sources_truncated": 0,
-    "detail_candidates": 42,
-    "detail_fetched": 42,
+    "detail_candidates": 40,
+    "detail_fetched": 40,
     "skipped_due_to_limit": 0,
     "skipped_ended": 0,
     "sources_list_ok": 16,
@@ -170,22 +170,22 @@
     "fully_dated": 1
   },
   "tcg_priority": {
-    "DEADLINE_SOON": 0,
-    "ACTIVE_LOTTERY": 3,
+    "DEADLINE_SOON": 3,
+    "ACTIVE_LOTTERY": 0,
     "PREORDER_OPEN": 0,
     "FIRST_COME": 0,
     "RESTOCK": 0,
     "UPCOMING": 0
   },
   "tcg_fast_lane": {
-    "events_measured": 45,
+    "events_measured": 43,
     "median_application_duration_hours": 72.0,
-    "median_age_at_observation_hours": 310.0,
+    "median_age_at_observation_hours": 334.2,
     "windows_under_24h_at_observation": 39,
-    "observed_after_half_window": 42,
+    "observed_after_half_window": 40,
     "tolerated_age_at_observation_hours_p25": 30.0,
     "suggested_max_detection_interval_hours": 30,
-    "date_precision_events": 25
+    "date_precision_events": 23
   },
   "research_signals": {
     "new_release_candidates": 0,
@@ -193,7 +193,7 @@
     "supply_pressure_candidates": 0,
     "buyback_rising_candidates": 0,
     "positive_spread_candidates": 0,
-    "active_tcg_priority": 1,
+    "active_tcg_priority": 3,
     "stock_unknown_not_counted": 0,
     "momentum_observed": 334,
     "momentum_new_observation": 0,
@@ -201,7 +201,7 @@
     "momentum_not_comparable": 0
   },
   "tcg_profit_dense": {
-    "active_tcg_priority": 1,
+    "active_tcg_priority": 3,
     "tcg_new_release": 0,
     "tcg_limited": 0,
     "tcg_supply_pressure": 3,
@@ -227,13 +227,13 @@
   "operator_queue_counts": {
     "queue_build_failed": 0,
     "queue_count": 7,
-    "urgent_count": 0,
-    "high_count": 3,
+    "urgent_count": 1,
+    "high_count": 2,
     "medium_count": 0,
     "low_count": 4,
     "candidates_considered": 7,
-    "urgent_all": 0,
-    "high_all": 3,
+    "urgent_all": 1,
+    "high_all": 2,
     "medium_all": 0,
     "low_all": 4,
     "stale_demoted": 3,
@@ -301,7 +301,7 @@
     "UNKNOWN": 0
   },
   "tcg_detection_simulation": {
-    "events_measured": 45,
+    "events_measured": 43,
     "latency_hours": 8.4,
     "h24_missed": 0.0,
     "h24_lost_half": 2.5,

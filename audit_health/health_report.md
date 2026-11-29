@@ -1,6 +1,6 @@
 # Profit Health Dashboard
 
-生成: 2026-11-28 22:31 JST
+生成: 2026-11-29 22:44 JST
 
 ## Health Score: **50.5 / 100**
 

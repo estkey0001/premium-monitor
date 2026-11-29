@@ -93,6 +93,38 @@ def test_deploy_check_898_detects_the_free_text_section_in_pages(tmp_path, monke
     assert r["level"] == "error" and "docs/index.html" in r["message"]
 
 
+def test_deploy_check_898_detects_the_free_text_section_in_archived_lps(tmp_path, monkeypatch):
+    """過去の LP（docs/archive・exports/lp/daily）に原文の欄が戻ったら #898 が失敗する。旧デザインの CSS の名前（.tcg-elig）だけなら失敗しない。"""
+    import scripts.deploy_check as dc
+    monkeypatch.setattr(dc, "PROJECT_ROOT", tmp_path)
+    clean = "<style>.tcg-elig{font-size:.8rem}</style><dl><dt>応募期間</dt><dd>11/4 〜 11/15</dd></dl>"
+    for d in ("docs/archive", "exports/lp/daily"):
+        (tmp_path / d).mkdir(parents=True)
+        (tmp_path / d / "2026-11-27_A.html").write_text(clean, encoding="utf-8")
+    [r] = dc._check_tcg_lottery_public_text()
+    assert r["level"] == "ok", r
+    leaks = ("<dt>条件の詳細（公式の告知より）</dt><dd>x</dd>", '<details class="tcg-elig"><summary>応募条件の原文</summary>x</details>',
+             '<div class="tcg-verify">支払方法: x</div>', "<dt>応募条件</dt><dd>支払い: x</dd>",
+             '<div class="tcg-row"><span>お届け</span><b>発送予定 x</b></div>')
+    for d in ("docs/archive", "exports/lp/daily"):
+        for leak in leaks:
+            f = tmp_path / d / "2026-10-01.html"
+            f.write_text(clean + leak, encoding="utf-8")
+            [r] = dc._check_tcg_lottery_public_text()
+            assert r["level"] == "error" and f"{d}/2026-10-01.html" in r["message"], (d, leak)
+            f.unlink()
+
+
+def test_archive_markers_match_the_redaction_script():
+    """#898 の過去の LP の目印は、原文を外すスクリプトの残りの目印（RESIDUAL_MARKERS）と同じ（旧デザインの要素の目印を足しただけ）。"""
+    import importlib.util
+    import scripts.deploy_check as dc
+    spec = importlib.util.spec_from_file_location("redact", ROOT / "scripts" / "redact_archive_free_text.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert set(dc.ARCHIVE_FREE_TEXT_MARKERS) == set(m.RESIDUAL_MARKERS) | {'class="tcg-elig"'}
+
+
 def test_product_name_source_separates_master_names_from_announcement_headlines():
     assert public_event({**EV, "product_id": "pkm-a", "product_match": "exact"})["product_name_source"] == "master"
     assert public_event({**EV, "product_id": None, "product_match": "none"})["product_name_source"] == "announcement"

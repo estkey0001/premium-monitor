@@ -9849,9 +9849,14 @@ def check_tcg_premium_basis(items: list, min_samples: int) -> list[str]:
     return bad
 
 
+ARCHIVE_FREE_TEXT_MARKERS = ("条件の詳細（公式の告知より）", "応募条件の原文", "支払い:", "支払い：", "支払方法:", "支払方法：", "発送予定",
+                             "本人認証済み枠", 'class="tcg-elig"')
+
+
 def _check_tcg_lottery_public_text() -> list[dict]:
     """#898: 公開の抽選 JSON（lotteries.json の items・latest.json の lotteries）に、応募条件の原文（eligibility_text）・
-    支払い方法の原文・条件の根拠の行（quote）・other_conditions が入っていないか（src/tcg/lottery/public.py の出口を通っているか）。"""
+    支払い方法の原文・条件の根拠の行（quote）・other_conditions が入っていないか（src/tcg/lottery/public.py の出口を通っているか）。
+    公開ページ（HOME・TCG の 2 ページ）と過去の LP（docs/archive・exports/lp/daily）に、原文の欄が無いか。"""
     import json as _j
     from src.tcg.lottery.public import leaked_fields
     bad: list[str] = []
@@ -9877,6 +9882,14 @@ def _check_tcg_lottery_public_text() -> list[dict]:
             for mk in ("条件の詳細（公式の告知より）", "tcg-elig", "応募条件の原文", "支払い: ", "支払い："):
                 if mk in ht:
                     html_bad.append(f"docs/{name}: 応募条件・支払いの原文の欄（{mk}）がある")
+    # 過去の LP（docs/archive は Pages で配信、exports/lp/daily は公開リポジトリ）にも原文の欄を戻さない。
+    # 目印は scripts/redact_archive_free_text.py の RESIDUAL_MARKERS と同じ。旧デザインは CSS の名前（.tcg-elig）ではなく要素で見る
+    for d in (PROJECT_ROOT / "docs" / "archive", PROJECT_ROOT / "exports" / "lp" / "daily"):
+        for hp in sorted(d.glob("*.html")) if d.is_dir() else []:
+            ht = hp.read_text(encoding="utf-8", errors="replace")
+            hit = [mk for mk in ARCHIVE_FREE_TEXT_MARKERS if mk in ht]
+            if hit:
+                html_bad.append(f"{hp.relative_to(PROJECT_ROOT)}: 応募条件・支払い・発送の原文の欄（{hit[0]}）がある")
     bad += html_bad
     ok = not bad
     return [{"level": "ok" if ok else "error", "check": "tcg_lottery_public_text",

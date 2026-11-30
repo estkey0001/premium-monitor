@@ -1,4 +1,4 @@
-# データ取得品質レポート（2026-11-29 22:44 JST）
+# データ取得品質レポート（2026-12-01 00:25 JST）
 
 ## 取得成功率
 - 全対象店舗数: 16
@@ -47,20 +47,20 @@
 - r5ii: 100.0%
 
 ## 連続失敗店舗（2回以上）
-- 2ndstreet: 279回連続
-- bookoff: 279回連続
-- dosupara: 279回連続
-- geo_mobile: 279回連続
-- hardoff: 279回連続
-- janpara: 279回連続
-- pasoko: 279回連続
-- sofmap: 279回連続
-- surugaya: 279回連続
-- tsutaya: 279回連続
-- iosys: 212回連続
-- netoff: 139回連続
-- geo: 71回連続
-- mobile_ichiban: 3回連続
+- 2ndstreet: 280回連続
+- bookoff: 280回連続
+- dosupara: 280回連続
+- geo_mobile: 280回連続
+- hardoff: 280回連続
+- janpara: 280回連続
+- pasoko: 280回連続
+- sofmap: 280回連続
+- surugaya: 280回連続
+- tsutaya: 280回連続
+- iosys: 213回連続
+- netoff: 140回連続
+- geo: 72回連続
+- mobile_ichiban: 4回連続
 
 ## 改善優先順位（required店舗）
 1. iosys（失敗6 / http_403）

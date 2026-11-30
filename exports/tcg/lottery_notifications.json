@@ -51,30 +51,5 @@
     "lot-64952d7e929e:deadline_24h": "suppressed:2026-11-29T22:22:02.280355+09:00",
     "lot-64952d7e929e:deadline_6h": "2026-11-29T22:22:02.280355+09:00"
   },
-  "candidates": [
-    {
-      "lottery_id": "lot-628d2001a832",
-      "milestone": "deadline_6h",
-      "label": "締切6時間前",
-      "fires_at": "2026-11-29T17:59:00+09:00",
-      "tcg": "POKEMON",
-      "product_name": "ロケット団の栄光 1BOX 抽選販売 ※同時購入不可",
-      "retailer": "福福トレカ",
-      "entry_url": null,
-      "source_url": "https://pokemon.fukufukutoreka.com/lottery/31",
-      "message": "ロケット団の栄光 1BOX 抽選販売 ※同時購入不可（福福トレカ） 締切6時間前"
-    },
-    {
-      "lottery_id": "lot-64952d7e929e",
-      "milestone": "deadline_6h",
-      "label": "締切6時間前",
-      "fires_at": "2026-11-29T17:59:00+09:00",
-      "tcg": "ONE_PIECE",
-      "product_name": "プレミアムカードコレクション -熊本県スペシャル-",
-      "retailer": "ONE PIECE 麦わらストア",
-      "entry_url": null,
-      "source_url": "https://www.mugiwara-store.com/news/3169/",
-      "message": "プレミアムカードコレクション -熊本県スペシャル-（ONE PIECE 麦わらストア） 締切6時間前"
-    }
-  ]
+  "candidates": []
 }

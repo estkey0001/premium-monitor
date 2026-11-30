@@ -1,7 +1,3 @@
-# アラートレポート — 2026-11-29 22:44 JST
+# アラートレポート — 2026-12-01 00:25 JST
 
-- 合計: 6 件（High: 2 / Medium: 0 / Low: 4）
-
-## 🔴 High Priority
-- [lottery_closing_soon] **RICOH GR IV HDF**: 抽選締め切り間近: RICOH GR IV HDF — 受付終了: 2026-11-30 (13時間後)
-- [lottery_closing_soon] **RICOH GR IV**: 抽選締め切り間近: RICOH GR IV — 受付終了: 2026-11-30 (13時間後)
+- 合計: 4 件（High: 0 / Medium: 0 / Low: 4）

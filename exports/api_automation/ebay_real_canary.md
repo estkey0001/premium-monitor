@@ -1,6 +1,6 @@
 # eBay Real API Canary
 
-> 生成: 2026-11-29 22:44 JST
+> 生成: 2026-12-01 00:25 JST
 
 ## Verdict: **EBAY_PENDING_CONFIGURATION**  (real_api_called=False, mode=not_executed)
 

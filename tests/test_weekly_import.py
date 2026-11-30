@@ -138,6 +138,29 @@ def test_import_appends_without_touching_existing_rows_and_is_idempotent(tmp_pat
     assert r2["duplicates_skipped"] == 1 and not r2["applied"] and p.read_bytes() == after
     ev, errs = M.load_manual_lotteries(p)
     assert not errs and len(ev) == 2
+
+
+def test_import_tcg_writes_no_notes_to_the_public_csv_but_keeps_other_columns_and_matching(tmp_path):
+    """週次の取り込み（import_tcg）が一時 CSV へ実際に追記する経路で、notes（運用メモ）を空にする。
+    ほかの列は取り込みが作った行のまま書き、店・URL・締切日での重複の照合は 2 回目の実行でも効く。改行は元の CSV（CRLF）に合わせる。"""
+    p = _csv_with(tmp_path, "POKEMON,既存の行,POKEMON_CENTER_ONLINE,PCO,LOTTERY,false,,,,2026-10-02T12:00:00+09:00,2026-10-05T16:59:00+09:00,,,,,,x,false,,,,,,,https://www.pokemoncenter-online.com/news/?id=1,2026-10-01T00:00:00+09:00,test,\r\n")
+    before = p.read_bytes()
+    research = {"events": [_ev()]}
+    items = W.finalize_tcg(research, [], now=NOW, covered=set(), collectors=set())
+    expected = W.csv_row_for(items[0]["effective"], items[0]["classification"], now=NOW)
+    assert expected["notes"]                                                    # 取り込みが作る行にはメモがある（結果には残る）
+    r1 = W.import_tcg(research, now=NOW, csv_path=p, apply=True)
+    assert r1["applied"] and len(r1["verified"]) == 1
+    raw = p.read_bytes()
+    assert raw.startswith(before) and raw.count(b"\r\n") == 3 and raw.count(b"\n") == 3      # 既存の行はそのまま・改行は CRLF
+    rows = list(csv.DictReader(p.open(encoding="utf-8", newline="")))
+    added = rows[-1]
+    assert list(added) == list(M.CSV_COLUMNS) and added["notes"] == ""
+    assert {k: v for k, v in added.items() if k != "notes"} == {k: str(expected[k] if expected[k] is not None else "") for k in M.CSV_COLUMNS if k != "notes"}
+    r2 = W.import_tcg(research, now=NOW, csv_path=p, apply=True)               # 店・URL・締切日の照合で重複を足さない
+    assert r2["duplicates_skipped"] == 1 and not r2["applied"] and p.read_bytes() == raw
+    ev, errs = M.load_manual_lotteries(p)
+    assert not errs and len(ev) == 2 and expected["notes"] not in (ev[1].get("notes") or [])   # 取り込みの定型の注意は付くが、運用メモは入らない
     new = [e for e in ev if e["retailer"] == "CARD_LABO"][0]
     assert new["verified"] is False and new["confidence"] == "medium" and new["source_type"] == M.SRC_MANUAL
 

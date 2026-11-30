@@ -7,6 +7,7 @@
 - price_text（価格の行の原文。「お一人様 1BOX：5,760円」等。金額は retail_price・price_unit の値として出す）
 - shipping_period（発送時期の原文）
 - conditions の quote（根拠の行）と other_conditions（条件の行の原文）
+- notes（手動台帳のメモ・取り込みや統合が足す注意。公開ページの表示にも判定にも使っていない。出所を確かめていない文を含むので出さない）
 構造化した値（conditions の value・期間・金額・期限・上限、真偽値の項目、日程、URL）は出す。
 告知の件名（product_name・announcements の title・lottery_sources.json の discovered_titles）は、商品と告知を識別する見出しとして
 出している（発見の処理が lottery_sources.json を読む）。件名を出すかどうかは人の判断待ち（HANDOFF）。
@@ -26,6 +27,8 @@ def public_event(ev: dict) -> dict:
     for k in PRIVATE_FREE_TEXT:
         if k in out:
             out[k] = None
+    if "notes" in out:
+        out["notes"] = []
     if "conditions" in out:
         out["conditions"] = strip_quotes(out.get("conditions") if isinstance(out.get("conditions"), dict) else {})
     # 商品名の出どころ: 商品マスターと完全一致（master）か、店舗の告知の見出しから取った名前（announcement）か
@@ -41,6 +44,8 @@ def public_events(evs: Iterable[dict]) -> list[dict]:
 def leaked_fields(ev: dict) -> list[str]:
     """公開してはいけない項目が入っていれば、その名前（deploy-check・テスト用）。"""
     bad = [k for k in PRIVATE_FREE_TEXT if ev.get(k)]
+    if ev.get("notes"):
+        bad.append("notes")
     c = ev.get("conditions")
     if isinstance(c, dict):
         if c.get("other_conditions"):

@@ -457,7 +457,7 @@ def import_tcg(research: dict, *, now: datetime, csv_path: Path = M.MANUAL_CSV, 
         buf = io.StringIO()
         w = csv.DictWriter(buf, fieldnames=M.CSV_COLUMNS, lineterminator="\n")
         for r in new_rows:
-            w.writerow(r)
+            w.writerow(M.public_csv_row(r))          # 公開の CSV には notes（運用メモ）を書かない
         with open(csv_path, "ab") as f:
             if raw and not raw.endswith(nl):
                 f.write(nl)

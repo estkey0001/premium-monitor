@@ -40,6 +40,12 @@ CSV_COLUMNS = (
     "verified_by", "notes",
 )
 
+def public_csv_row(row: dict) -> dict:
+    """公開リポジトリの台帳（MANUAL_CSV）に書く行。notes（運用メモ・取り込みの実行時刻）は公開の CSV に書かない（列は残して空にする）。
+    メモは呼び出し側の結果（週次の取り込みの new_rows など）にそのまま残る。"""
+    return {**row, "notes": ""}
+
+
 # 公式とみなすドメイン（メーカー / 小売の公式サイト）
 OFFICIAL_DOMAINS: tuple[str, ...] = (
     "pokemon-card.com", "pokemoncenter-online.com", "pokemon.co.jp",

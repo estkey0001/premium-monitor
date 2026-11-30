@@ -734,7 +734,7 @@ def write_all(state: dict, research_dir: Path, *, export_dir: Path = EXPORT_DIR,
         buf = io.StringIO()
         w = csv.DictWriter(buf, fieldnames=M.CSV_COLUMNS, lineterminator="\n")
         for r in rows:
-            w.writerow(r)
+            w.writerow(M.public_csv_row(r))          # 公開の CSV には notes（運用メモ・実行時刻）を書かない
         with open(csv_path, "ab") as f:
             if raw and not raw.endswith(nl):
                 f.write(nl)

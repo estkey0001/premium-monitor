@@ -507,10 +507,7 @@
       "status": "WINNER_PURCHASE_PERIOD",
       "conflict": false,
       "conflict_fields": {},
-      "notes": [
-        "一次情報: store_primary_domain（https://www.sanyodo.co.jp/news/evt_20261104-20261115）の内容を週次リサーチで転記。人の確認は未了。 ページに時刻の記載が無い項目（application_start・application_end・winner_announcement・purchase_start・purchase_end）は、開始 00:00・終了 23:59 とみなした。",
-        "公式告知の内容を転記したデータです（人による確認待ち）。必ず公式ページで日程をご確認ください"
-      ],
+      "notes": [],
       "lottery_id": "lot-41c27235f03d",
       "merged_count": 1,
       "deadline_countdown": null,
@@ -2187,9 +2184,7 @@
       "status": "UNKNOWN",
       "conflict": false,
       "conflict_fields": {},
-      "notes": [
-        "既存の TCG 監視（ニュース解析）から取得した抽選です"
-      ],
+      "notes": [],
       "lottery_id": "lot-254cf087ec70",
       "merged_count": 1,
       "deadline_countdown": null,
@@ -2262,9 +2257,7 @@
       "status": "UNKNOWN",
       "conflict": false,
       "conflict_fields": {},
-      "notes": [
-        "既存の TCG 監視（ニュース解析）から取得した抽選です"
-      ],
+      "notes": [],
       "lottery_id": "lot-7a09b9acf5bd",
       "merged_count": 1,
       "deadline_countdown": null,
@@ -2682,10 +2675,7 @@
       "status": "ENDED",
       "conflict": false,
       "conflict_fields": {},
-      "notes": [
-        "日程は PCO 告知内の画像（各種の期間詳細 20260929.png）を目視で転記。希望小売価格は告知に記載が無いため空欄。PCO は CI から HTTP 403 のため自動取得できない",
-        "公式告知の内容を転記したデータです（人による確認待ち）。必ず公式ページで日程をご確認ください"
-      ],
+      "notes": [],
       "lottery_id": "lot-21256a997b4b",
       "merged_count": 1,
       "deadline_countdown": null,
@@ -2764,10 +2754,7 @@
       "status": "ENDED",
       "conflict": false,
       "conflict_fields": {},
-      "notes": [
-        "日程は PCO 告知内の画像（各種の期間詳細 20260929.png）を目視で転記。希望小売価格は告知に記載が無いため空欄。PCO は CI から HTTP 403 のため自動取得できない",
-        "公式告知の内容を転記したデータです（人による確認待ち）。必ず公式ページで日程をご確認ください"
-      ],
+      "notes": [],
       "lottery_id": "lot-b711d800e519",
       "merged_count": 1,
       "deadline_countdown": null,
@@ -4029,10 +4016,7 @@
       "status": "ENDED",
       "conflict": false,
       "conflict_fields": {},
-      "notes": [
-        "一次情報: store_primary_domain（https://www.suruga-ya.jp/blog/?q=pokeka_chusen261105.html）の内容を週次リサーチで転記。人の確認は未了。 ページに時刻の記載が無い項目（winner_announcement・purchase_start・purchase_end）は、開始 00:00・終了 23:59 とみなした。",
-        "公式告知の内容を転記したデータです（人による確認待ち）。必ず公式ページで日程をご確認ください"
-      ],
+      "notes": [],
       "lottery_id": "lot-4143345ff4d3",
       "merged_count": 1,
       "deadline_countdown": null,

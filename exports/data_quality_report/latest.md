@@ -1,4 +1,4 @@
-# データ取得品質レポート（2026-12-01 00:25 JST）
+# データ取得品質レポート（2026-12-02 07:46 JST）
 
 ## 取得成功率
 - 全対象店舗数: 16
@@ -11,7 +11,7 @@
 - 今回成功率: 28.8%
 - 変化: 0.0pt（横ばい）
 - 7日移動平均: 29.2%
-- 主要失敗理由 TOP5: http_403 12, product_not_listed 8, rate_limited_429 6, robots_unreachable 4, price_not_found 4
+- 主要失敗理由 TOP5: http_403 12, product_not_listed 8, rate_limited_429 6, robots_unreachable 6, price_not_found 4
 
 ## 店舗別成功率（低い順）
 - 2ndstreet（optional）: 0%（OK 0/失敗 4・http_403）
@@ -25,7 +25,7 @@
 - mobile_ichiban: 0%（OK 0/失敗 5・product_not_listed）
 - netoff（optional）: 0%（OK 0/失敗 4・price_not_found）
 - pasoko（optional）: 0%（OK 0/失敗 2・product_not_listed）
-- sofmap（optional）: 0%（OK 0/失敗 2・service_unavailable）
+- sofmap（optional）: 0%（OK 0/失敗 2・robots_unreachable）
 
 ## 商品別成功率
 - ps5_pro: 0.0%
@@ -47,20 +47,20 @@
 - r5ii: 100.0%
 
 ## 連続失敗店舗（2回以上）
-- 2ndstreet: 280回連続
-- bookoff: 280回連続
-- dosupara: 280回連続
-- geo_mobile: 280回連続
-- hardoff: 280回連続
-- janpara: 280回連続
-- pasoko: 280回連続
-- sofmap: 280回連続
-- surugaya: 280回連続
-- tsutaya: 280回連続
-- iosys: 213回連続
-- netoff: 140回連続
-- geo: 72回連続
-- mobile_ichiban: 4回連続
+- 2ndstreet: 281回連続
+- bookoff: 281回連続
+- dosupara: 281回連続
+- geo_mobile: 281回連続
+- hardoff: 281回連続
+- janpara: 281回連続
+- pasoko: 281回連続
+- sofmap: 281回連続
+- surugaya: 281回連続
+- tsutaya: 281回連続
+- iosys: 214回連続
+- netoff: 141回連続
+- geo: 73回連続
+- mobile_ichiban: 5回連続
 
 ## 改善優先順位（required店舗）
 1. iosys（失敗6 / http_403）
@@ -71,11 +71,10 @@
 - http_403: 12件
 - product_not_listed: 8件
 - rate_limited_429: 6件
-- robots_unreachable: 4件
+- robots_unreachable: 6件
 - price_not_found: 4件
 - http_404: 4件
 - not_supported: 4件
-- service_unavailable: 2件
 - site_blocked: 2件
 - suspicious_rejected: 1件
 

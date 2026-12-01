@@ -49,7 +49,34 @@
     "lot-628d2001a832:deadline_24h": "suppressed:2026-11-29T22:22:02.280355+09:00",
     "lot-628d2001a832:deadline_6h": "2026-11-29T22:22:02.280355+09:00",
     "lot-64952d7e929e:deadline_24h": "suppressed:2026-11-29T22:22:02.280355+09:00",
-    "lot-64952d7e929e:deadline_6h": "2026-11-29T22:22:02.280355+09:00"
+    "lot-64952d7e929e:deadline_6h": "2026-11-29T22:22:02.280355+09:00",
+    "lot-947ae7ebd7fb:lottery_open": "2026-12-02T07:24:33.766169+09:00",
+    "lot-02b878edb5bd:lottery_open": "2026-12-02T07:24:33.766169+09:00"
   },
-  "candidates": []
+  "candidates": [
+    {
+      "lottery_id": "lot-947ae7ebd7fb",
+      "milestone": "lottery_open",
+      "label": "抽選開始",
+      "fires_at": "2026-12-01T12:00:00+09:00",
+      "tcg": "POKEMON",
+      "product_name": "拡張パック「ニンジャスピナー」",
+      "retailer": "ホビーステーション",
+      "entry_url": null,
+      "source_url": "https://www.hbst.net/?p=412264",
+      "message": "拡張パック「ニンジャスピナー」（ホビーステーション） 抽選開始"
+    },
+    {
+      "lottery_id": "lot-02b878edb5bd",
+      "milestone": "lottery_open",
+      "label": "抽選開始",
+      "fires_at": "2026-12-01T12:00:00+09:00",
+      "tcg": "POKEMON",
+      "product_name": "ポケモンカードゲームMEGA 拡張パック二種（再販）",
+      "retailer": "ホビーステーション",
+      "entry_url": null,
+      "source_url": "https://www.hbst.net/?p=412264",
+      "message": "ポケモンカードゲームMEGA 拡張パック二種（再販）（ホビーステーション） 抽選開始"
+    }
+  ]
 }

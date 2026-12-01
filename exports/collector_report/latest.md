@@ -1,6 +1,6 @@
 # Collector Quality Report
 
-生成日時: 2026-11-30 22:36:59 UTC+09:00
+生成日時: 2026-12-02 06:00:25 UTC+09:00
 
 ## サマリ
 
@@ -55,7 +55,7 @@
 
 | 商品 | 成功店舗数 | 目標 | 達成 | 平均価格 | 最低価格 | 最高価格 | suspicious |
 |------|-----------|------|------|---------|---------|---------|-----------|
-| airpods_pro3 | 1 | - | - | ¥31,500 | ¥31,500 | ¥31,500 | — |
+| airpods_pro3 | 1 | - | - | ¥30,500 | ¥30,500 | ¥30,500 | — |
 | gr4 | 1 | - | - | ¥200,000 | ¥200,000 | ¥200,000 | — |
 | gr4_hdf | 1 | - | - | ¥240,000 | ¥240,000 | ¥240,000 | — |
 | gr4_mono | 1 | - | - | ¥220,000 | ¥220,000 | ¥220,000 | — |
@@ -69,7 +69,7 @@
 | iphoneduo_256 | 1 | - | - | ¥350,000 | ¥350,000 | ¥350,000 | — |
 | ps5_pro | 0 | 2 | ❌ | — | — | — | — |
 | r5ii | 1 | - | - | ¥450,000 | ¥450,000 | ¥450,000 | — |
-| switch2 | 1 | 2 | ❌ | ¥54,400 | ¥54,400 | ¥54,400 | — |
+| switch2 | 1 | 2 | ❌ | ¥54,000 | ¥54,000 | ¥54,000 | — |
 | x100vi | 1 | - | - | ¥260,000 | ¥260,000 | ¥260,000 | — |
 | z8 | 1 | - | - | ¥420,000 | ¥420,000 | ¥420,000 | — |
 
@@ -110,7 +110,7 @@
 | mobile_ichiban | 0% | 0 | 5 | — | — | product_not_listed |
 | netoff | 0% | 0 | 4 | — | — | price_not_found |
 | pasoko | 0% | 0 | 2 | — | — | product_not_listed |
-| sofmap | 0% | 0 | 2 | — | — | service_unavailable |
+| sofmap | 0% | 0 | 2 | — | — | robots_unreachable |
 | surugaya | 0% | 0 | 2 | — | 2/2 | site_blocked |
 | tsutaya | 0% | 0 | 0 | — | — | not_supported |
 
@@ -138,11 +138,10 @@
 | http_403 | 12 |
 | product_not_listed | 8 |
 | rate_limited_429 | 6 |
-| robots_unreachable | 4 |
+| robots_unreachable | 6 |
 | price_not_found | 4 |
 | http_404 | 4 |
 | not_supported | 4 |
-| service_unavailable | 2 |
 | site_blocked | 2 |
 | suspicious_rejected | 1 |
 
@@ -180,7 +179,7 @@
 | switch2 | hardoff | FAILED | http_404 |
 | switch2 | dosupara | FAILED | http_404 |
 | switch2 | pasoko | FAILED | product_not_listed |
-| switch2 | sofmap | FAILED | service_unavailable |
+| switch2 | sofmap | FAILED | robots_unreachable |
 | switch2 | bookoff | SKIP | not_supported |
 | switch2 | surugaya | FAILED | site_blocked |
 | switch2 | tsutaya | SKIP | not_supported |
@@ -192,20 +191,21 @@
 | ps5_pro | hardoff | FAILED | http_404 |
 | ps5_pro | dosupara | FAILED | http_404 |
 | ps5_pro | pasoko | FAILED | product_not_listed |
-| ps5_pro | sofmap | FAILED | service_unavailable |
+| ps5_pro | sofmap | FAILED | robots_unreachable |
 | ps5_pro | bookoff | SKIP | not_supported |
 | ps5_pro | surugaya | FAILED | site_blocked |
 | ps5_pro | tsutaya | SKIP | not_supported |
 | iphone16pro256 | kaitori_shouten | FAILED | product_not_listed |
 
-## 価格変動一覧 (1件)
+## 価格変動一覧 (2件)
 
 | 商品 | 店舗 | 前回 | 今回 | 変化率 |
 |------|------|------|------|--------|
-| switch2 | kaitori_shouten | ¥54,200 | ¥54,400 | ↑0.4% |
+| airpods_pro3 | kaitori_shouten | ¥31,500 | ¥30,500 | ↓3.2% |
+| switch2 | kaitori_shouten | ¥54,400 | ¥54,000 | ↓0.7% |
 
 ## ⚠️ suspicious_price 一覧 (1件)
 
 | 商品 | 店舗 | 価格 | 理由 | 詳細 |
 |------|------|------|------|------|
-| ps5_pro | kaitori_shouten | ¥229,700 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥229,700。他店の裏付けなし・要確認） |
+| ps5_pro | kaitori_shouten | ¥232,000 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥232,000。他店の裏付けなし・要確認） |

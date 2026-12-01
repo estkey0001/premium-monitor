@@ -233,6 +233,15 @@ def empty_lottery_payload(error: str | None = None) -> dict:
             "rejection_reasons": {}, "announcements": [], "pipeline_ok": False}
 
 
+def _previous_lottery_sources() -> list[dict]:
+    """前回の lottery_sources.json（遮断された取得元の過去の成功日時を引き継ぐため）。読めなければ空。"""
+    try:
+        d = json.loads((EXPORT_DIR / "lottery_sources.json").read_text(encoding="utf-8"))
+        return [r for r in d.get("sources") or [] if isinstance(r, dict)]
+    except (OSError, ValueError):
+        return []
+
+
 def run_lottery(registry: list[dict], events: list[dict], collected: tuple | None = None) -> dict:
     """抽選インテリジェンスを実行する。失敗しても TCG 全体は止めない。collected は事前に（並列で）取得した取得元の結果。"""
     from src.tcg.lottery.pipeline import run_lottery_pipeline
@@ -255,7 +264,8 @@ def run_lottery(registry: list[dict], events: list[dict], collected: tuple | Non
     pokemon = [r for r in registry or [] if r.get("tcg", "POKEMON") == "POKEMON"]
     try:
         # 既存コレクターの抽選（TcgEvent）も抽選セクションに統合する
-        return run_lottery_pipeline(pokemon, onepiece, legacy_events=events, collected=collected)
+        return run_lottery_pipeline(pokemon, onepiece, legacy_events=events, collected=collected,
+                                    previous_sources=_previous_lottery_sources())
     except Exception as exc:  # noqa: BLE001 - 既存の TCG 出力を止めない
         print(f"  ❌ 抽選パイプラインに失敗: {type(exc).__name__}: {exc}")
         return empty_lottery_payload(f"{type(exc).__name__}: {exc}")

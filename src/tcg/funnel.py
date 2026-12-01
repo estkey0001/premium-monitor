@@ -91,6 +91,10 @@ class CollectorFunnel:
     rejected_events: int = 0
     current_events: int = 0
     blocked_pages: int = 0
+    # 告知の詳細ページの取得（一覧は読めたが、抽選の有無の判定に必要な詳細が遮断された実行を見分ける）
+    detail_pages_requested: int = 0
+    detail_pages_blocked: int = 0
+    detail_pages_failed: int = 0        # 遮断ではない失敗（タイムアウト・接続失敗・404 等）で読めなかった詳細
     robots_unreachable_pages: int = 0   # robots.txt に到達できず取りに行かなかったページ（禁止とは別。Phase 13）
     errors: int = 0
     structure_changed_pages: int = 0     # 取得できたのに、記事のカードを1件も読めなかった一覧（HTML の構造の変更の疑い。PARSER_DEGRADED）
@@ -111,18 +115,36 @@ class CollectorFunnel:
         self.accepted_sales_events += n
 
     # ── 判定 ────────────────────────────────────────────────────────────
+    def detail_unjudged(self) -> bool:
+        """一覧は読めたが、詳細を読む必要があった告知が 1 件も読めず、採用も 0 件か（抽選の有無を判定できない）。
+
+        一部でも詳細を読めた場合・詳細を読む必要が無かった場合（detail_pages_requested=0）は False
+        （正常な 0 件・一部取得は従来どおり）。
+        """
+        return (self.detail_pages_requested > 0 and self.news_pages_loaded == 0 and self.accepted_sales_events == 0
+                and self.detail_pages_blocked + self.detail_pages_failed > 0)
+
+    def detail_blocked_unjudged(self) -> bool:
+        """判定できない理由に遮断（403 等）が含まれるか。遮断を含めば BLOCKED（403 と接続失敗の混在も BLOCKED）。"""
+        return self.detail_unjudged() and self.detail_pages_blocked > 0
+
     def status(self) -> str:
         """健全性を判定する。errors=0 だけでは HEALTHY にしない。"""
         if self.pages_loaded == 0:
             if self.blocked_pages > 0:
                 return HEALTH_BLOCKED
             return HEALTH_FAILED
+        if self.detail_blocked_unjudged():
+            return HEALTH_BLOCKED          # 一覧は読めたが、判定に要る告知の詳細が全部遮断された（0件は「抽選なし」ではなく「確認できない」）
         if self.structure_changed_pages > 0:
             return HEALTH_DEGRADED         # 一部の一覧だけ読めなくなった日も「正常」にしない（0件を市場なしと断定しない）
         if self.requires_product_pages and self.product_pages_discovered == 0:
             return HEALTH_DEGRADED
         if self.requires_news_pages and self.news_pages_discovered == 0:
             return HEALTH_DEGRADED
+        if self.detail_unjudged():
+            # 遮断ではなく、詳細がすべてタイムアウト・接続失敗等で読めず、抽選の有無を判定できない（構造の変更の疑い=DEGRADED が先）
+            return HEALTH_FAILED
         if self.accepted_sales_events == 0:
             return HEALTH_NO_EVENTS
         return HEALTH_HEALTHY
@@ -130,8 +152,14 @@ class CollectorFunnel:
     def status_reason(self) -> str:
         """人間向けの判定理由（Source Health に表示する）。"""
         st = self.status()
+        if st == HEALTH_BLOCKED and self.pages_loaded > 0:
+            return (f"一覧は取得できたが、告知の詳細 {self.detail_pages_blocked}ページがアクセス拒否で読めず、"
+                    "抽選の有無を確認できない（0件を「抽選なし」とは扱わない）")
         if st == HEALTH_BLOCKED:
             return f"アクセス拒否（HTTP 403 / robots 等）: {self.blocked_pages}ページ"
+        if st == HEALTH_FAILED and self.pages_loaded > 0:
+            return (f"一覧は取得できたが、告知の詳細 {self.detail_pages_failed}ページを接続失敗等で読めず、"
+                    "抽選の有無を確認できない（0件を「抽選なし」とは扱わない）")
         if st == HEALTH_FAILED:
             if self.robots_unreachable_pages and not self.pages_requested - self.robots_unreachable_pages:
                 return (f"robots.txt に到達できないため取得しない（一時的な障害の可能性。禁止ではない）: "
@@ -170,6 +198,9 @@ class CollectorFunnel:
             "rejection_reasons": dict(self.rejection_reasons),
             "current_events": self.current_events,
             "blocked_pages": self.blocked_pages,
+            "detail_pages_requested": self.detail_pages_requested,
+            "detail_pages_blocked": self.detail_pages_blocked,
+            "detail_pages_failed": self.detail_pages_failed,
             "robots_unreachable_pages": self.robots_unreachable_pages,
             "errors": self.errors,
             "structure_changed_pages": self.structure_changed_pages,

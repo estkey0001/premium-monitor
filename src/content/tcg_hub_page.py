@@ -1346,6 +1346,16 @@ def _stale_banner(hub: dict) -> str:
         return '<p class="warnbar">抽選データの取得日時が確認できません</p>'
 
 
+def _unconfirmed_note(hub: dict) -> str:
+    """自動確認できなかった監視元（優先度 P0・P1 で遮断・到達不能・取得失敗）の案内を 1 行。0 件なら出さない。
+    件数・店名は監視元のデータ（hub["lottery_sources"]）から数える（新UIの抽選・予約と同じ集計）。固定値にしない。"""
+    from src.tcg.lottery.registry import unconfirmed_notice
+    n, text = unconfirmed_notice(hub.get("lottery_sources"))
+    if not n:
+        return ""
+    return f'<p class="warnbar" data-lt-unconfirmed="{n}">{_e(text)}<a href="./?page=admin">監視元の一覧</a></p>'
+
+
 def _tcg_nav(current: str, has_ranking: bool = True) -> str:
     """TCG 内のナビ。1 段目 = ページの切り替え（商品と利益 / 抽選）、2 段目 = そのページの中の絞り込み・移動。"""
     def tab(key, label, href):
@@ -1719,7 +1729,7 @@ def render_lottery(hub: dict, *, generated_label: Optional[str] = None) -> str:
                   if ended else "")
     body = (
         f'<header class="ph"><h1>ポケカ・ワンピの抽選販売</h1></header>'
-        f'{_stale_banner(hub)}{_tcg_nav("lottery")}{pick_html}{chips}'
+        f'{_stale_banner(hub)}{_unconfirmed_note(hub)}{_tcg_nav("lottery")}{pick_html}{chips}'
         f'<details class="calx" id="calendar"><summary>抽選カレンダー</summary>{_calendar(hub["calendar"], hub["today"])}</details>'
         f'<h2 id="lottery" class="lt-h">受付中の抽選</h2>'
         f'<div class="lt-bar"><span>全{_cnt(applying)}件</span><span class="u">{_gen_line(hub, gen)}</span></div>'
@@ -1741,11 +1751,15 @@ def render_from_json(lotteries, registry, msrp, now: Optional[datetime] = None, 
     return render_pages_from_json(lotteries, registry, msrp, now, buyback)[PAGE_PRODUCTS]
 
 
-def render_pages_from_json(lotteries, registry, msrp, now: Optional[datetime] = None, buyback=None) -> dict:
-    """公開済み JSON の辞書から 2 ページを作る。"""
+def render_pages_from_json(lotteries, registry, msrp, now: Optional[datetime] = None, buyback=None,
+                           lottery_sources=None) -> dict:
+    """公開済み JSON の辞書から 2 ページを作る。lottery_sources は lottery_sources.json の辞書（または sources の配列。無ければ案内なし）。"""
     now = (now or now_jst()).astimezone(JST)
     if isinstance(lotteries, dict) and isinstance(lotteries.get("items"), list):
         # 公開の出口（古い書き出し・手で作った入力でも、自由文・根拠の原文をページに出さない）
         from src.tcg.lottery.public import public_events
         lotteries = {**lotteries, "items": public_events(lotteries["items"])}
-    return render_pages(build_hub(lotteries, registry, msrp, now, buyback), generated_label=now.strftime("%Y-%m-%d %H:%M JST"))
+    hub = build_hub(lotteries, registry, msrp, now, buyback)
+    srcs = lottery_sources.get("sources") if isinstance(lottery_sources, dict) else lottery_sources
+    hub["lottery_sources"] = [r for r in (srcs if isinstance(srcs, list) else []) if isinstance(r, dict)]
+    return render_pages(hub, generated_label=now.strftime("%Y-%m-%d %H:%M JST"))

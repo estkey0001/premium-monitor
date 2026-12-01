@@ -1125,7 +1125,8 @@ def render_root(ctx: ShellContext) -> str:
     body = (
         pages.render_home(catalog, source_issue=ctx.source_issue, feed=home_feed.render(catalog, model, ctx))
         + opportunities_page.render(catalog, has_data=has_data)
-        + lottery_page.render(catalog, model, has_data=has_data)
+        + lottery_page.render(catalog, model, has_data=has_data,
+                                         lottery_sources=(ctx.tcg_report or {}).get("lottery_sources"))
         + restock_page.render(catalog, now=model.now)
         + routes_page.render(catalog)
         + pages.render_more(catalog)

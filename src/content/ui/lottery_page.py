@@ -227,7 +227,18 @@ def _toolbar(n: int) -> str:
     )
 
 
-def render(catalog, model, *, has_data: bool = True) -> str:
+def _unconfirmed(sources) -> str:
+    """自動確認できなかった監視元（P0・P1 で遮断・到達不能・取得失敗）の案内を 1 行。0 件なら出さない。
+    tcg-lottery.html と同じ集計・同じ文言（registry.unconfirmed_notice）。"""
+    from src.tcg.lottery.registry import unconfirmed_notice
+    n, text = unconfirmed_notice(sources)
+    if not n:
+        return ""
+    return (f'<p class="nu-notice" role="note" data-nu-unconfirmed="{n}">ⓘ {esc(text)} '
+            f'<a href="{esc(page_href("admin"))}">監視元の一覧</a></p>')
+
+
+def render(catalog, model, *, has_data: bool = True, lottery_sources=None) -> str:
     from src.content.ui import pages
     # 生成時点でも、閲覧時と同じ「今行動すべき順」（runtime の bucket → sort → 元の順）に並べておく
     idx_of = {vm["id"]: i for i, vm in enumerate(model.vms)}
@@ -257,6 +268,7 @@ def render(catalog, model, *, has_data: bool = True) -> str:
         f'<div class="nu-pagehead"><span class="nu-pagehead__icon">{icon(info["icon"], size=22)}</span>'
         f'<div><h1 id="nu-lottery-title" class="nu-page__title">{esc(info["label"])}</h1>'
         f'<p class="nu-lead">{esc(info["desc"])}</p></div></div>'
+        f'{_unconfirmed(lottery_sources)}'
         f'{pages._cat_switch("lottery")}'
         f'{_toolbar(n)}'
         '<h2 class="nu-sr">抽選・予約の一覧</h2>'

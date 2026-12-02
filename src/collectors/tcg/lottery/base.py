@@ -19,7 +19,7 @@ from urllib.parse import urljoin, urlparse
 
 from src.collectors.tcg.base import BaseTcgCollector
 from src.tcg.funnel import (
-    PAGE_LISTING, PAGE_NEWS, REJECT_NON_SALE,
+    HEALTH_BLOCKED, HEALTH_FAILED, PAGE_LISTING, PAGE_NEWS, REJECT_NON_SALE,
 )
 from src.tcg.lottery.manual import is_official_url
 from src.tcg.lottery.parse import (
@@ -170,9 +170,15 @@ class LotteryAdapter(BaseTcgCollector):
 
     def fetch_detail(self, url: str, referer: Optional[str] = None) -> Optional[str]:
         self.funnel.pages_discovered += 1
+        blocked_before = self.funnel.blocked_pages
+        self.funnel.detail_pages_requested += 1
         html = self._fetch(url, page_type=PAGE_NEWS, referer=referer)
         if html:
             self.funnel.news_pages_loaded += 1
+        elif self.funnel.blocked_pages > blocked_before:
+            self.funnel.detail_pages_blocked += 1
+        else:
+            self.funnel.detail_pages_failed += 1
         return html
 
     @classmethod
@@ -342,6 +348,12 @@ class LotteryAdapter(BaseTcgCollector):
         self.health["announcements"] = self.announcements
         self._finish(self.lottery_events)
         self.health["events_found"] = len(self.lottery_events)
+        # 販売元として抽選の有無を確認できなかった実行（最終判定が BLOCKED）は、成功日時を進めない。
+        # 一覧ページの成功は funnel.pages に残る。過去の有効な成功日時は pipeline が前回の出力から引き継ぐ
+        if self.health.get("status") in (HEALTH_BLOCKED, HEALTH_FAILED):
+            self.health["last_success"] = None
+        if self.health.get("status") == HEALTH_BLOCKED:
+            self.health["blocked"] = True
         return self.lottery_events
 
     @staticmethod

@@ -377,6 +377,42 @@ def source_state(source: dict, health: Optional[dict], active_lotteries: int) ->
     return ST_ACTIVE_LOTTERY if active_lotteries > 0 else ST_NO_ACTIVE_LOTTERY
 
 
+UNCONFIRMED_PRIORITIES = ("P0", "P1")
+
+
+def unconfirmed_sources(rows: Optional[list]) -> list[dict]:
+    """今回の実行で抽選の有無を自動確認できなかった監視元（優先度 P0・P1 で、state が遮断・到達不能・取得失敗のもの）。
+
+    重複（同じ source_id）は 1 件に数え、優先度（P0 → P1）・入力の順に並べる。
+    正常に確認した 0 件（NO_ACTIVE_LOTTERY）・未監視（NOT_MONITORED）・規約等で対象外（policy_excluded）・
+    P2 以下は含めない。公開ページの案内の件数・店名は、この関数の結果から作る（固定値にしない）。
+    """
+    seen: set = set()
+    out: list[dict] = []
+    for r in rows or []:
+        if not isinstance(r, dict) or r.get("policy_excluded"):
+            continue
+        if r.get("state") not in (ST_SOURCE_BLOCKED, ST_SOURCE_UNREACHABLE, ST_SOURCE_FAILED) or r.get("priority") not in UNCONFIRMED_PRIORITIES:
+            continue
+        key = r.get("source_id") or r.get("retailer")
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        out.append(r)
+    return sorted(out, key=lambda r: UNCONFIRMED_PRIORITIES.index(r["priority"]))   # sorted は安定（同じ優先度は入力の順）
+
+
+def unconfirmed_notice(rows: Optional[list]) -> tuple[int, str]:
+    """公開ページ（tcg-lottery.html・新UIの抽選・予約）の案内の件数と文言。件数 0 なら (0, "")。
+    2 つの画面が同じ集計（unconfirmed_sources）と同じ文言を使う。"""
+    got = unconfirmed_sources(rows)
+    if not got:
+        return 0, ""
+    first = str(got[0].get("retailer") or got[0].get("source_id") or "監視元")
+    lead = f"{first}は" if len(got) == 1 else f"{first}など{len(got)}件の監視元は"
+    return len(got), f"{lead}、今回自動確認できませんでした。この販売元の抽選は未確認です（「抽選なし」ではありません）。"
+
+
 # Market Research Foundation H2: 取得元の分類（何を優先して実装・確認するかの判断に使う）
 SC_WORKING = "WORKING"                                  # 取得器があり、取得できている
 SC_IMPLEMENTED_BUT_BLOCKED = "IMPLEMENTED_BUT_BLOCKED"  # 取得器はあるが、遮断（403・429・robots の禁止）されている

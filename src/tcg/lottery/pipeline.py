@@ -266,8 +266,31 @@ def from_tcg_events(events: list[dict]) -> list[dict]:
     return out
 
 
+def carry_last_success(rows: list[dict], previous_sources: Optional[list[dict]]) -> None:
+    """今回の実行で抽選の有無を確認できなかった取得元（遮断・到達不能・失敗）は last_success を進めない。
+    前回の出力に有効な成功日時があれば、それを保持する（無ければ None のまま）。
+
+    有効な成功日時とは、次のどちらか:
+      - 前回の行が遮断・到達不能・失敗でない実行の値（正常に取得できた実行の last_success）
+      - 前回の行が引き継いだ値（`last_success_carried` が True。BLOCKED → FAILED のように失敗が続いても T1 を保持するため）
+    旧実装が遮断の実行で誤って記録した値（前回の行が遮断・失敗で、引き継ぎの印が無い）は引き継がない。
+    引き継いだ行には `last_success_carried: True` を付ける。今回成功した行には付けない。
+    """
+    prev = {r.get("source_id"): r for r in (previous_sources or []) if isinstance(r, dict)}
+    for r in rows:
+        if r.get("last_success") or not (r.get("blocked") or r.get("unreachable") or r.get("health") == "FAILED"):
+            r.pop("last_success_carried", None)
+            continue
+        p = prev.get(r.get("source_id")) or {}
+        failed_before = bool(p.get("blocked") or p.get("unreachable") or p.get("health") in ("BLOCKED", "FAILED"))
+        if p.get("last_success") and (not failed_before or p.get("last_success_carried") is True):
+            r["last_success"] = p["last_success"]
+            r["last_success_carried"] = True
+
+
 def run_lottery_pipeline(pokemon_registry: list[dict], onepiece_products: list[dict],
-                         now=None, legacy_events: Optional[list[dict]] = None, collected: Optional[tuple] = None) -> dict:
+                         now=None, legacy_events: Optional[list[dict]] = None, collected: Optional[tuple] = None,
+                         previous_sources: Optional[list[dict]] = None) -> dict:
     """collected: 事前に取得した (events, health, announcements)。無ければここで取得する
     （TCG の収集と並列に取得しておいた結果を渡すときに使う）。"""
     raw, health, announcements = collected if collected is not None else collect_sources()
@@ -346,6 +369,7 @@ def run_lottery_pipeline(pokemon_registry: list[dict], onepiece_products: list[d
             "structure_changed_pages": int(f.get("structure_changed_pages") or 0),
         })
         rows[-1]["health_flags"] = source_health_flags(rows[-1])
+    carry_last_success(rows, previous_sources)
     for r in rows:
         r["source_class"] = source_class(r)          # H2: 取得元の分類（優先順位の判断に使う）
     coverage = coverage_summary(rows)

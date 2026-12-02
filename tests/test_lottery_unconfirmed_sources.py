@@ -289,7 +289,7 @@ def _run_cycle(monkeypatch, tmp_path, fake_net, mode):
     ev = a.collect()
     out = run_lottery_pipeline([], [], collected=(ev, {"POKEMON_CENTER_ONLINE": a.health}, a.announcements),
                                previous_sources=cte._previous_lottery_sources())
-    (tmp_path / "lottery_sources.json").write_text(json.dumps({"sources": out["sources"]}, ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "lottery_sources.json").write_text(json.dumps({"generated_at": "2026-12-01T00:00:00+09:00", "sources": out["sources"]}, ensure_ascii=False), encoding="utf-8")
     return next(r for r in out["sources"] if r["source_id"] == "POKEMON_CENTER_ONLINE")
 
 
@@ -323,3 +323,103 @@ def test_legacy_wrongly_recorded_success_is_not_carried_and_never_valid_stays_em
     assert r2["health"] == "FAILED" and r2["last_success"] is None
     r3 = _run_cycle(monkeypatch, tmp_path, fake_net, "blocked")
     assert r3["last_success"] is None
+
+
+# ── 抽選処理・TCG 収集全体の例外で、過去の有効な last_success を失わない ───────────────────────
+def _write_cycle(monkeypatch, tmp_path, fake_net, mode):
+    """mode: ok / blocked / failed = 通常の実行（_run_cycle）。pipeline_exc = 抽選パイプラインの例外。run_exc = TCG 収集全体の例外。
+    例外の回は、実際の書き出し（build_exports / _write_empty_payload）と、次回の読み戻し（_previous_lottery_sources）を通す。"""
+    import json
+    import scripts.collect_tcg_events as cte
+    monkeypatch.setattr(cte, "EXPORT_DIR", tmp_path)
+    if mode in ("ok", "blocked", "failed"):
+        return _run_cycle(monkeypatch, tmp_path, fake_net, mode)
+    if mode == "pipeline_exc":
+        import src.tcg.lottery.pipeline as pl
+        with monkeypatch.context() as m:                          # この回だけ例外にする（次の回に残さない）
+            m.setattr(pl, "run_lottery_pipeline", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+            lot = cte.run_lottery([], [], collected=([], {}, []))
+        assert lot["pipeline_ok"] is False
+        cte.build_exports([], [], [], [], lot)
+    else:
+        cte._write_empty_payload("RuntimeError: boom")
+    d = json.loads((tmp_path / "lottery_sources.json").read_text(encoding="utf-8"))
+    assert d["pipeline_ok"] is False and d["error"]
+    return d
+
+
+def _pco(d_or_row):
+    rows = d_or_row["sources"] if "sources" in d_or_row else [d_or_row]
+    return next(r for r in rows if r["source_id"] == "POKEMON_CENTER_ONLINE")
+
+
+@pytest.mark.parametrize("exc_mode", ["pipeline_exc", "run_exc"])
+def test_last_success_survives_whole_pipeline_exception(fake_net, monkeypatch, tmp_path, exc_mode):
+    """正常(T1) → 処理全体が例外 → 次回 BLOCKED → FAILED → 正常: T1 が残り、正常取得で新しい時刻に更新される。"""
+    t1 = _pco(_write_cycle(monkeypatch, tmp_path, fake_net, "ok"))["last_success"]
+    assert t1
+    d = _write_cycle(monkeypatch, tmp_path, fake_net, exc_mode)
+    row = _pco(d)
+    # 今回の取得結果と誤認されない: 取得失敗として出し、前回の確認時刻・件数・ページを残さず、前回の生成時刻を持つ
+    assert row["last_success"] == t1 and row["last_success_carried"] is True
+    assert row["health"] == "FAILED" and row["state"] == "SOURCE_FAILED" and not row["blocked"]
+    assert row["last_checked"] is None and row["pages"] == [] and row["accepted_lotteries"] == 0
+    assert row["carried_from_previous"] is True and row["previous_generated_at"]
+    assert d["coverage"]["configured_sources"] == len(d["sources"]) and d["coverage"]["healthy_sources"] == 0
+    r3 = _write_cycle(monkeypatch, tmp_path, fake_net, "blocked")
+    assert r3["health"] == "BLOCKED" and r3["last_success"] == t1
+    assert _write_cycle(monkeypatch, tmp_path, fake_net, exc_mode) and True
+    r4 = _write_cycle(monkeypatch, tmp_path, fake_net, "failed")
+    assert r4["health"] == "FAILED" and r4["last_success"] == t1
+    import time
+    time.sleep(0.01)
+    r5 = _write_cycle(monkeypatch, tmp_path, fake_net, "ok")
+    assert r5["last_success"] > t1 and not r5.get("last_success_carried") and r5["health"] != "FAILED"
+
+
+@pytest.mark.parametrize("exc_mode", ["pipeline_exc", "run_exc"])
+def test_legacy_wrong_success_not_carried_through_exception(fake_net, monkeypatch, tmp_path, exc_mode):
+    """旧実装の誤記録（遮断行に last_success・印なし）は、例外の回を挟んでも引き継がない。有効な成功が無ければ空のまま。"""
+    import json
+    legacy = {"generated_at": "2026-11-30T23:41:00+09:00", "sources": [
+        {"source_id": "POKEMON_CENTER_ONLINE", "adapter": "pco_lottery", "blocked": True, "health": "OK_NO_EVENTS",
+         "state": "SOURCE_BLOCKED", "priority": "P0", "last_success": "2026-11-30T23:41:00+09:00"}]}
+    (tmp_path / "lottery_sources.json").write_text(json.dumps(legacy, ensure_ascii=False), encoding="utf-8")
+    row = _pco(_write_cycle(monkeypatch, tmp_path, fake_net, exc_mode))
+    assert row["last_success"] is None and not row.get("last_success_carried")
+    assert _pco(_write_cycle(monkeypatch, tmp_path, fake_net, "blocked"))["last_success"] is None
+    assert _pco(_write_cycle(monkeypatch, tmp_path, fake_net, exc_mode))["last_success"] is None
+
+
+def test_carried_rows_without_source_id_or_names_do_not_break_export(monkeypatch, tmp_path):
+    """取得元を特定できない行は履歴に使わない。retailer・priority が欠けた行でも、失敗時の書き出し（Markdown 含む）は落ちない。"""
+    import json
+    import scripts.collect_tcg_events as cte
+    monkeypatch.setattr(cte, "EXPORT_DIR", tmp_path)
+    (tmp_path / "lottery_sources.json").write_text(json.dumps({"sources": [{"retailer": "x"}, {"source_id": "A", "adapter": "a"}]}), encoding="utf-8")
+    assert [r["source_id"] for r in cte._carried_sources("e")] == ["A"]
+    cte.build_exports([], [], [], [], cte.empty_lottery_payload("boom"))
+    assert (tmp_path / "latest.md").exists()
+
+
+@pytest.mark.parametrize("body", ["[]", '"x"', "null", "123", '{"sources": {"a": 1}}', '{"sources": "x"}', '{"sources": null}',
+                                  "{not json", ""])
+def test_previous_lottery_sources_tolerates_bad_json(monkeypatch, tmp_path, body):
+    """ルートが辞書でない・sources が配列でない・壊れた JSON は、履歴なしとして続ける（例外にしない）。"""
+    import scripts.collect_tcg_events as cte
+    monkeypatch.setattr(cte, "EXPORT_DIR", tmp_path)
+    (tmp_path / "lottery_sources.json").write_text(body, encoding="utf-8")
+    assert cte._previous_lottery_sources() == [] and cte._carried_sources("x") == []
+    # 配列の中の辞書でない要素は読み飛ばす
+    (tmp_path / "lottery_sources.json").write_text('{"sources": [1, "a", null, {"source_id": "A", "last_success": "T"}]}', encoding="utf-8")
+    assert [r["source_id"] for r in cte._previous_lottery_sources()] == ["A"]
+
+
+def test_no_previous_file_means_no_history(monkeypatch, tmp_path):
+    import scripts.collect_tcg_events as cte
+    monkeypatch.setattr(cte, "EXPORT_DIR", tmp_path)
+    assert cte._previous_lottery_sources() == [] and cte._carried_sources("x") == []
+    cte._write_empty_payload("boom")                                          # 前回が無くても従来どおり空で書ける
+    import json
+    d = json.loads((tmp_path / "lottery_sources.json").read_text(encoding="utf-8"))
+    assert d["sources"] == [] and d["pipeline_ok"] is False

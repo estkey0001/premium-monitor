@@ -233,13 +233,47 @@ def empty_lottery_payload(error: str | None = None) -> dict:
             "rejection_reasons": {}, "announcements": [], "pipeline_ok": False}
 
 
-def _previous_lottery_sources() -> list[dict]:
-    """前回の lottery_sources.json（遮断された取得元の過去の成功日時を引き継ぐため）。読めなければ空。"""
+def _previous_lottery_file() -> dict:
+    """前回の lottery_sources.json（辞書）。読めない・ルートが辞書でない・sources が配列でないときは {}（履歴なし）。"""
     try:
         d = json.loads((EXPORT_DIR / "lottery_sources.json").read_text(encoding="utf-8"))
-        return [r for r in d.get("sources") or [] if isinstance(r, dict)]
     except (OSError, ValueError):
-        return []
+        return {}
+    if not isinstance(d, dict) or not isinstance(d.get("sources"), list):
+        return {}
+    return d
+
+
+def _previous_lottery_sources() -> list[dict]:
+    """前回の lottery_sources.json の行（遮断・失敗した取得元の過去の成功日時を引き継ぐため）。履歴なしなら空。"""
+    return [r for r in _previous_lottery_file().get("sources") or [] if isinstance(r, dict)]
+
+
+def _carried_sources(error: str) -> list[dict]:
+    """抽選パイプライン全体（または TCG の収集全体）が失敗した実行の、監視元の行。
+
+    今回は何も取得できていないので、取得元（解析器あり）の行は取得失敗（FAILED / SOURCE_FAILED）にし、
+    前回の健全性・件数・確認時刻を今回の結果として残さない（last_checked・pages は空、生成時刻は今回、
+    前回の生成時刻は previous_generated_at）。過去の有効な last_success だけは carry_last_success の規則で保持する
+    （前回が正常な実行の値、または引き継いだ値。旧実装が遮断で誤記録した値は引き継がない）。
+    解析器の無い行（未監視・遮断の記録など）は前回のまま。どの行にも carried_from_previous を付ける。
+    """
+    from src.tcg.lottery.pipeline import carry_last_success
+    from src.tcg.lottery.registry import ST_SOURCE_FAILED, STATE_LABELS
+    prev_file = _previous_lottery_file()
+    prev = [r for r in prev_file.get("sources") or [] if isinstance(r, dict) and r.get("source_id")]   # 取得元を特定できない行は履歴に使わない
+    rows = []
+    for p in prev:
+        r = {**p, "carried_from_previous": True, "previous_generated_at": prev_file.get("generated_at")}
+        if p.get("adapter"):
+            r.update({"health": "FAILED", "state": ST_SOURCE_FAILED, "state_label": STATE_LABELS.get(ST_SOURCE_FAILED, "取得失敗"),
+                      "blocked": False, "unreachable": False, "reachable": None, "last_checked": None, "last_success": None,
+                      "error": error, "accepted_lotteries": 0, "active_lotteries": 0, "active_preorders": 0,
+                      "candidate_articles": 0, "announcements": 0, "pages": [], "health_flags": []})
+            r.pop("last_success_carried", None)
+        rows.append(r)
+    carry_last_success(rows, prev)
+    return rows
 
 
 def run_lottery(registry: list[dict], events: list[dict], collected: tuple | None = None) -> dict:
@@ -310,6 +344,13 @@ def build_exports(events: list[dict], signals: list[dict],
     registry = registry or []
     funnel = pokemon_funnel_summary(health, events)
     lottery = lottery or empty_lottery_payload()
+    if not lottery.get("pipeline_ok") and not lottery.get("sources"):
+        # 抽選パイプラインが失敗・未実行: 空の監視元で過去の last_success を失わない（今回の取得結果とは区別して出す）
+        from src.tcg.lottery.registry import coverage_summary
+        _err = (lottery.get("manual_errors") or ["抽選パイプラインが実行されなかった"])[0]
+        _rows = _carried_sources(str(_err))
+        if _rows:
+            lottery = {**lottery, "sources": _rows, "coverage": coverage_summary(_rows)}
 
     lotteries = [e for e in events if e.get("event_type") == EVENT_LOTTERY]
     restocks = [e for e in events if e.get("event_type") in INSTANT_SALE_EVENTS]
@@ -386,6 +427,8 @@ def build_exports(events: list[dict], signals: list[dict],
     (EXPORT_DIR / "lottery_sources.json").write_text(
         json.dumps({"generated_at": now.isoformat(), "sources": lottery["sources"],
                     "coverage": lottery["coverage"],
+                    # 抽選パイプラインが失敗した実行では、行は今回の取得結果ではない（前回の last_success だけを保持）
+                    **({} if lottery.get("pipeline_ok") else {"pipeline_ok": False, "error": (lottery.get("manual_errors") or [None])[0]}),
                     # 監視していない取得元の候補（config/tcg_source_candidates.yaml。fetch していない・未確認）
                     "source_candidates": load_source_candidates(),
                     "rejection_reasons": lottery["rejection_reasons"]},
@@ -514,7 +557,7 @@ def _render_md(payload: dict, available: list[dict],
     L.append("|---|---|---|---|---|---|---|")
     for r in payload.get("lottery_sources") or []:
         L.append("| {} ({}) | {} | {} | {} | {} | {} | {} |".format(
-            r["retailer"], r["priority"], r.get("adapter") or "未実装",
+            r.get("retailer") or r.get("source_id") or "—", r.get("priority") or "—", r.get("adapter") or "未実装",
             {True: "yes", False: "no", None: "—"}[r.get("reachable")],
             r.get("state_label"), (r.get("last_checked") or "—")[:16].replace("T", " "),
             r.get("active_lotteries", 0), r.get("active_preorders", 0)))
@@ -656,6 +699,9 @@ def _write_empty_payload(reason: str) -> None:
     """収集に失敗しても空のレポートを残し、後続ステップを止めない。"""
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)
     now = now_jst()
+    from src.tcg.lottery.registry import coverage_summary
+    carried = _carried_sources(reason)                           # 書き直す前に前回の lottery_sources.json を読む
+    lot_coverage = coverage_summary(carried) if carried else empty_lottery_payload()["coverage"]
     payload = {
         "generated_at": now.isoformat(),
         "tcg_types": [TCG_POKEMON, TCG_ONE_PIECE],
@@ -665,8 +711,8 @@ def _write_empty_payload(reason: str) -> None:
         "premium_alerts": [], "signal_messages": [],
         "source_health": [], "source_registry_count": len(SOURCES),
         "pokemon_funnel": pokemon_funnel_summary([], []),
-        "lotteries": [], "lottery_sources": [],
-        "lottery_coverage": empty_lottery_payload()["coverage"],
+        "lotteries": [], "lottery_sources": carried,
+        "lottery_coverage": lot_coverage,
         "lottery_notifications": [], "lottery_rejection_reasons": {},
         "lottery_manual_errors": [],
         "error": reason,
@@ -682,8 +728,8 @@ def _write_empty_payload(reason: str) -> None:
         "restocks.json": {"items": [], "signals": []},
         "lotteries.json": {"items": [], "coverage": empty_lottery_payload()["coverage"],
                            "announcements": []},
-        "lottery_sources.json": {"sources": [], "coverage": empty_lottery_payload()["coverage"],
-                                 "rejection_reasons": {}},
+        "lottery_sources.json": {"sources": carried, "coverage": lot_coverage, "rejection_reasons": {},
+                                 "pipeline_ok": False, "error": reason},
         # 正常系と同じキーを空の値で出す（読み手側で KeyError にしない）
         "pokemon_funnel.json": empty_funnel,
         "pokemon_registry.json": {

@@ -1,7 +1,7 @@
 # AI Opportunities Engine — Today's Opportunities
 
-生成: 2026-12-02 07:46 JST
-Health Score: 50.5（現在データ品質低下中） / main 0 / reference 0
+生成: 2026-12-03 12:59 JST
+Health Score: 50.6（現在データ品質低下中） / main 0 / reference 0
 
 ## 今日やること
 

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://estkey0001.github.io/premium-monitor/</loc><lastmod>2026-12-02</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://estkey0001.github.io/premium-monitor/tcg.html</loc><lastmod>2026-12-02</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://estkey0001.github.io/premium-monitor/tcg-lottery.html</loc><lastmod>2026-12-02</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://estkey0001.github.io/premium-monitor/</loc><lastmod>2026-12-03</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://estkey0001.github.io/premium-monitor/tcg.html</loc><lastmod>2026-12-03</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://estkey0001.github.io/premium-monitor/tcg-lottery.html</loc><lastmod>2026-12-03</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://estkey0001.github.io/premium-monitor/archive/2026-12-03_A.html</loc><lastmod>2026-12-03_A</lastmod><changefreq>never</changefreq><priority>0.5</priority></url>
+  <url><loc>https://estkey0001.github.io/premium-monitor/archive/2026-12-03.html</loc><lastmod>2026-12-03</lastmod><changefreq>never</changefreq><priority>0.5</priority></url>
   <url><loc>https://estkey0001.github.io/premium-monitor/archive/2026-12-02_A.html</loc><lastmod>2026-12-02_A</lastmod><changefreq>never</changefreq><priority>0.5</priority></url>
   <url><loc>https://estkey0001.github.io/premium-monitor/archive/2026-12-02.html</loc><lastmod>2026-12-02</lastmod><changefreq>never</changefreq><priority>0.5</priority></url>
   <url><loc>https://estkey0001.github.io/premium-monitor/archive/2026-12-01_A.html</loc><lastmod>2026-12-01_A</lastmod><changefreq>never</changefreq><priority>0.5</priority></url>
@@ -31,6 +33,4 @@
   <url><loc>https://estkey0001.github.io/premium-monitor/archive/2026-11-18.html</loc><lastmod>2026-11-18</lastmod><changefreq>never</changefreq><priority>0.5</priority></url>
   <url><loc>https://estkey0001.github.io/premium-monitor/archive/2026-11-17_A.html</loc><lastmod>2026-11-17_A</lastmod><changefreq>never</changefreq><priority>0.5</priority></url>
   <url><loc>https://estkey0001.github.io/premium-monitor/archive/2026-11-17.html</loc><lastmod>2026-11-17</lastmod><changefreq>never</changefreq><priority>0.5</priority></url>
-  <url><loc>https://estkey0001.github.io/premium-monitor/archive/2026-11-16_A.html</loc><lastmod>2026-11-16_A</lastmod><changefreq>never</changefreq><priority>0.5</priority></url>
-  <url><loc>https://estkey0001.github.io/premium-monitor/archive/2026-11-16.html</loc><lastmod>2026-11-16</lastmod><changefreq>never</changefreq><priority>0.5</priority></url>
 </urlset>

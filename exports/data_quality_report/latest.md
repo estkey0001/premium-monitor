@@ -1,4 +1,4 @@
-# データ取得品質レポート（2026-12-03 12:59 JST）
+# データ取得品質レポート（2026-12-04 14:59 JST）
 
 ## 取得成功率
 - 全対象店舗数: 16
@@ -7,9 +7,9 @@
 - ジョブ成功率: 30.3%（OK 20 / 失敗 42 / SKIP 4 / 計 66）
 
 ## 前回比較
-- 前回成功率: 28.8%
+- 前回成功率: 30.3%
 - 今回成功率: 30.3%
-- 変化: +1.5pt（改善）
+- 変化: 0.0pt（横ばい）
 - 7日移動平均: 29.2%
 - 主要失敗理由 TOP5: http_403 12, product_not_listed 6, rate_limited_429 6, robots_unreachable 4, price_not_found 4
 
@@ -47,19 +47,19 @@
 - r5ii: 100.0%
 
 ## 連続失敗店舗（2回以上）
-- 2ndstreet: 282回連続
-- bookoff: 282回連続
-- dosupara: 282回連続
-- geo_mobile: 282回連続
-- hardoff: 282回連続
-- janpara: 282回連続
-- pasoko: 282回連続
-- sofmap: 282回連続
-- surugaya: 282回連続
-- tsutaya: 282回連続
-- iosys: 215回連続
-- netoff: 142回連続
-- geo: 74回連続
+- 2ndstreet: 283回連続
+- bookoff: 283回連続
+- dosupara: 283回連続
+- geo_mobile: 283回連続
+- hardoff: 283回連続
+- janpara: 283回連続
+- pasoko: 283回連続
+- sofmap: 283回連続
+- surugaya: 283回連続
+- tsutaya: 283回連続
+- iosys: 216回連続
+- netoff: 143回連続
+- geo: 75回連続
 
 ## 改善優先順位（required店舗）
 1. iosys（失敗6 / http_403）

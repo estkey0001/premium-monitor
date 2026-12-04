@@ -53,32 +53,34 @@
     "lot-947ae7ebd7fb:lottery_open": "2026-12-02T07:24:33.766169+09:00",
     "lot-02b878edb5bd:lottery_open": "2026-12-02T07:24:33.766169+09:00",
     "lot-947ae7ebd7fb:deadline_24h": "2026-12-03T12:36:47.937641+09:00",
-    "lot-02b878edb5bd:deadline_24h": "2026-12-03T12:36:47.937641+09:00"
+    "lot-02b878edb5bd:deadline_24h": "2026-12-03T12:36:47.937641+09:00",
+    "lot-b3b72fa52204:lottery_open": "2026-12-04T14:36:53.025650+09:00",
+    "lot-50504cfe1583:lottery_open": "2026-12-04T14:36:53.025650+09:00"
   },
   "candidates": [
     {
-      "lottery_id": "lot-947ae7ebd7fb",
-      "milestone": "deadline_24h",
-      "label": "締切24時間前",
-      "fires_at": "2026-12-02T23:59:00+09:00",
-      "tcg": "POKEMON",
-      "product_name": "拡張パック「ニンジャスピナー」",
-      "retailer": "ホビーステーション",
+      "lottery_id": "lot-b3b72fa52204",
+      "milestone": "lottery_open",
+      "label": "抽選開始",
+      "fires_at": "2026-12-04T00:00:00+09:00",
+      "tcg": "ONE_PIECE",
+      "product_name": "神の支配",
+      "retailer": "ONE PIECE 麦わらストア",
       "entry_url": null,
-      "source_url": "https://www.hbst.net/?p=412264",
-      "message": "拡張パック「ニンジャスピナー」（ホビーステーション） 締切24時間前"
+      "source_url": "https://www.mugiwara-store.com/news/3182/",
+      "message": "神の支配（ONE PIECE 麦わらストア） 抽選開始"
     },
     {
-      "lottery_id": "lot-02b878edb5bd",
-      "milestone": "deadline_24h",
-      "label": "締切24時間前",
-      "fires_at": "2026-12-02T23:59:00+09:00",
-      "tcg": "POKEMON",
-      "product_name": "ポケモンカードゲームMEGA 拡張パック二種（再販）",
-      "retailer": "ホビーステーション",
+      "lottery_id": "lot-50504cfe1583",
+      "milestone": "lottery_open",
+      "label": "抽選開始",
+      "fires_at": "2026-12-04T00:00:00+09:00",
+      "tcg": "ONE_PIECE",
+      "product_name": "プレミアムカードコレクション -熊本県スペシャル-",
+      "retailer": "ONE PIECE 麦わらストア",
       "entry_url": null,
-      "source_url": "https://www.hbst.net/?p=412264",
-      "message": "ポケモンカードゲームMEGA 拡張パック二種（再販）（ホビーステーション） 締切24時間前"
+      "source_url": "https://www.mugiwara-store.com/news/3175/",
+      "message": "プレミアムカードコレクション -熊本県スペシャル-（ONE PIECE 麦わらストア） 抽選開始"
     }
   ]
 }

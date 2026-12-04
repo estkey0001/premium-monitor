@@ -1,6 +1,6 @@
 # Collector Quality Report
 
-生成日時: 2026-12-03 11:12:56 UTC+09:00
+生成日時: 2026-12-04 13:15:04 UTC+09:00
 
 ## サマリ
 
@@ -196,15 +196,13 @@
 | ps5_pro | tsutaya | SKIP | not_supported |
 | iphone16pro256 | kaitori_shouten | FAILED | product_not_listed |
 
-## 価格変動一覧 (1件)
+## 価格変動一覧 (0件)
 
-| 商品 | 店舗 | 前回 | 今回 | 変化率 |
-|------|------|------|------|--------|
-| gr4 | kaitori_shouten | ¥200,000 | ¥195,000 | ↓2.5% |
+（前回との変動なし）
 
 ## ⚠️ suspicious_price 一覧 (2件)
 
 | 商品 | 店舗 | 価格 | 理由 | 詳細 |
 |------|------|------|------|------|
-| ps5_pro | kaitori_shouten | ¥235,000 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥235,000。他店の裏付けなし・要確認） |
-| ps5_pro | mobile_ichiban | ¥235,200 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥235,200。他店の裏付けなし・要確認） |
+| ps5_pro | kaitori_shouten | ¥237,700 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥237,700。他店の裏付けなし・要確認） |
+| ps5_pro | mobile_ichiban | ¥237,700 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥237,700。他店の裏付けなし・要確認） |

@@ -2,39 +2,14 @@
   "type": "PRODUCTION_HEALTH_ALERT",
   "schema": 1,
   "audience": "operator",
-  "generated_at": "2026-12-03T12:08:59+09:00",
+  "generated_at": "2026-12-04T14:11:04+09:00",
   "note": "運営者向けの劣化アラート候補（商品の通知ではない）。外部へは送らない。CI の注記・Step Summary・管理画面に出す",
   "active_count": 5,
-  "high": 4,
-  "warning": 1,
+  "high": 3,
+  "warning": 2,
   "candidates": [],
   "suppressed": 5,
-  "recovered": [
-    {
-      "key": "official_recheck_failing:prod_a7rv",
-      "type": "PRODUCTION_HEALTH_RECOVERED",
-      "event": "RECOVERED",
-      "first_seen": "2026-11-23T22:32:54+09:00",
-      "recovered_at": "2026-12-03T12:08:59+09:00",
-      "last_severity": "HIGH"
-    },
-    {
-      "key": "official_verification_expiry:prod_a7rv",
-      "type": "PRODUCTION_HEALTH_RECOVERED",
-      "event": "RECOVERED",
-      "first_seen": "2026-12-02T06:57:46+09:00",
-      "recovered_at": "2026-12-03T12:08:59+09:00",
-      "last_severity": "WARNING"
-    },
-    {
-      "key": "source_failure:mobile_ichiban",
-      "type": "PRODUCTION_HEALTH_RECOVERED",
-      "event": "RECOVERED",
-      "first_seen": "2026-11-27T22:13:40+09:00",
-      "recovered_at": "2026-12-03T12:08:59+09:00",
-      "last_severity": "HIGH"
-    }
-  ],
+  "recovered": [],
   "active": [
     {
       "key": "official_recheck_failing:prod_x100vi",
@@ -57,22 +32,7 @@
       "title": "prod_x100vi の公式の確認が切れています",
       "details": "確認日 2026-10-08（期限 14 日）",
       "evidence": {
-        "days_left": -42
-      }
-    },
-    {
-      "key": "source_failure:iosys",
-      "category": "source_failure",
-      "source": "iosys",
-      "severity": "HIGH",
-      "reason": "http_403",
-      "title": "必須の店 iosys が取得できなくなりました（2日目）",
-      "details": "理由: http_403",
-      "evidence": {
-        "consecutive_days": 2,
-        "reasons": [
-          "http_403"
-        ]
+        "days_left": -43
       }
     },
     {
@@ -81,10 +41,10 @@
       "source": "netoff",
       "severity": "HIGH",
       "reason": "price_not_found",
-      "title": "必須の店 netoff が取得できなくなりました（2日目）",
-      "details": "理由: price_not_found",
+      "title": "必須の店 netoff が 3 日連続で取得できません",
+      "details": "理由: price_not_found（予想外の理由）",
       "evidence": {
-        "consecutive_days": 2,
+        "consecutive_days": 3,
         "reasons": [
           "price_not_found"
         ]
@@ -97,9 +57,24 @@
       "severity": "WARNING",
       "reason": "above_genre_max",
       "title": "ps5_pro の価格に誤りの可能性が高いものがあります（隔離）",
-      "details": "kaitori_shouten: game_console正常帯¥10,000〜¥200,000の上限超過（¥235,000。他店の裏付けなし・要確認）; mobile_ichiban: game_console正常帯¥10,000〜¥200,000の上限超過（¥235,200。他店の裏付けなし・要確認）",
+      "details": "kaitori_shouten: game_console正常帯¥10,000〜¥200,000の上限超過（¥237,700。他店の裏付けなし・要確認）; mobile_ichiban: game_console正常帯¥10,000〜¥200,000の上限超過（¥237,700。他店の裏付けなし・要確認）",
       "evidence": {
         "items": 2
+      }
+    },
+    {
+      "key": "source_failure:iosys",
+      "category": "source_failure",
+      "source": "iosys",
+      "severity": "WARNING",
+      "reason": "http_403",
+      "title": "必須の店 iosys が 3 日連続で取得できません",
+      "details": "理由: http_403（既知のブロック・仕様。回避せず人が確認する）",
+      "evidence": {
+        "consecutive_days": 3,
+        "reasons": [
+          "http_403"
+        ]
       }
     }
   ],

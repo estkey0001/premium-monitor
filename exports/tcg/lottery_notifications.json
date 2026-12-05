@@ -57,30 +57,5 @@
     "lot-b3b72fa52204:lottery_open": "2026-12-04T14:36:53.025650+09:00",
     "lot-50504cfe1583:lottery_open": "2026-12-04T14:36:53.025650+09:00"
   },
-  "candidates": [
-    {
-      "lottery_id": "lot-b3b72fa52204",
-      "milestone": "lottery_open",
-      "label": "抽選開始",
-      "fires_at": "2026-12-04T00:00:00+09:00",
-      "tcg": "ONE_PIECE",
-      "product_name": "神の支配",
-      "retailer": "ONE PIECE 麦わらストア",
-      "entry_url": null,
-      "source_url": "https://www.mugiwara-store.com/news/3182/",
-      "message": "神の支配（ONE PIECE 麦わらストア） 抽選開始"
-    },
-    {
-      "lottery_id": "lot-50504cfe1583",
-      "milestone": "lottery_open",
-      "label": "抽選開始",
-      "fires_at": "2026-12-04T00:00:00+09:00",
-      "tcg": "ONE_PIECE",
-      "product_name": "プレミアムカードコレクション -熊本県スペシャル-",
-      "retailer": "ONE PIECE 麦わらストア",
-      "entry_url": null,
-      "source_url": "https://www.mugiwara-store.com/news/3175/",
-      "message": "プレミアムカードコレクション -熊本県スペシャル-（ONE PIECE 麦わらストア） 抽選開始"
-    }
-  ]
+  "candidates": []
 }

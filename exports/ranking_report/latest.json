@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04 14:59 JST",
+  "generated_at": "2026-12-05 22:39 JST",
   "route_type_beginner": "primary_to_secondary",
   "top_camera_buyback_opportunities": [
     {
@@ -210,7 +210,7 @@
       "product_id": "prod_xt5",
       "product_name": "FUJIFILM X-T5",
       "shop_name": "フジヤカメラ",
-      "buyback_price": 168000,
+      "buyback_price": 165000,
       "official_price": 280000,
       "reference_price": 280000,
       "reference_source": "retail_concept",
@@ -218,7 +218,7 @@
       "condition": "used_s",
       "condition_label": "中古S（新品同様）",
       "comparable_to_retail": false,
-      "matched_item": "FUJIFILM X-T5 ボディ ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥168,000 良品 ￥167,000 下取は10%UP 新品同様 ￥184,800 良品 ￥183,700 買取申し込み 買取検討リストへ",
+      "matched_item": "FUJIFILM X-T5 ボディ ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥165,000 良品 ￥164,000 下取は10%UP 新品同様 ￥181,500 良品 ￥180,400 買取申し込み 買取検討リストへ",
       "confidence": "high",
       "source": "auto_scraped",
       "age_days": 0.1

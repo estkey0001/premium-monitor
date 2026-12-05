@@ -1,6 +1,6 @@
 # Normalized Price Observations
 
-生成: 2026-12-04 14:59 JST
+生成: 2026-12-05 22:39 JST
 
 全価格（買取/販売/出品/落札/海外/下取/公式）を単一スキーマに正規化。
 `price_role`（buy/sell/official/trade_in）を必ず付与し、
@@ -9,9 +9,9 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 
 ## サマリ
 
-- 総観測数: **238**
-- Beginner 利用可: 76 / Pro 利用可: 28
-- fresh(≤14日): 123
+- 総観測数: **237**
+- Beginner 利用可: 75 / Pro 利用可: 27
+- fresh(≤14日): 122
 
 ### price_role 別
 
@@ -19,13 +19,13 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 |---|---|
 | buy | 38 |
 | official | 49 |
-| sell | 151 |
+| sell | 150 |
 
 ### price_type 別
 
 | type | 件数 |
 |---|---|
-| buyback_price | 145 |
+| buyback_price | 144 |
 | flea_listing_price | 5 |
 | official_price | 49 |
 | overseas_listing_price | 5 |
@@ -51,12 +51,12 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 | iPhone 17 Pro 512GB SI | official | official_price | ¥214,800 | medium | 9999.0d | メーカー公式/定価 |
 | iPhone 17 Pro Max 256G | official | official_price | ¥219,800 | medium | 9999.0d | メーカー公式/定価 |
 | iPhone 17 Pro Max 512G | official | official_price | ¥254,800 | medium | 9999.0d | メーカー公式/定価 |
-| iPhone 17 256GB SIMフリー | official | official_price | ¥159,800 | high | 0.6d | メーカー公式/定価 |
+| iPhone 17 256GB SIMフリー | official | official_price | ¥159,800 | high | 0.9d | メーカー公式/定価 |
 | iPhone 16 Pro 256GB SI | official | official_price | ¥159,800 | medium | 9999.0d | メーカー公式/定価 |
 | iPhone 16 Pro Max 256G | official | official_price | ¥189,800 | medium | 9999.0d | メーカー公式/定価 |
 | iPhone 16 Pro Max 512G | official | official_price | ¥224,800 | medium | 9999.0d | メーカー公式/定価 |
-| iPhone Air 256GB SIMフリ | official | official_price | ¥189,800 | high | 0.6d | メーカー公式/定価 |
-| iPhone Duo 256GB SIMフリ | official | official_price | ¥364,800 | high | 0.6d | メーカー公式/定価 |
+| iPhone Air 256GB SIMフリ | official | official_price | ¥189,800 | high | 0.9d | メーカー公式/定価 |
+| iPhone Duo 256GB SIMフリ | official | official_price | ¥364,800 | high | 0.9d | メーカー公式/定価 |
 | iPhone Duo 1TB SIMフリー | official | official_price | ¥469,800 | medium | 9999.0d | メーカー公式/定価 |
 | iPhone Duo 2TB SIMフリー | official | official_price | ¥574,800 | medium | 9999.0d | メーカー公式/定価 |
 | MacBook Air M4 13インチ | official | official_price | ¥164,800 | medium | 9999.0d | メーカー公式/定価 |
@@ -68,11 +68,11 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 | iPad Air M3 | official | official_price | ¥98,800 | medium | 9999.0d | メーカー公式/定価 |
 | Apple Watch Series 11 | official | official_price | ¥59,800 | medium | 9999.0d | メーカー公式/定価 |
 | Apple Watch Ultra 3 | official | official_price | ¥128,800 | medium | 9999.0d | メーカー公式/定価 |
-| AirPods Pro 3 | official | official_price | ¥42,800 | high | 0.6d | メーカー公式/定価 |
+| AirPods Pro 3 | official | official_price | ¥42,800 | high | 0.9d | メーカー公式/定価 |
 | AirPods Max | official | official_price | ¥84,800 | medium | 9999.0d | メーカー公式/定価 |
-| Nintendo Switch 2 | official | official_price | ¥59,980 | high | 57.6d | メーカー公式/定価 |
+| Nintendo Switch 2 | official | official_price | ¥59,980 | high | 58.9d | メーカー公式/定価 |
 | Nintendo Switch 2 マリオカ | official | official_price | ¥59,980 | medium | 9999.0d | メーカー公式/定価 |
-| PlayStation 5 Pro | official | official_price | ¥137,980 | high | 0.6d | メーカー公式/定価 |
+| PlayStation 5 Pro | official | official_price | ¥137,980 | high | 0.9d | メーカー公式/定価 |
 | PlayStation 5 Digital  | official | official_price | ¥72,980 | medium | 9999.0d | メーカー公式/定価 |
 | Xbox Series X | official | official_price | ¥59,978 | medium | 9999.0d | メーカー公式/定価 |
 | RICOH GR IV | official | official_price | ¥211,800 | high | 0.0d | メーカー公式/定価 |
@@ -84,7 +84,7 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 |---|---|---|---|---|---|---|
 | FUJIFILM X100VI | sell | buyback_price | ¥213,000 | used_s | 0.1d | フジヤカメラ |
 | FUJIFILM GFX100RF | sell | buyback_price | ¥474,000 | used_s | 0.1d | フジヤカメラ |
-| FUJIFILM X-T5 | sell | buyback_price | ¥168,000 | used_s | 0.1d | フジヤカメラ |
+| FUJIFILM X-T5 | sell | buyback_price | ¥165,000 | used_s | 0.1d | フジヤカメラ |
 | RICOH GR IIIx | sell | buyback_price | ¥138,000 | used_s | 0.1d | フジヤカメラ |
 | RICOH GR IV | sell | buyback_price | ¥151,000 | used_s | 0.1d | フジヤカメラ |
 | SONY α1 II | sell | buyback_price | ¥550,000 | used_s | 0.1d | フジヤカメラ |
@@ -96,10 +96,9 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 | iPhone 17 Pro 256GB SI | sell | buyback_price | ¥178,000 | new_unopened_simfree | 0.1d | 買取一丁目 |
 | iPhone 17 Pro 512GB SI | sell | buyback_price | ¥204,500 | new_unopened_simfree | 0.1d | 買取商店 |
 | iPhone 17 Pro 512GB SI | sell | buyback_price | ¥204,500 | new_unopened_simfree | 0.1d | 買取一丁目 |
-| iPhone 17 Pro Max 256G | sell | buyback_price | ¥194,000 | new_unopened_simfree | 0.1d | モバイル一番 |
 | iPhone 17 Pro Max 256G | sell | buyback_price | ¥194,000 | new_unopened_simfree | 0.1d | 買取商店 |
 | iPhone 17 Pro Max 256G | sell | buyback_price | ¥194,000 | new_unopened_simfree | 0.1d | 買取一丁目 |
-| iPhone 17 Pro Max 512G | sell | buyback_price | ¥219,000 | new_unopened_simfree | 0.1d | 買取一丁目 |
+| iPhone 17 Pro Max 512G | sell | buyback_price | ¥220,000 | new_unopened_simfree | 0.1d | 買取一丁目 |
 | Nintendo Switch 2 | sell | buyback_price | ¥54,000 | new_unopened | 0.1d | 買取商店 |
 | iPhone 17 256GB SIMフリー | sell | buyback_price | ¥140,000 | new_unopened_simfree | 0.1d | 買取商店 |
 | AirPods Pro 3 | sell | buyback_price | ¥30,500 | new_unopened | 0.1d | 買取商店 |

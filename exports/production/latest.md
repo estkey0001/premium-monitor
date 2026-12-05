@@ -1,6 +1,6 @@
 # Production Readiness Report
 
-生成: 2026-12-04 14:59 JST
+生成: 2026-12-05 22:39 JST
 
 ## Overall Score: **80.3 / 100**
 

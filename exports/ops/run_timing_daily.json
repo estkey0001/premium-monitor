@@ -1,9 +1,9 @@
 {
   "audience": "public_aggregate",
   "lane": "daily",
-  "last_run_at": "2026-12-05T13:40:02Z",
-  "runtime_seconds": 6323,
-  "schedule_delay_seconds": 31059,
+  "last_run_at": "2026-12-06T13:44:11Z",
+  "runtime_seconds": 6768,
+  "schedule_delay_seconds": 30863,
   "schema": 1,
   "trigger": "schedule",
   "type": "RUN_TIMING"

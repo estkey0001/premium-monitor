@@ -1,6 +1,6 @@
 # Collector Quality Report
 
-生成日時: 2026-12-05 20:55:17 UTC+09:00
+生成日時: 2026-12-06 20:52:21 UTC+09:00
 
 ## サマリ
 
@@ -198,11 +198,9 @@
 | ps5_pro | tsutaya | SKIP | not_supported |
 | iphone16pro256 | kaitori_shouten | FAILED | product_not_listed |
 
-## 価格変動一覧 (1件)
+## 価格変動一覧 (0件)
 
-| 商品 | 店舗 | 前回 | 今回 | 変化率 |
-|------|------|------|------|--------|
-| iphone17pm512 | kaitori_itchome | ¥219,000 | ¥220,000 | ↑0.5% |
+（前回との変動なし）
 
 ## ⚠️ suspicious_price 一覧 (1件)
 

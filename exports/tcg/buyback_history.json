@@ -2221,5 +2221,176 @@
   "price": 5800,
   "checked_at": "2026-12-05T22:17:49.088719+09:00",
   "date": "2026-12-05"
+ },
+ {
+  "product_id": "pokemon-30th-celebration-futuristic-box",
+  "shop": "kaitorishouten",
+  "unit": "BOX",
+  "condition": "NEW",
+  "price": 34000,
+  "checked_at": "2026-12-06T22:27:56.936075+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-30th-celebration-futuristic-box",
+  "shop": "rudeya",
+  "unit": "BOX",
+  "condition": "UNOPENED",
+  "price": 35000,
+  "checked_at": "2026-12-06T22:22:53.481581+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-30th-celebration-プレミアムデッキセット-エーフィ-ブラッキー",
+  "shop": "rudeya",
+  "unit": "SET",
+  "condition": "UNOPENED",
+  "price": 8000,
+  "checked_at": "2026-12-06T22:22:53.481581+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-拡張パック-30th-celebration",
+  "shop": "rudeya",
+  "unit": "BOX",
+  "condition": "SEALED",
+  "price": 12800,
+  "checked_at": "2026-12-06T22:22:53.481581+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-拡張パック-インフェルノx",
+  "shop": "morimori",
+  "unit": "BOX",
+  "condition": "NEW",
+  "price": 12000,
+  "checked_at": "2026-12-06T22:23:55.842320+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-拡張パック-インフェルノx",
+  "shop": "rudeya",
+  "unit": "BOX",
+  "condition": "SEALED",
+  "price": 11800,
+  "checked_at": "2026-12-06T22:22:53.481581+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-拡張パック-ストームエメラルダ",
+  "shop": "kaitorishouten",
+  "unit": "BOX",
+  "condition": "NEW",
+  "price": 5000,
+  "checked_at": "2026-12-06T22:24:57.077623+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-拡張パック-ストームエメラルダ",
+  "shop": "rudeya",
+  "unit": "BOX",
+  "condition": "SEALED",
+  "price": 6000,
+  "checked_at": "2026-12-06T22:22:53.481581+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-拡張パック-ハドウシーカー",
+  "shop": "rudeya",
+  "unit": "BOX",
+  "condition": "SEALED",
+  "price": 6000,
+  "checked_at": "2026-12-06T22:22:53.481581+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-拡張パック-メガシンフォニア",
+  "shop": "kaitorishouten",
+  "unit": "BOX",
+  "condition": "NEW",
+  "price": 5000,
+  "checked_at": "2026-12-06T22:25:56.919503+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-拡張パック-メガシンフォニア",
+  "shop": "morimori",
+  "unit": "BOX",
+  "condition": "NEW",
+  "price": 6000,
+  "checked_at": "2026-12-06T22:23:55.842320+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-拡張パック-メガシンフォニア",
+  "shop": "rudeya",
+  "unit": "BOX",
+  "condition": "SEALED",
+  "price": 6000,
+  "checked_at": "2026-12-06T22:22:53.481581+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-拡張パック-メガブレイブ",
+  "shop": "morimori",
+  "unit": "BOX",
+  "condition": "NEW",
+  "price": 6000,
+  "checked_at": "2026-12-06T22:23:55.842320+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "pokemon-拡張パック-メガブレイブ",
+  "shop": "rudeya",
+  "unit": "BOX",
+  "condition": "SEALED",
+  "price": 6000,
+  "checked_at": "2026-12-06T22:22:53.481581+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "エクストラブースター-one-piece-heroines-edition-vol-2-eb-05",
+  "shop": "rudeya",
+  "unit": "BOX",
+  "condition": "UNOPENED",
+  "price": 5800,
+  "checked_at": "2026-12-06T22:21:53.507695+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "スタートデッキ-egghead-st-29",
+  "shop": "rudeya",
+  "unit": "DECK",
+  "condition": "UNOPENED",
+  "price": 2500,
+  "checked_at": "2026-12-06T22:21:53.507695+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "スタートデッキex-ルフィ-エース-st-30",
+  "shop": "rudeya",
+  "unit": "DECK",
+  "condition": "UNOPENED",
+  "price": 1500,
+  "checked_at": "2026-12-06T22:21:53.507695+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "ブースターパック-神の支配-op-18",
+  "shop": "morimori",
+  "unit": "BOX",
+  "condition": "UNOPENED",
+  "price": 4800,
+  "checked_at": "2026-12-06T22:22:55.333825+09:00",
+  "date": "2026-12-06"
+ },
+ {
+  "product_id": "ブースターパック-神の支配-op-18",
+  "shop": "rudeya",
+  "unit": "BOX",
+  "condition": "UNOPENED",
+  "price": 5800,
+  "checked_at": "2026-12-06T22:21:53.507695+09:00",
+  "date": "2026-12-06"
  }
 ]

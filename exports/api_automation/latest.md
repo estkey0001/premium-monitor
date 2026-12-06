@@ -1,6 +1,6 @@
 # API Automation Quality Dashboard
 
-> 生成: 2026-12-05 22:39 JST / API自動化（eBay/楽天/Yahoo）の統合状態と品質。利益/AI/DQ思想は不変
+> 生成: 2026-12-06 22:44 JST / API自動化（eBay/楽天/Yahoo）の統合状態と品質。利益/AI/DQ思想は不変
 
 - dry_run: False / target: canary / いずれか設定済: False
 

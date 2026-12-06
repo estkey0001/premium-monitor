@@ -1,6 +1,6 @@
 # Normalized Price Observations
 
-生成: 2026-12-05 22:39 JST
+生成: 2026-12-06 22:44 JST
 
 全価格（買取/販売/出品/落札/海外/下取/公式）を単一スキーマに正規化。
 `price_role`（buy/sell/official/trade_in）を必ず付与し、
@@ -9,9 +9,9 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 
 ## サマリ
 
-- 総観測数: **237**
-- Beginner 利用可: 75 / Pro 利用可: 27
-- fresh(≤14日): 122
+- 総観測数: **224**
+- Beginner 利用可: 68 / Pro 利用可: 20
+- fresh(≤14日): 109
 
 ### price_role 別
 
@@ -19,13 +19,13 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 |---|---|
 | buy | 38 |
 | official | 49 |
-| sell | 150 |
+| sell | 137 |
 
 ### price_type 別
 
 | type | 件数 |
 |---|---|
-| buyback_price | 144 |
+| buyback_price | 131 |
 | flea_listing_price | 5 |
 | official_price | 49 |
 | overseas_listing_price | 5 |
@@ -36,8 +36,7 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 
 | reason | 件数 |
 |---|---|
-| accessory_or_wrong_product | 5 |
-| duplicate_price_collision | 4 |
+| duplicate_price_collision | 3 |
 | official_stale_over_180d | 1 |
 | price_zero | 38 |
 | sold_label_without_evidence | 5 |
@@ -70,7 +69,7 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 | Apple Watch Ultra 3 | official | official_price | ¥128,800 | medium | 9999.0d | メーカー公式/定価 |
 | AirPods Pro 3 | official | official_price | ¥42,800 | high | 0.9d | メーカー公式/定価 |
 | AirPods Max | official | official_price | ¥84,800 | medium | 9999.0d | メーカー公式/定価 |
-| Nintendo Switch 2 | official | official_price | ¥59,980 | high | 58.9d | メーカー公式/定価 |
+| Nintendo Switch 2 | official | official_price | ¥59,980 | high | 59.9d | メーカー公式/定価 |
 | Nintendo Switch 2 マリオカ | official | official_price | ¥59,980 | medium | 9999.0d | メーカー公式/定価 |
 | PlayStation 5 Pro | official | official_price | ¥137,980 | high | 0.9d | メーカー公式/定価 |
 | PlayStation 5 Digital  | official | official_price | ¥72,980 | medium | 9999.0d | メーカー公式/定価 |
@@ -83,15 +82,8 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 | product | role | type | price | cond | age | source |
 |---|---|---|---|---|---|---|
 | FUJIFILM X100VI | sell | buyback_price | ¥213,000 | used_s | 0.1d | フジヤカメラ |
-| FUJIFILM GFX100RF | sell | buyback_price | ¥474,000 | used_s | 0.1d | フジヤカメラ |
 | FUJIFILM X-T5 | sell | buyback_price | ¥165,000 | used_s | 0.1d | フジヤカメラ |
 | RICOH GR IIIx | sell | buyback_price | ¥138,000 | used_s | 0.1d | フジヤカメラ |
-| RICOH GR IV | sell | buyback_price | ¥151,000 | used_s | 0.1d | フジヤカメラ |
-| SONY α1 II | sell | buyback_price | ¥550,000 | used_s | 0.1d | フジヤカメラ |
-| SONY FX3 | sell | buyback_price | ¥367,000 | used_s | 0.1d | フジヤカメラ |
-| Canon EOS R5 Mark II | sell | buyback_price | ¥374,000 | used_s | 0.1d | フジヤカメラ |
-| Nikon Zf | sell | buyback_price | ¥152,000 | used_s | 0.1d | フジヤカメラ |
-| Leica Q3 | sell | buyback_price | ¥572,000 | used_s | 0.1d | フジヤカメラ |
 | iPhone 17 Pro 256GB SI | sell | buyback_price | ¥178,000 | new_unopened_simfree | 0.1d | 買取商店 |
 | iPhone 17 Pro 256GB SI | sell | buyback_price | ¥178,000 | new_unopened_simfree | 0.1d | 買取一丁目 |
 | iPhone 17 Pro 512GB SI | sell | buyback_price | ¥204,500 | new_unopened_simfree | 0.1d | 買取商店 |

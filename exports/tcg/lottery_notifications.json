@@ -64,54 +64,5 @@
     "lot-50504cfe1583:deadline_6h": "2026-12-06T22:21:51.251800+09:00",
     "lot-7d4d496d283d:lottery_open": "2026-12-06T22:21:51.251800+09:00"
   },
-  "candidates": [
-    {
-      "lottery_id": "lot-2eb7fb05b243",
-      "milestone": "deadline_6h",
-      "label": "締切6時間前",
-      "fires_at": "2026-12-06T17:59:00+09:00",
-      "tcg": "POKEMON",
-      "product_name": "30th CELEBRATION",
-      "retailer": "福福トレカ",
-      "entry_url": null,
-      "source_url": "https://pokemon.fukufukutoreka.com/lottery/33",
-      "message": "30th CELEBRATION（福福トレカ） 締切6時間前"
-    },
-    {
-      "lottery_id": "lot-b3b72fa52204",
-      "milestone": "deadline_6h",
-      "label": "締切6時間前",
-      "fires_at": "2026-12-06T17:59:00+09:00",
-      "tcg": "ONE_PIECE",
-      "product_name": "神の支配",
-      "retailer": "ONE PIECE 麦わらストア",
-      "entry_url": null,
-      "source_url": "https://www.mugiwara-store.com/news/3182/",
-      "message": "神の支配（ONE PIECE 麦わらストア） 締切6時間前"
-    },
-    {
-      "lottery_id": "lot-50504cfe1583",
-      "milestone": "deadline_6h",
-      "label": "締切6時間前",
-      "fires_at": "2026-12-06T17:59:00+09:00",
-      "tcg": "ONE_PIECE",
-      "product_name": "プレミアムカードコレクション -熊本県スペシャル-",
-      "retailer": "ONE PIECE 麦わらストア",
-      "entry_url": null,
-      "source_url": "https://www.mugiwara-store.com/news/3175/",
-      "message": "プレミアムカードコレクション -熊本県スペシャル-（ONE PIECE 麦わらストア） 締切6時間前"
-    },
-    {
-      "lottery_id": "lot-7d4d496d283d",
-      "milestone": "lottery_open",
-      "label": "抽選開始",
-      "fires_at": "2026-12-06T00:00:00+09:00",
-      "tcg": "POKEMON",
-      "product_name": "拡張パック ハドウシーカー",
-      "retailer": "CARD BOX（加盟店）",
-      "entry_url": null,
-      "source_url": "https://cardbox.online/news/detail/?id=1887",
-      "message": "拡張パック ハドウシーカー（CARD BOX（加盟店）・北国書林辰口店） 抽選開始"
-    }
-  ]
+  "candidates": []
 }

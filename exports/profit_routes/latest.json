@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06 22:44 JST",
+  "generated_at": "2026-12-08 00:07 JST",
   "ebay_api_configured": false,
   "overseas_source_mode": "manual",
   "summary": {
@@ -661,11 +661,11 @@
       "sell_candidates": 1,
       "min_usable_buy": null,
       "min_usable_buy_source": "",
-      "max_usable_sell": 54000,
+      "max_usable_sell": 54100,
       "max_usable_sell_source": "買取商店",
       "min_usable_buy_identity_verified": false,
       "max_usable_sell_identity_verified": true,
-      "target_buy_price": 53999,
+      "target_buy_price": 54099,
       "gross_gap": null,
       "net_domestic": null,
       "best_reference_net": null,
@@ -801,7 +801,7 @@
     "prod_gr4": {
       "product_name": "RICOH GR IV",
       "buy_candidates": 0,
-      "sell_candidates": 1,
+      "sell_candidates": 2,
       "min_usable_buy": null,
       "min_usable_buy_source": "",
       "max_usable_sell": 195000,
@@ -887,7 +887,7 @@
         ],
         [
           "duplicate_price_collision",
-          1
+          2
         ],
         [
           "sold_label_without_evidence",
@@ -1012,18 +1012,18 @@
     "prod_gfx100rf": {
       "product_name": "FUJIFILM GFX100RF",
       "buy_candidates": 0,
-      "sell_candidates": 0,
+      "sell_candidates": 1,
       "min_usable_buy": null,
       "min_usable_buy_source": "",
-      "max_usable_sell": null,
-      "max_usable_sell_source": "",
+      "max_usable_sell": 474000,
+      "max_usable_sell_source": "フジヤカメラ",
       "min_usable_buy_identity_verified": false,
       "max_usable_sell_identity_verified": false,
-      "target_buy_price": null,
+      "target_buy_price": 473999,
       "gross_gap": null,
       "net_domestic": null,
       "best_reference_net": null,
-      "main_blocked_reason": "有効な売却(買取/海外sold)候補なし",
+      "main_blocked_reason": "有効な仕入(販売/出品/落札)候補なし",
       "excluded_route_count": 0,
       "rejection_top5": [],
       "stale_excluded": 0,
@@ -1069,7 +1069,12 @@
       "best_reference_net": null,
       "main_blocked_reason": "有効な売却(買取/海外sold)候補なし",
       "excluded_route_count": 0,
-      "rejection_top5": [],
+      "rejection_top5": [
+        [
+          "accessory_or_wrong_product",
+          1
+        ]
+      ],
       "stale_excluded": 0,
       "overseas_stale": 0,
       "needed": [],
@@ -1078,18 +1083,18 @@
     "prod_a1ii": {
       "product_name": "SONY α1 II",
       "buy_candidates": 0,
-      "sell_candidates": 0,
+      "sell_candidates": 1,
       "min_usable_buy": null,
       "min_usable_buy_source": "",
-      "max_usable_sell": null,
-      "max_usable_sell_source": "",
+      "max_usable_sell": 550000,
+      "max_usable_sell_source": "フジヤカメラ",
       "min_usable_buy_identity_verified": false,
       "max_usable_sell_identity_verified": false,
-      "target_buy_price": null,
+      "target_buy_price": 549999,
       "gross_gap": null,
       "net_domestic": null,
       "best_reference_net": null,
-      "main_blocked_reason": "有効な売却(買取/海外sold)候補なし",
+      "main_blocked_reason": "有効な仕入(販売/出品/落札)候補なし",
       "excluded_route_count": 0,
       "rejection_top5": [],
       "stale_excluded": 0,
@@ -1113,7 +1118,12 @@
       "best_reference_net": null,
       "main_blocked_reason": "有効な売却(買取/海外sold)候補なし",
       "excluded_route_count": 0,
-      "rejection_top5": [],
+      "rejection_top5": [
+        [
+          "accessory_or_wrong_product",
+          1
+        ]
+      ],
       "stale_excluded": 0,
       "overseas_stale": 0,
       "needed": [],
@@ -1122,18 +1132,18 @@
     "prod_fx3": {
       "product_name": "SONY FX3",
       "buy_candidates": 0,
-      "sell_candidates": 0,
+      "sell_candidates": 1,
       "min_usable_buy": null,
       "min_usable_buy_source": "",
-      "max_usable_sell": null,
-      "max_usable_sell_source": "",
+      "max_usable_sell": 367000,
+      "max_usable_sell_source": "フジヤカメラ",
       "min_usable_buy_identity_verified": false,
       "max_usable_sell_identity_verified": false,
-      "target_buy_price": null,
+      "target_buy_price": 366999,
       "gross_gap": null,
       "net_domestic": null,
       "best_reference_net": null,
-      "main_blocked_reason": "有効な売却(買取/海外sold)候補なし",
+      "main_blocked_reason": "有効な仕入(販売/出品/落札)候補なし",
       "excluded_route_count": 0,
       "rejection_top5": [],
       "stale_excluded": 0,
@@ -1144,7 +1154,7 @@
     "prod_r5ii": {
       "product_name": "Canon EOS R5 Mark II",
       "buy_candidates": 0,
-      "sell_candidates": 1,
+      "sell_candidates": 2,
       "min_usable_buy": null,
       "min_usable_buy_source": "",
       "max_usable_sell": 450000,
@@ -1201,7 +1211,12 @@
       "best_reference_net": null,
       "main_blocked_reason": "有効な売却(買取/海外sold)候補なし",
       "excluded_route_count": 0,
-      "rejection_top5": [],
+      "rejection_top5": [
+        [
+          "accessory_or_wrong_product",
+          1
+        ]
+      ],
       "stale_excluded": 0,
       "overseas_stale": 0,
       "needed": [],
@@ -1223,7 +1238,12 @@
       "best_reference_net": null,
       "main_blocked_reason": "有効な仕入(販売/出品/落札)候補なし",
       "excluded_route_count": 0,
-      "rejection_top5": [],
+      "rejection_top5": [
+        [
+          "accessory_or_wrong_product",
+          1
+        ]
+      ],
       "stale_excluded": 0,
       "overseas_stale": 0,
       "needed": [],
@@ -1232,18 +1252,18 @@
     "prod_zf": {
       "product_name": "Nikon Zf",
       "buy_candidates": 0,
-      "sell_candidates": 0,
+      "sell_candidates": 1,
       "min_usable_buy": null,
       "min_usable_buy_source": "",
-      "max_usable_sell": null,
-      "max_usable_sell_source": "",
+      "max_usable_sell": 152000,
+      "max_usable_sell_source": "フジヤカメラ",
       "min_usable_buy_identity_verified": false,
       "max_usable_sell_identity_verified": false,
-      "target_buy_price": null,
+      "target_buy_price": 151999,
       "gross_gap": null,
       "net_domestic": null,
       "best_reference_net": null,
-      "main_blocked_reason": "有効な売却(買取/海外sold)候補なし",
+      "main_blocked_reason": "有効な仕入(販売/出品/落札)候補なし",
       "excluded_route_count": 0,
       "rejection_top5": [],
       "stale_excluded": 0,
@@ -1267,7 +1287,12 @@
       "best_reference_net": null,
       "main_blocked_reason": "有効な売却(買取/海外sold)候補なし",
       "excluded_route_count": 0,
-      "rejection_top5": [],
+      "rejection_top5": [
+        [
+          "accessory_or_wrong_product",
+          1
+        ]
+      ],
       "stale_excluded": 0,
       "overseas_stale": 0,
       "needed": [],
@@ -1276,18 +1301,18 @@
     "prod_q3": {
       "product_name": "Leica Q3",
       "buy_candidates": 0,
-      "sell_candidates": 0,
+      "sell_candidates": 1,
       "min_usable_buy": null,
       "min_usable_buy_source": "",
-      "max_usable_sell": null,
-      "max_usable_sell_source": "",
+      "max_usable_sell": 572000,
+      "max_usable_sell_source": "フジヤカメラ",
       "min_usable_buy_identity_verified": false,
       "max_usable_sell_identity_verified": false,
-      "target_buy_price": null,
+      "target_buy_price": 571999,
       "gross_gap": null,
       "net_domestic": null,
       "best_reference_net": null,
-      "main_blocked_reason": "有効な売却(買取/海外sold)候補なし",
+      "main_blocked_reason": "有効な仕入(販売/出品/落札)候補なし",
       "excluded_route_count": 0,
       "rejection_top5": [],
       "stale_excluded": 0,

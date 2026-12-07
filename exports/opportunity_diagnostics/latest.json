@@ -1,18 +1,20 @@
 {
-  "generated_at": "2026-12-06T22:44:07+09:00",
+  "generated_at": "2026-12-08T00:07:11+09:00",
   "note": "内部用（運営者向け）。一般の画面には出さない。掲載の判定は opportunity.eligibility が正本",
   "candidate_count": 49,
   "eligible_count": 1,
   "exclusion_reasons": {
     "unverified_buy_price": 33,
-    "no_sell_price": 17,
     "stale_buyback": 15,
-    "no_profit": 9
+    "no_profit": 11,
+    "no_sell_price": 8,
+    "invalid_identity": 4
   },
   "primary_reasons": {
     "unverified_buy_price": 33,
-    "no_profit": 9,
-    "no_sell_price": 6
+    "no_profit": 11,
+    "no_sell_price": 2,
+    "invalid_identity": 2
   },
   "candidates": [
     {
@@ -37,7 +39,7 @@
       "route_type": "RETAIL_TO_BUYBACK",
       "reasons": [
         "unverified_buy_price",
-        "no_sell_price"
+        "invalid_identity"
       ],
       "primary": "unverified_buy_price"
     },
@@ -61,8 +63,7 @@
       "product_id": "prod_gfx100rf",
       "route_type": "RETAIL_TO_BUYBACK",
       "reasons": [
-        "unverified_buy_price",
-        "no_sell_price"
+        "unverified_buy_price"
       ],
       "primary": "unverified_buy_price"
     },
@@ -95,8 +96,7 @@
       "product_id": "prod_q3",
       "route_type": "RETAIL_TO_BUYBACK",
       "reasons": [
-        "unverified_buy_price",
-        "no_sell_price"
+        "unverified_buy_price"
       ],
       "primary": "unverified_buy_price"
     },
@@ -112,17 +112,17 @@
       "product_id": "prod_z9",
       "route_type": "RETAIL_TO_BUYBACK",
       "reasons": [
-        "no_sell_price"
+        "invalid_identity"
       ],
-      "primary": "no_sell_price"
+      "primary": "invalid_identity"
     },
     {
       "product_id": "prod_zf",
       "route_type": "RETAIL_TO_BUYBACK",
       "reasons": [
-        "no_sell_price"
+        "no_profit"
       ],
-      "primary": "no_sell_price"
+      "primary": "no_profit"
     },
     {
       "product_id": "prod_gr3",
@@ -170,8 +170,7 @@
       "product_id": "prod_fx3",
       "route_type": "RETAIL_TO_BUYBACK",
       "reasons": [
-        "unverified_buy_price",
-        "no_sell_price"
+        "unverified_buy_price"
       ],
       "primary": "unverified_buy_price"
     },
@@ -179,16 +178,16 @@
       "product_id": "prod_a1ii",
       "route_type": "RETAIL_TO_BUYBACK",
       "reasons": [
-        "no_sell_price"
+        "no_profit"
       ],
-      "primary": "no_sell_price"
+      "primary": "no_profit"
     },
     {
       "product_id": "prod_a7cr",
       "route_type": "RETAIL_TO_BUYBACK",
       "reasons": [
         "unverified_buy_price",
-        "no_sell_price"
+        "invalid_identity"
       ],
       "primary": "unverified_buy_price"
     },
@@ -196,9 +195,9 @@
       "product_id": "prod_a7rv",
       "route_type": "RETAIL_TO_BUYBACK",
       "reasons": [
-        "no_sell_price"
+        "invalid_identity"
       ],
-      "primary": "no_sell_price"
+      "primary": "invalid_identity"
     },
     {
       "product_id": "prod_switch2",
@@ -446,8 +445,9 @@
       "eligible": 1,
       "primary_reasons": {
         "unverified_buy_price": 11,
-        "no_sell_price": 5,
-        "no_profit": 4
+        "no_profit": 6,
+        "invalid_identity": 2,
+        "no_sell_price": 1
       }
     },
     "game": {
@@ -517,7 +517,7 @@
         "price": 42800,
         "price_type": "RETAIL",
         "source": "src_apple_jp",
-        "verified_at": "2026-12-06T00:00:00",
+        "verified_at": "2026-12-07T00:00:00",
         "url": "https://www.apple.com/jp/shop/buy-airpods/airpods-pro-3",
         "note": ""
       },
@@ -543,7 +543,7 @@
         "price": 654500,
         "price_type": "RETAIL",
         "source": "src_canon_official",
-        "verified_at": "2026-12-06T00:00:00",
+        "verified_at": "2026-12-07T00:00:00",
         "url": "https://store.canon.jp/online/g/g6536C001/",
         "note": ""
       },
@@ -556,7 +556,7 @@
         "price": 319000,
         "price_type": "RETAIL",
         "source": "src_canon_official",
-        "verified_at": "2026-12-06T00:00:00",
+        "verified_at": "2026-12-07T00:00:00",
         "url": "https://store.canon.jp/online/g/g5666C001/",
         "note": ""
       },
@@ -634,7 +634,7 @@
         "price": 575300,
         "price_type": "RETAIL",
         "source": "src_nikon_direct",
-        "verified_at": "2026-12-06T00:00:00",
+        "verified_at": "2026-12-07T00:00:00",
         "url": "https://nij.nikon.com/shop/g/g4960759909947/",
         "note": ""
       },
@@ -647,7 +647,7 @@
         "price": 772200,
         "price_type": "RETAIL",
         "source": "src_nikon_direct",
-        "verified_at": "2026-12-06T00:00:00",
+        "verified_at": "2026-12-07T00:00:00",
         "url": "https://nij.nikon.com/shop/g/g4960759906168/",
         "note": ""
       },
@@ -660,7 +660,7 @@
         "price": 299200,
         "price_type": "RETAIL",
         "source": "src_nikon_direct",
-        "verified_at": "2026-12-06T00:00:00",
+        "verified_at": "2026-12-07T00:00:00",
         "url": "https://nij.nikon.com/shop/g/g4960759913784/",
         "note": ""
       },
@@ -712,7 +712,7 @@
         "price": 211800,
         "price_type": "RETAIL",
         "source": "src_ricoh_imaging",
-        "verified_at": "2026-12-06T21:42:53+09:00",
+        "verified_at": "2026-12-07T23:04:00+09:00",
         "url": "https://ricohimagingstore.com/Form/Product/ProductList.aspx?shop=0&cat=002010",
         "note": ""
       },
@@ -725,7 +725,7 @@
         "price": 222000,
         "price_type": "RETAIL",
         "source": "src_ricoh_imaging",
-        "verified_at": "2026-12-06T21:44:52+09:00",
+        "verified_at": "2026-12-07T23:08:00+09:00",
         "url": "https://ricohimagingstore.com/Form/Product/ProductList.aspx?shop=0&cat=002010",
         "note": ""
       },
@@ -738,7 +738,7 @@
         "price": 299800,
         "price_type": "RETAIL",
         "source": "src_ricoh_imaging",
-        "verified_at": "2026-12-06T21:46:51+09:00",
+        "verified_at": "2026-12-07T23:10:00+09:00",
         "url": "https://ricohimagingstore.com/Form/Product/ProductList.aspx?shop=0&cat=002010",
         "note": ""
       },
@@ -764,7 +764,7 @@
         "price": 990000,
         "price_type": "RETAIL",
         "source": "src_sony_store",
-        "verified_at": "2026-12-06T00:00:00",
+        "verified_at": "2026-12-07T00:00:00",
         "url": "https://pur.store.sony.jp/ichigan/products/ILCE-1M2/ILCE-1M2_purchase/",
         "note": ""
       },
@@ -842,7 +842,7 @@
         "price": 137980,
         "price_type": "RETAIL",
         "source": "src_sony_store",
-        "verified_at": "2026-12-06T00:00:00",
+        "verified_at": "2026-12-07T00:00:00",
         "url": "https://pur.store.sony.jp/ps5/products/ps5/CFI-7100B01_purchase/",
         "note": ""
       },
@@ -907,7 +907,7 @@
         "price": 159800,
         "price_type": "RETAIL",
         "source": "src_apple_jp",
-        "verified_at": "2026-12-06T00:00:00",
+        "verified_at": "2026-12-07T00:00:00",
         "url": "https://www.apple.com/jp/shop/buy-iphone/iphone-17",
         "note": ""
       },
@@ -972,7 +972,7 @@
         "price": 189800,
         "price_type": "RETAIL",
         "source": "src_apple_jp",
-        "verified_at": "2026-12-06T00:00:00",
+        "verified_at": "2026-12-07T00:00:00",
         "url": "https://www.apple.com/jp/shop/buy-iphone/iphone-air",
         "note": ""
       },
@@ -998,7 +998,7 @@
         "price": 364800,
         "price_type": "RETAIL",
         "source": "src_apple_jp",
-        "verified_at": "2026-12-06T00:00:00",
+        "verified_at": "2026-12-07T00:00:00",
         "url": "https://www.apple.com/jp/shop/buy-iphone/iphone-duo",
         "note": ""
       },
@@ -1135,7 +1135,7 @@
     ]
   },
   "buyback": {
-    "fresh_rows": 23,
+    "fresh_rows": 36,
     "stale_rows": 70,
     "failed_rows": 38,
     "failed_sources": [
@@ -1148,7 +1148,7 @@
       "ブックオフ",
       "駿河屋"
     ],
-    "usable_products": 17,
+    "usable_products": 26,
     "sources": [
       {
         "source": "TSUTAYA",
@@ -1222,10 +1222,10 @@
       },
       {
         "source": "フジヤカメラ",
-        "rows": 11,
-        "fresh": 4,
+        "rows": 24,
+        "fresh": 17,
         "stale": 7,
-        "last_observed": "2026-12-06T21:06:06.859506+09:00"
+        "last_observed": "2026-12-07T22:35:22.067190+09:00"
       },
       {
         "source": "ブックオフ",
@@ -1249,14 +1249,14 @@
         "source": "買取一丁目",
         "rows": 4,
         "fresh": 4,
-        "last_observed": "2026-12-06T20:55:26+09:00"
+        "last_observed": "2026-12-07T22:24:47+09:00"
       },
       {
         "source": "買取商店",
         "rows": 22,
         "stale": 7,
         "fresh": 15,
-        "last_observed": "2026-12-06T21:06:06+09:00"
+        "last_observed": "2026-12-07T22:35:21+09:00"
       },
       {
         "source": "駿河屋",
@@ -1296,42 +1296,42 @@
     "products": 21,
     "fresh_new": 6,
     "stale_new": 22,
-    "used_reference": 14,
+    "used_reference": 27,
     "confirmed_sells": 5,
     "confirmed_products": [
       {
         "product_id": "prod_gr4",
         "price": 195000,
         "source": "買取商店",
-        "observed_at": "2026-12-06T21:04:36+09:00",
+        "observed_at": "2026-12-07T22:33:51+09:00",
         "condition": "new_unopened"
       },
       {
         "product_id": "prod_gr4_hdf",
         "price": 240000,
         "source": "買取商店",
-        "observed_at": "2026-12-06T21:04:36+09:00",
+        "observed_at": "2026-12-07T22:33:51+09:00",
         "condition": "new_unopened"
       },
       {
         "product_id": "prod_r5ii",
         "price": 450000,
         "source": "買取商店",
-        "observed_at": "2026-12-06T21:06:06+09:00",
+        "observed_at": "2026-12-07T22:35:21+09:00",
         "condition": "new_unopened"
       },
       {
         "product_id": "prod_x100vi",
         "price": 260000,
         "source": "買取商店",
-        "observed_at": "2026-12-06T21:04:36+09:00",
+        "observed_at": "2026-12-07T22:33:51+09:00",
         "condition": "new_unopened"
       },
       {
         "product_id": "prod_z8",
         "price": 420000,
         "source": "買取商店",
-        "observed_at": "2026-12-06T21:06:06+09:00",
+        "observed_at": "2026-12-07T22:35:21+09:00",
         "condition": "new_unopened"
       }
     ],
@@ -1358,7 +1358,7 @@
           "lottery_closed"
         ],
         "deadline": "2026-11-30T12:00:00+09:00",
-        "checked_at": "2026-12-06T21:58:00+09:00",
+        "checked_at": "2026-12-07T23:21:00+09:00",
         "confirmed": true,
         "net_profit": 16200.0,
         "roi": 0.07297297297297298,

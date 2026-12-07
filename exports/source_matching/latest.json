@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06 22:44 JST",
+  "generated_at": "2026-12-08 00:07 JST",
   "scope": "商品同一性マッチング精度（利益/AI/UI/SaaS/DQ思想は不変）",
   "accuracy": {
     "product_match_accuracy": 1.0,
@@ -16,7 +16,7 @@
     "duplicate_patterns": 8,
     "high_risk_duplicates": 3,
     "duplicate_reviewed_pct": 0.375,
-    "manual_review_queue": 71
+    "manual_review_queue": 73
   },
   "targets": {
     "product_match": ">=0.99",
@@ -26,15 +26,15 @@
     "false_main_promotion": 0
   },
   "totals": {
-    "total": 224,
-    "product_mismatch_or_unverified": 211,
+    "total": 237,
+    "product_mismatch_or_unverified": 224,
     "model_unverifiable": 220,
-    "main_rejected": 211,
-    "model_match": 4,
-    "manual_review_required": 71,
+    "main_rejected": 224,
+    "model_match": 17,
+    "manual_review_required": 73,
+    "accessory_detected": 7,
     "exact_product_match": 13,
-    "main_eligible": 13,
-    "accessory_detected": 2
+    "main_eligible": 13
   },
   "by_source": {
     "メーカー公式/定価": {
@@ -48,11 +48,12 @@
       "main_eligible": 0
     },
     "フジヤカメラ": {
-      "total": 12,
-      "product_mismatch_or_unverified": 12,
-      "model_match": 4,
-      "main_rejected": 12,
-      "manual_review_required": 9,
+      "total": 25,
+      "product_mismatch_or_unverified": 25,
+      "model_match": 17,
+      "main_rejected": 25,
+      "manual_review_required": 11,
+      "accessory_detected": 5,
       "model_unverifiable": 8,
       "exact_product_match": 0,
       "capacity_mismatch": 0,
@@ -298,6 +299,39 @@
   "detected_mismatches": [],
   "duplicate_price_pattern": [
     {
+      "source_name": "フジヤカメラ",
+      "price_role": "sell",
+      "price_type": "buyback_price",
+      "price": 194000,
+      "product_ids": [
+        "prod_gr4",
+        "prod_gr4_hdf",
+        "prod_gr4_mono"
+      ],
+      "count": 3,
+      "models": [
+        "gr hdf iv ricoh",
+        "gr iv monochrome ricoh",
+        "gr iv ricoh"
+      ],
+      "capacities": [
+        "None"
+      ],
+      "conditions": [
+        "new",
+        "used"
+      ],
+      "first_seen": 107.5,
+      "last_seen": 0.1,
+      "risk_level": "high",
+      "possible_reason": [
+        "new_vs_used_same_price"
+      ],
+      "is_official": false,
+      "review_status": "pending",
+      "note": "同一ソースで複数SKUが同額。特別仕様で実同額の可能性もあるため人が確認（弾かない）"
+    },
+    {
       "source_name": "メーカー公式/定価",
       "price_role": "official",
       "price_type": "official_price",
@@ -318,7 +352,7 @@
         "new"
       ],
       "first_seen": 9999.0,
-      "last_seen": 0.9,
+      "last_seen": 1.0,
       "risk_level": "high",
       "possible_reason": [
         "different_model_same_price",
@@ -326,37 +360,6 @@
       ],
       "is_official": true,
       "review_status": "manual_review_required",
-      "note": "同一ソースで複数SKUが同額。特別仕様で実同額の可能性もあるため人が確認（弾かない）"
-    },
-    {
-      "source_name": "フジヤカメラ",
-      "price_role": "sell",
-      "price_type": "buyback_price",
-      "price": 194000,
-      "product_ids": [
-        "prod_gr4",
-        "prod_gr4_hdf"
-      ],
-      "count": 2,
-      "models": [
-        "gr hdf iv ricoh",
-        "gr iv ricoh"
-      ],
-      "capacities": [
-        "None"
-      ],
-      "conditions": [
-        "new",
-        "used"
-      ],
-      "first_seen": 106.4,
-      "last_seen": 0.1,
-      "risk_level": "high",
-      "possible_reason": [
-        "new_vs_used_same_price"
-      ],
-      "is_official": false,
-      "review_status": "pending",
       "note": "同一ソースで複数SKUが同額。特別仕様で実同額の可能性もあるため人が確認（弾かない）"
     },
     {
@@ -412,7 +415,7 @@
         "new"
       ],
       "first_seen": 9999.0,
-      "last_seen": 0.9,
+      "last_seen": 1.0,
       "risk_level": "medium",
       "possible_reason": [
         "different_model_same_price"
@@ -442,8 +445,8 @@
       "conditions": [
         "new"
       ],
-      "first_seen": 118.4,
-      "last_seen": 118.4,
+      "first_seen": 119.5,
+      "last_seen": 119.5,
       "risk_level": "medium",
       "possible_reason": [
         "different_model_same_price"
@@ -472,8 +475,8 @@
       "conditions": [
         "new"
       ],
-      "first_seen": 118.4,
-      "last_seen": 118.4,
+      "first_seen": 119.5,
+      "last_seen": 119.5,
       "risk_level": "medium",
       "possible_reason": [
         "different_model_same_price"
@@ -502,8 +505,8 @@
       "conditions": [
         "new"
       ],
-      "first_seen": 118.4,
-      "last_seen": 118.4,
+      "first_seen": 119.5,
+      "last_seen": 119.5,
       "risk_level": "medium",
       "possible_reason": [
         "different_model_same_price"
@@ -532,7 +535,7 @@
         "new"
       ],
       "first_seen": 9999.0,
-      "last_seen": 59.9,
+      "last_seen": 61.0,
       "risk_level": "low",
       "possible_reason": [
         "same_price_multiple_skus"
@@ -665,17 +668,6 @@
       "main_eligible": 0
     },
     {
-      "source": "フジヤカメラ",
-      "observations": 12,
-      "score": 72,
-      "identity": 0.0,
-      "capacity": 1.0,
-      "model": 1.0,
-      "condition": 1.0,
-      "freshness": 0.333,
-      "main_eligible": 0
-    },
-    {
       "source": "イオシス",
       "observations": 20,
       "score": 72,
@@ -684,6 +676,17 @@
       "model": 1.0,
       "condition": 1.0,
       "freshness": 0.3,
+      "main_eligible": 0
+    },
+    {
+      "source": "フジヤカメラ",
+      "observations": 25,
+      "score": 71,
+      "identity": 0.0,
+      "capacity": 1.0,
+      "model": 1.0,
+      "condition": 1.0,
+      "freshness": 0.68,
       "main_eligible": 0
     },
     {

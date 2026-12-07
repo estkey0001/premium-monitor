@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06 22:44 JST",
+  "generated_at": "2026-12-08 00:07 JST",
   "schema_version": 1,
   "engine": "data_quality",
   "scope": "データ取得・正規化・品質管理のみ（利益/AI/UI/SaaSロジックは不変）",
@@ -9,20 +9,20 @@
     "known_gap": "海外/二次流通の stale は EBAY_APP_ID 等の実運用ギャップ（改善計画で定量化）"
   },
   "dashboard": {
-    "raw_observations": 224,
-    "current_view_keys": 211,
-    "duplicate_history_rows": 13,
-    "duplicate_rate": 0.058,
+    "raw_observations": 237,
+    "current_view_keys": 222,
+    "duplicate_history_rows": 15,
+    "duplicate_rate": 0.0633,
     "by_category": {
       "prod": {
-        "total": 211,
-        "normal": 71,
+        "total": 222,
+        "normal": 84,
         "zero_total": 38,
         "zero_unsupported": 28,
         "zero_real_failure": 10,
-        "stale": 102,
-        "applicable": 183,
-        "update_success_rate": 0.388
+        "stale": 100,
+        "applicable": 194,
+        "update_success_rate": 0.433
       }
     },
     "by_source": {
@@ -38,7 +38,7 @@
         "history_rows": 49,
         "duplicates": 0,
         "latest_age_days": 0.0,
-        "avg_age_days": 7.7,
+        "avg_age_days": 8.0,
         "unsupported_online_quote": false
       },
       "じゃんぱら": {
@@ -53,7 +53,7 @@
         "history_rows": 34,
         "duplicates": 2,
         "latest_age_days": 0.1,
-        "avg_age_days": 94.7,
+        "avg_age_days": 95.5,
         "unsupported_online_quote": true
       },
       "買取商店": {
@@ -68,7 +68,7 @@
         "history_rows": 22,
         "duplicates": 0,
         "latest_age_days": 0.1,
-        "avg_age_days": 37.7,
+        "avg_age_days": 38.1,
         "unsupported_online_quote": false
       },
       "イオシス": {
@@ -83,7 +83,22 @@
         "history_rows": 20,
         "duplicates": 0,
         "latest_age_days": 0.1,
-        "avg_age_days": 82.5,
+        "avg_age_days": 83.3,
+        "unsupported_online_quote": false
+      },
+      "フジヤカメラ": {
+        "total": 18,
+        "normal": 17,
+        "zero_total": 0,
+        "zero_unsupported": 0,
+        "zero_real_failure": 0,
+        "stale": 1,
+        "applicable": 18,
+        "update_success_rate": 0.9444,
+        "history_rows": 25,
+        "duplicates": 7,
+        "latest_age_days": 0.1,
+        "avg_age_days": 6.6,
         "unsupported_online_quote": false
       },
       "ソフマップ": {
@@ -98,7 +113,7 @@
         "history_rows": 10,
         "duplicates": 0,
         "latest_age_days": 0.1,
-        "avg_age_days": 89.3,
+        "avg_age_days": 90.2,
         "unsupported_online_quote": true
       },
       "ゲオ": {
@@ -113,23 +128,8 @@
         "history_rows": 9,
         "duplicates": 0,
         "latest_age_days": 0.1,
-        "avg_age_days": 90.8,
+        "avg_age_days": 91.6,
         "unsupported_online_quote": true
-      },
-      "フジヤカメラ": {
-        "total": 7,
-        "normal": 4,
-        "zero_total": 0,
-        "zero_unsupported": 0,
-        "zero_real_failure": 0,
-        "stale": 3,
-        "applicable": 7,
-        "update_success_rate": 0.5714,
-        "history_rows": 12,
-        "duplicates": 5,
-        "latest_age_days": 0.1,
-        "avg_age_days": 47.1,
-        "unsupported_online_quote": false
       },
       "マップカメラ": {
         "total": 6,
@@ -142,8 +142,8 @@
         "update_success_rate": 0.0,
         "history_rows": 9,
         "duplicates": 3,
-        "latest_age_days": 106.4,
-        "avg_age_days": 108.1,
+        "latest_age_days": 107.5,
+        "avg_age_days": 109.2,
         "unsupported_online_quote": false
       },
       "カメラのキタムラ": {
@@ -157,8 +157,8 @@
         "update_success_rate": 0.0,
         "history_rows": 9,
         "duplicates": 3,
-        "latest_age_days": 106.4,
-        "avg_age_days": 108.1,
+        "latest_age_days": 107.5,
+        "avg_age_days": 109.2,
         "unsupported_online_quote": false
       },
       "src_ebay": {
@@ -172,8 +172,8 @@
         "update_success_rate": 0.0,
         "history_rows": 6,
         "duplicates": 0,
-        "latest_age_days": 106.5,
-        "avg_age_days": 106.5,
+        "latest_age_days": 107.6,
+        "avg_age_days": 107.6,
         "unsupported_online_quote": false
       },
       "eBay sold(新品)": {
@@ -187,8 +187,8 @@
         "update_success_rate": 0.0,
         "history_rows": 5,
         "duplicates": 0,
-        "latest_age_days": 106.5,
-        "avg_age_days": 106.5,
+        "latest_age_days": 107.6,
+        "avg_age_days": 107.6,
         "unsupported_online_quote": false
       },
       "メルカリ未使用": {
@@ -202,8 +202,8 @@
         "update_success_rate": 0.0,
         "history_rows": 5,
         "duplicates": 0,
-        "latest_age_days": 106.5,
-        "avg_age_days": 106.5,
+        "latest_age_days": 107.6,
+        "avg_age_days": 107.6,
         "unsupported_online_quote": false
       },
       "買取一丁目": {
@@ -277,8 +277,8 @@
         "update_success_rate": 0.0,
         "history_rows": 3,
         "duplicates": 0,
-        "latest_age_days": 118.4,
-        "avg_age_days": 118.4,
+        "latest_age_days": 119.5,
+        "avg_age_days": 119.5,
         "unsupported_online_quote": false
       },
       "Amazon新品出品": {
@@ -292,8 +292,8 @@
         "update_success_rate": 0.0,
         "history_rows": 3,
         "duplicates": 0,
-        "latest_age_days": 106.5,
-        "avg_age_days": 106.5,
+        "latest_age_days": 107.6,
+        "avg_age_days": 107.6,
         "unsupported_online_quote": false
       },
       "ハードオフ": {
@@ -382,8 +382,8 @@
         "update_success_rate": 0.0,
         "history_rows": 2,
         "duplicates": 0,
-        "latest_age_days": 106.5,
-        "avg_age_days": 106.5,
+        "latest_age_days": 107.6,
+        "avg_age_days": 107.6,
         "unsupported_online_quote": false
       }
     }
@@ -392,29 +392,29 @@
     "by_method": {
       "official_concept": 32,
       "other": 17,
-      "auto_scraped": 23,
-      "manual_curated": 95,
+      "auto_scraped": 36,
+      "manual_curated": 93,
       "fetch_failed": 38,
       "overseas_history": 6
     },
-    "automation_rate": 0.109,
-    "manual_rate": 0.4502,
+    "automation_rate": 0.1622,
+    "manual_rate": 0.4189,
     "fresh_manual_share": 0.0,
-    "fresh_automated_share": 0.5046,
+    "fresh_automated_share": 0.5574,
     "note": "鮮度の相当部分が手動キュレーション由来（ToS遵守の意図的設計）。自動化カバレッジ拡大（特に eBay API=EBAY_APP_ID）が主要な改善レバー。"
   },
   "source_ranking": [
     {
       "source": "フジヤカメラ",
       "status": "active",
-      "quality_score": 49,
-      "observations": 7,
-      "success_rate": 0.571,
-      "freshness": 0.571,
-      "update_frequency": 1.71,
-      "stability": 0.0,
-      "manual_dependent": true,
-      "note": "鮮度は手動キュレーション由来（ToS遵守設計）",
+      "quality_score": 85,
+      "observations": 18,
+      "success_rate": 0.944,
+      "freshness": 0.944,
+      "update_frequency": 1.39,
+      "stability": 0.763,
+      "manual_dependent": false,
+      "note": null,
       "rank": 1
     },
     {
@@ -513,14 +513,14 @@
     }
   ],
   "stale_analysis": {
-    "stale_keys": 102,
+    "stale_keys": 100,
     "causes": {
-      "scraper_or_site_change": 83,
+      "scraper_or_site_change": 81,
       "api_limit_or_unconfigured": 15,
       "manual_not_refreshed": 4
     },
     "by_category": {
-      "prod": 102
+      "prod": 100
     },
     "by_source": {
       "じゃんぱら": 26,
@@ -534,10 +534,10 @@
       "eBay sold(新品)": 5,
       "メルカリ未使用": 5,
       "モバイル一番": 3,
-      "フジヤカメラ": 3,
       "Amazon新品出品": 3,
       "楽天市場新品": 2,
-      "メーカー公式/定価": 1
+      "メーカー公式/定価": 1,
+      "フジヤカメラ": 1
     },
     "interpretation": "stale の主因は海外/二次流通ソースの API 依存（EBAY_APP_ID 未設定）。国内買取・公式・カメラ専門店のキュレーションデータは鮮度良好。"
   },
@@ -593,7 +593,7 @@
   "normalization_audit": {
     "price_type_dist": {
       "official_price": 49,
-      "buyback_price": 118,
+      "buyback_price": 129,
       "shop_sale_price": 28,
       "overseas_listing_price": 5,
       "flea_listing_price": 5,
@@ -601,19 +601,19 @@
     },
     "price_role_dist": {
       "official": 49,
-      "sell": 124,
+      "sell": 135,
       "buy": 38
     },
     "market_type_dist": {
       "official": 49,
-      "domestic_buyback": 118,
+      "domestic_buyback": 129,
       "domestic_retail": 28,
       "overseas": 11,
       "flea_market": 5
     },
     "condition_dist": {
-      "new_unopened": 150,
-      "used_s": 4,
+      "new_unopened": 148,
+      "used_s": 17,
       "new_unopened_simfree": 42,
       "used_a": 12,
       "used_b": 3
@@ -637,62 +637,62 @@
       {
         "source": "メーカー公式/定価",
         "recommended_interval": "24時間",
-        "current_avg_age_days": 7.7
+        "current_avg_age_days": 8.0
       },
       {
         "source": "じゃんぱら",
         "recommended_interval": "6時間",
-        "current_avg_age_days": 94.7
+        "current_avg_age_days": 95.5
       },
       {
         "source": "買取商店",
         "recommended_interval": "6時間",
-        "current_avg_age_days": 37.7
+        "current_avg_age_days": 38.1
       },
       {
         "source": "イオシス",
         "recommended_interval": "6時間",
-        "current_avg_age_days": 82.5
-      },
-      {
-        "source": "ソフマップ",
-        "recommended_interval": "6時間",
-        "current_avg_age_days": 89.3
-      },
-      {
-        "source": "ゲオ",
-        "recommended_interval": "6時間",
-        "current_avg_age_days": 90.8
+        "current_avg_age_days": 83.3
       },
       {
         "source": "フジヤカメラ",
         "recommended_interval": "6時間",
-        "current_avg_age_days": 47.1
+        "current_avg_age_days": 6.6
+      },
+      {
+        "source": "ソフマップ",
+        "recommended_interval": "6時間",
+        "current_avg_age_days": 90.2
+      },
+      {
+        "source": "ゲオ",
+        "recommended_interval": "6時間",
+        "current_avg_age_days": 91.6
       },
       {
         "source": "マップカメラ",
         "recommended_interval": "6時間",
-        "current_avg_age_days": 108.1
+        "current_avg_age_days": 109.2
       },
       {
         "source": "カメラのキタムラ",
         "recommended_interval": "6時間",
-        "current_avg_age_days": 108.1
+        "current_avg_age_days": 109.2
       },
       {
         "source": "src_ebay",
         "recommended_interval": "6時間",
-        "current_avg_age_days": 106.5
+        "current_avg_age_days": 107.6
       },
       {
         "source": "eBay sold(新品)",
         "recommended_interval": "1時間",
-        "current_avg_age_days": 106.5
+        "current_avg_age_days": 107.6
       },
       {
         "source": "メルカリ未使用",
         "recommended_interval": "6時間",
-        "current_avg_age_days": 106.5
+        "current_avg_age_days": 107.6
       },
       {
         "source": "買取一丁目",
@@ -717,12 +717,12 @@
       {
         "source": "モバイル一番",
         "recommended_interval": "6時間",
-        "current_avg_age_days": 118.4
+        "current_avg_age_days": 119.5
       },
       {
         "source": "Amazon新品出品",
         "recommended_interval": "1時間",
-        "current_avg_age_days": 106.5
+        "current_avg_age_days": 107.6
       },
       {
         "source": "ハードオフ",
@@ -752,7 +752,7 @@
       {
         "source": "楽天市場新品",
         "recommended_interval": "1時間",
-        "current_avg_age_days": 106.5
+        "current_avg_age_days": 107.6
       }
     ],
     "policy": "相場変動の大きい二次流通/海外は短周期、定価/専門店買取は中周期に最適化"
@@ -775,11 +775,11 @@
   },
   "quality_score": {
     "dimensions": {
-      "freshness": 44,
+      "freshness": 48,
       "completeness": 50,
-      "accuracy": 100,
+      "accuracy": 98,
       "coverage": 100,
-      "reliability": 39,
+      "reliability": 43,
       "consistency": 100
     },
     "weights": {
@@ -790,8 +790,8 @@
       "reliability": 0.2,
       "consistency": 0.1
     },
-    "overall": 67,
-    "applicable_obs": 183,
+    "overall": 69,
+    "applicable_obs": 194,
     "note": "not_applicable(非対応店¥0)を分母から除外した現況ビューで算出"
   },
   "improvement_plan": [
@@ -822,13 +822,13 @@
   ],
   "production_recommendation": {
     "verdict": "CONDITIONAL_GO",
-    "overall": 67,
+    "overall": 69,
     "blockers": [
       "Freshness < 70",
       "Reliability < 70"
     ],
     "reasons": [
-      "総合スコア 67。国内は良好だが海外(EBAY_APP_ID)ギャップが残る",
+      "総合スコア 69。国内は良好だが海外(EBAY_APP_ID)ギャップが残る",
       "EBAY_APP_ID 未設定 → 海外売却ルートは stale（改善計画①で+25pt見込み）"
     ]
   }

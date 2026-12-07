@@ -1,11 +1,11 @@
 # Retail & Buyback Automation — 品質監査
 
-> 生成: 2026-12-06 22:44 JST / 販売/買取/二次流通の取得品質・正規化・同一性（利益/AI/UI/SaaSロジックは不変）
+> 生成: 2026-12-08 00:07 JST / 販売/買取/二次流通の取得品質・正規化・同一性（利益/AI/UI/SaaSロジックは不変）
 
 ## カテゴリ別サマリ
 | カテゴリ | 観測 | 価格有 | exact | high | fresh | Main昇格可 | 失敗(0円/stale/rejected) |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| buyback | 133 | 113 | 13 | 13 | 43 | 13 | 20/90/113 |
+| buyback | 146 | 126 | 13 | 13 | 56 | 13 | 20/90/119 |
 | resale | 10 | 10 | 0 | 0 | 0 | 0 | 0/10/10 |
 | retail | 2 | 2 | 0 | 0 | 0 | 0 | 0/2/2 |
 
@@ -26,7 +26,7 @@
 | source | 観測 | 価格有 | fresh | Main昇格可 |
 |---|--:|--:|--:|--:|
 | マップカメラ | 9 | 9 | 0 | 0 |
-| フジヤカメラ | 12 | 12 | 4 | 0 |
+| フジヤカメラ | 25 | 25 | 17 | 0 |
 | じゃんぱら | 34 | 28 | 6 | 0 |
 | イオシス | 20 | 14 | 6 | 0 |
 | カメラのキタムラ | 9 | 9 | 0 | 0 |
@@ -48,18 +48,18 @@
 | Amazon JP (新品出品) | 0 | – | – | no_data |
 
 ## 商品同一性 監査
-- 容量不一致: 0 / 別型番: 0 / アクセサリー: 2 / 非本体: 2
-- condition分布: {'new': 195, 'used': 29}
+- 容量不一致: 0 / 別型番: 0 / アクセサリー: 7 / 非本体: 7
+- condition分布: {'new': 195, 'used': 42}
 
 ## 正規化 監査
-- price_type付与率: 100% / 送料分離: 100% / ポイント分離: 100% / 下取除外: 97%
-- price_type分布: {'buyback_price': 110, 'shop_sale_price': 25, 'overseas_listing_price': 5, 'flea_listing_price': 5}
+- price_type付与率: 100% / 送料分離: 100% / ポイント分離: 100% / 下取除外: 89%
+- price_type分布: {'buyback_price': 123, 'shop_sale_price': 25, 'overseas_listing_price': 5, 'flea_listing_price': 5}
 
 ## duplicate_price_pattern（同一ソースで複数SKU同額・要確認）
 | source | role | price | SKU数 | product_ids |
 |---|---|--:|--:|---|
+| フジヤカメラ | sell | ¥194,000 | 3 | prod_gr4, prod_gr4_hdf, prod_gr4_mono |
 | メーカー公式/定価 | official | ¥189,800 | 2 | prod_iphone16pm_256, prod_iphoneair_256 |
-| フジヤカメラ | sell | ¥194,000 | 2 | prod_gr4, prod_gr4_hdf |
 | 買取商店 | sell | ¥220,000 | 2 | prod_gr4_mono, prod_iphone17pm_512 |
 | メーカー公式/定価 | official | ¥159,800 | 2 | prod_iphone16pro_256, prod_iphone17_256 |
 | じゃんぱら | sell | ¥148,000 | 2 | prod_ipad_pro_m4_11, prod_iphone16pro_256 |

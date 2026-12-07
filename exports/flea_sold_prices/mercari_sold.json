@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06 22:44 JST",
+  "generated_at": "2026-12-08 00:07 JST",
   "source": "Mercari sold",
   "policy": "no_live_scraping_tos_safe_manual_curation_plus_search_url",
   "fresh_days": 14,
@@ -26,7 +26,7 @@
           "observed_at": "2026-08-22T09:00:00+09:00",
           "sold_at": "",
           "price_type": "UNKNOWN",
-          "age_days": 106.6,
+          "age_days": 107.6,
           "target_buy_price": 53999,
           "within_target": true,
           "rejection_reason": "no_sold_evidence:dummy_url,no_sold_at"
@@ -55,7 +55,7 @@
           "observed_at": "2026-08-22T10:00:00+09:00",
           "sold_at": "",
           "price_type": "UNKNOWN",
-          "age_days": 106.5,
+          "age_days": 107.6,
           "target_buy_price": null,
           "within_target": false,
           "rejection_reason": "no_sold_evidence:dummy_url,no_sold_at"
@@ -84,7 +84,7 @@
           "observed_at": "2026-08-20T15:00:00+09:00",
           "sold_at": "",
           "price_type": "UNKNOWN",
-          "age_days": 108.3,
+          "age_days": 109.4,
           "target_buy_price": 137999,
           "within_target": false,
           "rejection_reason": "no_sold_evidence:dummy_url,no_sold_at"
@@ -113,7 +113,7 @@
           "observed_at": "2026-08-22T11:00:00+09:00",
           "sold_at": "",
           "price_type": "UNKNOWN",
-          "age_days": 106.5,
+          "age_days": 107.5,
           "target_buy_price": 194999,
           "within_target": false,
           "rejection_reason": "no_sold_evidence:dummy_url,no_sold_at"

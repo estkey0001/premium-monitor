@@ -1,12 +1,12 @@
 # Profit Health Dashboard
 
-生成: 2026-12-08 00:07 JST
+生成: 2026-12-09 01:10 JST
 
-## Health Score: **50.5 / 100**
+## Health Score: **50.4 / 100**
 
 | 観点 | 配点 | スコア |
 |---|---|---|
-| Data Quality | 35 | 14.3 |
+| Data Quality | 35 | 14.2 |
 | Profit Discovery | 25 | 15.0 |
 | Source Health | 20 | 12.6 |
 | Link Quality | 10 | 4.8 |
@@ -14,7 +14,7 @@
 
 ## Data Quality KPI
 
-- 総観測 237 / usable 75
+- 総観測 237 / usable 73
 - stale 147（62%） / 0円 38（16%）
 - item_url率 48% / search 20%
 - manual 47% / API 0% / HTML 1%
@@ -28,9 +28,9 @@
 
 - main route: 0 → 0
 - reference: 0 → 0
-- stale率: 66% → 62%
-- 0円率: 17% → 16%
-- item_url率: 50% → 48%
+- stale率: 62% → 62%
+- 0円率: 16% → 16%
+- item_url率: 48% → 48%
 
 ## 異常検知
 
@@ -41,7 +41,6 @@
 - 取得成功率 0%: ネットオフ
 
 ### 🟡 Warning
-- item_url率 低下
 - item_url率 48% (<50%)
 
 ### ℹ️ Info

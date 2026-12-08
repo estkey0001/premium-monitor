@@ -1,6 +1,6 @@
 # Pro 利益ルート（normalized_price_observations 由来・検証済み）
 
-生成: 2026-12-08 00:07 JST
+生成: 2026-12-09 01:10 JST
 
 - **main 利益ルート: 0件**（route_confidence high/medium のみ）
 - 参考ルート(海外sold stale・要fresh化): 0件
@@ -29,8 +29,8 @@
 - 除外理由TOP5: [('price_zero', 5), ('stale_over_14d', 3)]
 
 ### iPhone 17 Pro Max 256GB SIMフリー
-- buy候補 0 / sell候補 2 / stale除外 3 / 海外sold stale 0
-- 除外理由TOP5: [('price_zero', 5), ('stale_over_14d', 3)]
+- buy候補 0 / sell候補 1 / stale除外 3 / 海外sold stale 0
+- 除外理由TOP5: [('price_zero', 5), ('stale_over_14d', 3), ('duplicate_price_collision', 1)]
 
 ### iPhone 17 Pro Max 512GB SIMフリー
 - buy候補 0 / sell候補 1 / stale除外 0 / 海外sold stale 0
@@ -133,8 +133,8 @@
 - 除外理由TOP5: [('stale_over_14d', 2)]
 
 ### RICOH GR IV
-- buy候補 0 / sell候補 2 / stale除外 14 / 海外sold stale 1
-- 除外理由TOP5: [('stale_over_14d', 13), ('sold_label_without_evidence', 1)]
+- buy候補 0 / sell候補 1 / stale除外 14 / 海外sold stale 1
+- 除外理由TOP5: [('stale_over_14d', 13), ('duplicate_price_collision', 1), ('sold_label_without_evidence', 1)]
 
 ### RICOH GR IV HDF
 - buy候補 0 / sell候補 1 / stale除外 6 / 海外sold stale 0

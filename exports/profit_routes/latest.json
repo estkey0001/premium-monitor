@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08 00:07 JST",
+  "generated_at": "2026-12-09 01:10 JST",
   "ebay_api_configured": false,
   "overseas_source_mode": "manual",
   "summary": {
@@ -108,13 +108,13 @@
     "prod_iphone17pm_256": {
       "product_name": "iPhone 17 Pro Max 256GB SIMフリー",
       "buy_candidates": 0,
-      "sell_candidates": 2,
+      "sell_candidates": 1,
       "min_usable_buy": null,
       "min_usable_buy_source": "",
       "max_usable_sell": 194000,
-      "max_usable_sell_source": "買取商店",
+      "max_usable_sell_source": "買取一丁目",
       "min_usable_buy_identity_verified": false,
-      "max_usable_sell_identity_verified": true,
+      "max_usable_sell_identity_verified": false,
       "target_buy_price": 193999,
       "gross_gap": null,
       "net_domestic": null,
@@ -129,6 +129,10 @@
         [
           "stale_over_14d",
           3
+        ],
+        [
+          "duplicate_price_collision",
+          1
         ]
       ],
       "stale_excluded": 3,
@@ -661,11 +665,11 @@
       "sell_candidates": 1,
       "min_usable_buy": null,
       "min_usable_buy_source": "",
-      "max_usable_sell": 54100,
+      "max_usable_sell": 54300,
       "max_usable_sell_source": "買取商店",
       "min_usable_buy_identity_verified": false,
       "max_usable_sell_identity_verified": true,
-      "target_buy_price": 54099,
+      "target_buy_price": 54299,
       "gross_gap": null,
       "net_domestic": null,
       "best_reference_net": null,
@@ -801,14 +805,14 @@
     "prod_gr4": {
       "product_name": "RICOH GR IV",
       "buy_candidates": 0,
-      "sell_candidates": 2,
+      "sell_candidates": 1,
       "min_usable_buy": null,
       "min_usable_buy_source": "",
-      "max_usable_sell": 195000,
-      "max_usable_sell_source": "買取商店",
+      "max_usable_sell": 151000,
+      "max_usable_sell_source": "フジヤカメラ",
       "min_usable_buy_identity_verified": false,
-      "max_usable_sell_identity_verified": true,
-      "target_buy_price": 194999,
+      "max_usable_sell_identity_verified": false,
+      "target_buy_price": 150999,
       "gross_gap": null,
       "net_domestic": null,
       "best_reference_net": null,
@@ -818,6 +822,10 @@
         [
           "stale_over_14d",
           13
+        ],
+        [
+          "duplicate_price_collision",
+          1
         ],
         [
           "sold_label_without_evidence",

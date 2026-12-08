@@ -1,6 +1,35 @@
 {
-  "generated_at": "2026-12-07T23:44:54.392660+09:00",
+  "generated_at": "2026-12-09T00:48:41.397318+09:00",
   "items": [
+    {
+      "first_seen_at": "2026-12-09T00:48:41.380901+09:00",
+      "lottery_id": "lot-3ef727444a49",
+      "tcg": "ONE_PIECE",
+      "product_name": "エクストラブースター ONE PIECE Heroines Edition vol.2【EB-05】",
+      "product_id": "エクストラブースター-one-piece-heroines-edition-vol-2-eb-05",
+      "retailer": "ONEPIECE_CARD_OFFICIAL_SHOP",
+      "retailer_name": "ONE PIECEカードゲーム公式ショップ",
+      "store_name": null,
+      "store_specific": false,
+      "event_type": "LOTTERY",
+      "application_start": "2026-12-09T10:00:00+09:00",
+      "application_end": "2026-12-13T23:59:00+09:00",
+      "winner_announcement_at": null,
+      "purchase_start": null,
+      "purchase_end": null,
+      "application_start_date": null,
+      "application_end_date": null,
+      "winner_announcement_date": null,
+      "purchase_start_date": "2026-12-19",
+      "purchase_end_date": "2026-12-20",
+      "retail_price": null,
+      "source_url": "https://bandainamco-am.co.jp/official_shop/onepiece-cardgame/news/important/20261208.html",
+      "source_type": "RETAILER_OFFICIAL",
+      "confidence": "high",
+      "published_at": "2026-12-08T00:00:00+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
+      "status": "UPCOMING"
+    },
     {
       "first_seen_at": "2026-12-05T22:17:46.559867+09:00",
       "lottery_id": "lot-7d4d496d283d",
@@ -27,8 +56,8 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-05T18:10:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
-      "status": "OPEN"
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
+      "status": "ENDING_SOON"
     },
     {
       "first_seen_at": "2026-12-04T14:36:53.025650+09:00",
@@ -56,8 +85,8 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": "2026-12-03T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
-      "status": "RESULT_PENDING"
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
+      "status": "WINNER_ANNOUNCED"
     },
     {
       "first_seen_at": "2026-12-04T14:36:53.025650+09:00",
@@ -85,8 +114,8 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": "2026-12-03T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
-      "status": "RESULT_PENDING"
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
+      "status": "WINNER_ANNOUNCED"
     },
     {
       "first_seen_at": "2026-12-02T07:24:33.766169+09:00",
@@ -114,7 +143,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-30T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "RESULT_PENDING"
     },
     {
@@ -143,7 +172,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-30T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "RESULT_PENDING"
     },
     {
@@ -172,7 +201,7 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": "2026-11-26T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "WINNER_PURCHASE_PERIOD"
     },
     {
@@ -202,7 +231,7 @@
       "confidence": "medium",
       "published_at": "2026-11-24T00:00:00+09:00",
       "last_seen_at": "2026-11-26T19:26:55.986441+09:00",
-      "status": "WINNER_ANNOUNCED"
+      "status": "WINNER_PURCHASE_PERIOD"
     },
     {
       "first_seen_at": "2026-11-25T22:57:22.366846+09:00",
@@ -230,7 +259,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-24T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "WINNER_ANNOUNCED"
     },
     {
@@ -259,7 +288,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-24T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "WINNER_ANNOUNCED"
     },
     {
@@ -375,7 +404,7 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": "2026-11-20T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -433,7 +462,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-13T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -549,7 +578,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-10T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -607,7 +636,7 @@
       "source_type": "MANUAL_VERIFIED",
       "confidence": "medium",
       "published_at": null,
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -636,7 +665,7 @@
       "source_type": "MANUAL_VERIFIED",
       "confidence": "medium",
       "published_at": null,
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -752,7 +781,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-10-20T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -781,7 +810,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-10-16T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -926,7 +955,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-10-06T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -1042,7 +1071,7 @@
       "source_type": "MANUAL_VERIFIED",
       "confidence": "medium",
       "published_at": null,
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -1100,7 +1129,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-10-02T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -1129,7 +1158,7 @@
       "source_type": "MANUAL_VERIFIED",
       "confidence": "medium",
       "published_at": null,
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -1274,7 +1303,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-09-18T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -1361,7 +1390,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-09-01T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -4754,7 +4783,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-16T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -4812,7 +4841,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-16T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -4928,8 +4957,8 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-17T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
-      "status": "WINNER_ANNOUNCED"
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
+      "status": "ENDED"
     },
     {
       "first_seen_at": "2026-11-17T22:18:58.637355+09:00",
@@ -4957,7 +4986,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-17T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5015,7 +5044,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-18T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5044,7 +5073,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-18T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5131,7 +5160,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-20T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5160,7 +5189,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-18T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5189,7 +5218,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-17T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5247,7 +5276,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-16T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5276,7 +5305,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-16T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5363,7 +5392,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-14T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5392,7 +5421,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-14T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5421,7 +5450,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-14T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5566,7 +5595,7 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": null,
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5595,7 +5624,7 @@
       "source_type": "MANUFACTURER_OFFICIAL",
       "confidence": "high",
       "published_at": null,
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "UNKNOWN"
     },
     {
@@ -5624,7 +5653,7 @@
       "source_type": "MANUFACTURER_OFFICIAL",
       "confidence": "high",
       "published_at": null,
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "UNKNOWN"
     },
     {
@@ -5653,7 +5682,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-23T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "WINNER_ANNOUNCED"
     },
     {
@@ -5682,7 +5711,7 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": null,
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "ENDED"
     },
     {
@@ -5769,7 +5798,7 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": "2026-11-23T20:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
       "status": "CLOSED"
     },
     {
@@ -5798,8 +5827,8 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": null,
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
-      "status": "RESULT_PENDING"
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
+      "status": "WINNER_ANNOUNCED"
     },
     {
       "first_seen_at": "2026-12-04T14:36:53.025650+09:00",
@@ -5827,8 +5856,8 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-03T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
-      "status": "WINNER_ANNOUNCED"
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
+      "status": "WINNER_PURCHASE_PERIOD"
     },
     {
       "first_seen_at": "2026-12-06T22:21:51.251800+09:00",
@@ -5856,8 +5885,8 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-06T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
-      "status": "ENDING_SOON"
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
+      "status": "RESULT_PENDING"
     },
     {
       "first_seen_at": "2026-12-06T22:21:51.251800+09:00",
@@ -5885,11 +5914,47 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-06T00:00:00+09:00",
-      "last_seen_at": "2026-12-07T23:44:54.376339+09:00",
-      "status": "ENDING_SOON"
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
+      "status": "RESULT_PENDING"
+    },
+    {
+      "first_seen_at": "2026-12-09T00:48:41.380901+09:00",
+      "lottery_id": "lot-e864a0683b4d",
+      "tcg": "POKEMON",
+      "product_name": "12月1日（火）～12月7日（月）ポケモンカードゲーム30周年記念商品の抽選販売について",
+      "product_id": null,
+      "retailer": "POKEMON_CENTER_ONLINE",
+      "retailer_name": "POKEMON_CENTER_ONLINE",
+      "store_name": null,
+      "store_specific": false,
+      "event_type": "LOTTERY",
+      "application_start": null,
+      "application_end": null,
+      "winner_announcement_at": null,
+      "purchase_start": null,
+      "purchase_end": null,
+      "application_start_date": null,
+      "application_end_date": null,
+      "winner_announcement_date": null,
+      "purchase_start_date": null,
+      "purchase_end_date": null,
+      "retail_price": null,
+      "source_url": "https://www.pokemoncenter-online.com/",
+      "source_type": "MANUFACTURER_OFFICIAL",
+      "confidence": "high",
+      "published_at": null,
+      "last_seen_at": "2026-12-09T00:48:41.380901+09:00",
+      "status": "UNKNOWN"
     }
   ],
   "frequency_by_retailer": {
+    "ONEPIECE_CARD_OFFICIAL_SHOP": {
+      "events_total": 2,
+      "events_last_30d": 2,
+      "events_last_90d": 2,
+      "average_lead_time_hours": 22.0,
+      "average_application_window_hours": 110.0
+    },
     "CARDBOX": {
       "events_total": 4,
       "events_last_30d": 4,
@@ -5911,13 +5976,6 @@
       "average_lead_time_hours": 15.1,
       "average_application_window_hours": 60.0
     },
-    "ONEPIECE_CARD_OFFICIAL_SHOP": {
-      "events_total": 1,
-      "events_last_30d": 1,
-      "events_last_90d": 1,
-      "average_lead_time_hours": 10.0,
-      "average_application_window_hours": 110.0
-    },
     "SURUGAYA": {
       "events_total": 2,
       "events_last_30d": 0,
@@ -5933,7 +5991,7 @@
       "average_application_window_hours": 288.0
     },
     "POKEMON_CENTER_ONLINE": {
-      "events_total": 10,
+      "events_total": 11,
       "events_last_30d": 0,
       "events_last_90d": 4,
       "average_lead_time_hours": 97.6,
@@ -5948,7 +6006,7 @@
     },
     "CARD_LABO": {
       "events_total": 136,
-      "events_last_30d": 57,
+      "events_last_30d": 56,
       "events_last_90d": 136,
       "average_lead_time_hours": 0.2,
       "average_application_window_hours": 57.2

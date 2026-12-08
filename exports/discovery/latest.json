@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T23:51:00+09:00",
+  "generated_at": "2026-12-09T00:54:47+09:00",
   "apple": {
     "source": "apple_jp_official",
     "list_status": "ok",
@@ -12,13 +12,13 @@
       "iphone-duo"
     ],
     "checked": [
-      "iphone-16",
-      "iphone-17"
+      "iphone-17e",
+      "iphone-18-pro"
     ],
     "errors": {},
-    "unknown_parts": 10,
-    "matched": 1,
-    "pending": 2,
+    "unknown_parts": 38,
+    "matched": 0,
+    "pending": 10,
     "requests": 3,
     "cutoff": "",
     "saved": true
@@ -32,10 +32,10 @@
     },
     "inputs_stale": [],
     "review_required": 3,
-    "matched_events": 43,
+    "matched_events": 44,
     "release": 5,
     "by_kind": {
-      "LOTTERY": 45,
+      "LOTTERY": 46,
       "PREORDER": 0,
       "FIRST_COME": 0,
       "RESTOCK": 1,
@@ -254,8 +254,8 @@
           "source_id": "ONEPIECE_CARD_OFFICIAL_SHOP",
           "retailer": "ONE PIECEカードゲーム公式ショップ",
           "adapter": "bnam_onepiece_shop_lottery",
-          "state": "NO_ACTIVE_LOTTERY",
-          "health": "OK_NO_EVENTS",
+          "state": "ACTIVE_LOTTERY",
+          "health": "HEALTHY",
           "blocked": false,
           "robots": null,
           "unreachable": false
@@ -321,10 +321,10 @@
     "unknown_official_products": 58,
     "apple_candidates": 15,
     "tcg_products": 56,
-    "event_candidates": 216,
+    "event_candidates": 217,
     "review_required_announcements": 3,
-    "matched_events": 64,
-    "stale_events": 149,
+    "matched_events": 63,
+    "stale_events": 151,
     "approved_events": 0,
     "registered_events": 0
   },
@@ -540,8 +540,8 @@
         "source_id": "ONEPIECE_CARD_OFFICIAL_SHOP",
         "retailer": "ONE PIECEカードゲーム公式ショップ",
         "adapter": "bnam_onepiece_shop_lottery",
-        "state": "NO_ACTIVE_LOTTERY",
-        "health": "OK_NO_EVENTS",
+        "state": "ACTIVE_LOTTERY",
+        "health": "HEALTHY",
         "blocked": false,
         "robots": null,
         "unreachable": false

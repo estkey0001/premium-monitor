@@ -1,6 +1,6 @@
 # yahoo Real Canary
 
-> 生成: 2026-12-08 00:07 JST
+> 生成: 2026-12-09 01:10 JST
 
 - status: **PENDING_USER_CONFIGURATION** / rollout_state: NOT_CONFIGURED / real_api_called: False
 

@@ -13,7 +13,7 @@ from typing import Optional
 from src.tcg.models import now_jst, parse_dt
 
 from .history import frequency_by_retailer, notification_candidates, update_history
-from .coverage import coverage_status, load_coverage_checks
+from .coverage import coverage_status
 from .manual import is_official_url, load_manual_lotteries
 from .merge import merge_lotteries
 from .products import resolve_product
@@ -301,8 +301,6 @@ def run_lottery_pipeline(pokemon_registry: list[dict], onepiece_products: list[d
     now = now or now_jst()
     manual, manual_errors = load_manual_lotteries()
     print(f"  手動確認済みの抽選: {len(manual)}件（エラー {len(manual_errors)}件）")
-    checks, check_errors = load_coverage_checks()      # 人が公式の告知を確認した記録（取得元の確認範囲）
-    manual_errors = list(manual_errors) + list(check_errors)
     events = raw + manual
     _resolve_all(events, pokemon_registry, onepiece_products)
     merged = merge_lotteries(events)
@@ -345,7 +343,7 @@ def run_lottery_pipeline(pokemon_registry: list[dict], onepiece_products: list[d
         # 告知は見つかったが日程が未確認で、受付状況を判定できないもの（受付中に数えられない）
         unresolved = sum(1 for ev in lotteries if ev.get("retailer") == src["source_id"]
                          and ev.get("announcement_only") and ev.get("status") not in ACTIVE_STATUSES)
-        cov = coverage_status(src["source_id"], now, checks)
+        cov = coverage_status(src["source_id"])      # 取得元の確認範囲（一覧だけで網羅できない取得元は PARTIAL）
         state = source_state(src, h, active, coverage=(cov or {}).get("coverage"),
                              unresolved_announcements=unresolved if cov else 0)
         rows.append({
@@ -384,7 +382,7 @@ def run_lottery_pipeline(pokemon_registry: list[dict], onepiece_products: list[d
                 "index_newest_pco_listed": h.get("index_newest_pco_listed"),
                 "announcements_found": len(h.get("announcements") or []),
                 "unresolved_announcements": unresolved,
-                "coverage": cov["coverage"], "coverage_reason": cov["reason"], "coverage_checked_at": cov["checked_at"],
+                "coverage": cov["coverage"], "coverage_reason": cov["reason"],
                 "status_determined": cov["coverage"] == "VERIFIED" and unresolved == 0 and bool(h.get("list_fetch_ok")),
             })
     carry_last_success(rows, previous_sources)

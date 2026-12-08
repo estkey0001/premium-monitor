@@ -3,7 +3,8 @@
 
 背景: 公式告知 id=20261127（12月1日 14:00〜12月7日 16:59 の抽選販売。応募枠は本人認証済み・本人未認証の2つ）は、
 ポケモンカード公式ニュース一覧に載らず、2026-12-06 の収集は PCO を NO_ACTIVE_LOTTERY / OK_NO_EVENTS と判定した。
-一覧の取得成功だけでは抽選の有無を判定できないので、確認範囲が足りないときは未確認（SOURCE_UNVERIFIED）にする。
+一覧の取得成功だけでは抽選の有無を判定できず、対象期間の告知を網羅できる確認経路も無いので、受付中の確認済み抽選が0件なら未確認（SOURCE_UNVERIFIED）にする。
+個別の告知 URL の確認記録・確認の日時・自由記述では、PCO 全体を判定済み（VERIFIED）にしない。
 
 外部サイトにはアクセスしない（requests.get を差し替えるモックと、一時フォルダの CSV だけ）。
 期間・時刻は公式画像（告知の「各種の期間詳細」の表）から転記した固定値。
@@ -23,9 +24,8 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from tests.test_tcg_lottery import fake_net  # noqa: E402,F401  （モックの取得）
 from src.collectors.tcg.lottery.pokemon_official import PcoLotteryAdapter  # noqa: E402
 from src.tcg.lottery import manual, pipeline  # noqa: E402
-from src.tcg.lottery.coverage import (  # noqa: E402
-    CHECK_COLUMNS, CHECK_VALID_DAYS, coverage_status, load_coverage_checks,
-)
+from src.tcg.lottery import coverage  # noqa: E402
+from src.tcg.lottery.coverage import COMPREHENSIVE_ROUTES, coverage_status  # noqa: E402
 from src.tcg.lottery.registry import (  # noqa: E402
     ST_ACTIVE_LOTTERY, ST_NO_ACTIVE_LOTTERY, ST_SOURCE_UNVERIFIED, unconfirmed_notice, unconfirmed_sources,
 )
@@ -69,14 +69,11 @@ DETAIL_1127_IMAGE_ONLY = ("<html><title>12月1日（火）～12月7日（月）�
 
 @pytest.fixture
 def env(monkeypatch, tmp_path):
-    """手動登録 CSV と確認の記録を一時フォルダに差し替える（実データを読まない・書かない）。"""
-    mcsv, ccsv = tmp_path / "manual.csv", tmp_path / "checks.csv"
+    """手動登録 CSV を一時フォルダに差し替える（実データを読まない・書かない）。"""
+    mcsv = tmp_path / "manual.csv"
     _write_manual(mcsv, [])
-    _write_checks(ccsv, [])
     monkeypatch.setattr(pipeline, "load_manual_lotteries", lambda: manual.load_manual_lotteries(mcsv))
-    monkeypatch.setattr(pipeline, "load_coverage_checks", lambda: load_coverage_checks(ccsv))
-    return {"manual": mcsv, "checks": ccsv, "write_manual": lambda rows: _write_manual(mcsv, rows),
-            "write_checks": lambda rows: _write_checks(ccsv, rows)}
+    return {"manual": mcsv, "write_manual": lambda rows: _write_manual(mcsv, rows)}
 
 
 def _write_manual(path, rows):
@@ -85,14 +82,6 @@ def _write_manual(path, rows):
         w.writeheader()
         for r in rows:
             w.writerow({k: r.get(k, "") for k in manual.CSV_COLUMNS})
-
-
-def _write_checks(path, rows):
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=CHECK_COLUMNS)
-        w.writeheader()
-        for r in rows:
-            w.writerow({k: r.get(k, "") for k in CHECK_COLUMNS})
 
 
 def _manual_rows():
@@ -143,19 +132,17 @@ def test_other_sources_are_not_affected(fake_net, env):
     from src.tcg.lottery.registry import SOURCE_BY_ID, source_state
     healthy = {"status": "OK_NO_EVENTS"}
     assert source_state(SOURCE_BY_ID["LAWSON"], healthy, 0) == ST_NO_ACTIVE_LOTTERY
-    assert coverage_status("LAWSON", NOW_DURING) is None
+    assert coverage_status("LAWSON") is None
     row, res, _ = _run(fake_net, NOW_DURING)
     assert all(r["state"] != ST_SOURCE_UNVERIFIED for r in res["sources"] if r["source_id"] != "POKEMON_CENTER_ONLINE")
     assert "coverage" not in next(r for r in res["sources"] if r["source_id"] == "LAWSON")
 
 
 # ── 2. 告知あり・日程未確認 / 本文取得失敗 ───────────────────────────────────────────────────
-def test_announcement_found_but_dates_unconfirmed_is_unverified_even_with_verified_coverage(fake_net, env):
-    """告知 20261127 を一覧で発見し、本文は読めたが日程は画像だけ。人の確認があっても、日程未確認の告知がある間は未確認。"""
-    env["write_checks"]([{"source_id": "POKEMON_CENTER_ONLINE", "checked_at": "2026-12-03T09:00:00+09:00",
-                          "checked_by": "テスト", "evidence_url": URL_1127, "scope": "公式の告知一覧"}])
+def test_announcement_found_but_dates_unconfirmed_is_unverified(fake_net, env):
+    """告知 20261127 を一覧で発見し、本文は読めたが日程は画像だけ。日程未確認の告知がある間は未確認（受付中に数えない）。"""
     row, res, a = _run(fake_net, NOW_DURING, index=INDEX_WITH_1127, detail=DETAIL_1127_IMAGE_ONLY)
-    assert row["coverage"] == "VERIFIED"
+    assert row["coverage"] == "PARTIAL"
     assert row["state"] == ST_SOURCE_UNVERIFIED and row["status_determined"] is False
     assert row["active_lotteries"] == 0
     # 公開する抽選にも、日程未確認として残る（受付中には数えない）
@@ -209,43 +196,47 @@ def test_same_announcement_found_by_auto_and_manual_is_not_double_counted(fake_n
     assert row["active_lotteries"] == 3
 
 
-# ── 5. 人の確認の記録（確認範囲） ───────────────────────────────────────────────────────────
-def _chk(when, url=URL_1127, by="テスト"):
-    return {"source_id": "POKEMON_CENTER_ONLINE", "checked_at": when, "checked_by": by, "evidence_url": url, "scope": "公式の告知一覧"}
+# ── 5. 個別告知の確認記録・確認の日時・自由記述では、PCO 全体を判定済みにしない ───────────────────────
+def _ended_row_with_1127_url():
+    """告知 id=20261127 の URL を持つ、直近（12/3 09:00）に人が確認した記録。ただし受付中の抽選ではない（別の終了済みの抽選）。"""
+    r = _manual_rows()[0]
+    return {**r, "application_start": "2026-10-02T12:00:00+09:00", "application_end": "2026-10-05T16:59:00+09:00",
+            "winner_announcement_at": "2026-10-14T15:00:00+09:00", "purchase_start": "2026-10-14T15:00:00+09:00",
+            "purchase_end": "2026-10-20T16:59:00+09:00", "verified_at": "2026-12-03T09:00:00+09:00"}
 
 
-def test_fresh_human_check_allows_no_active_lottery(fake_net, env):
-    """人が公式の告知を確認した記録が有効期間内なら、0 件は「現在の抽選なし」と判定できる。"""
-    env["write_checks"]([_chk("2026-12-02T18:00:00+09:00")])
+def test_recent_individual_announcement_record_does_not_allow_no_active_lottery(fake_net, env):
+    """個別告知 id=20261127 の URL を持つ直近の確認記録があり、一覧では当該告知を発見できなかった。
+    受付期間中（12/3）でも、受付中の確認済み抽選が 0 件なら NO_ACTIVE_LOTTERY にしない（SOURCE_UNVERIFIED のまま）。"""
+    env["write_manual"]([_ended_row_with_1127_url()])
+    row, res, a = _run(fake_net, NOW_DURING)             # 一覧は INDEX_WITHOUT_1127（20261127 を発見できない）
+    assert a.health["list_fetch_ok"] is True and not any(URL_1127 in x["source_url"] for x in a.announcements)
+    assert row["active_lotteries"] == 0
+    assert row["state"] == ST_SOURCE_UNVERIFIED and row["state"] != ST_NO_ACTIVE_LOTTERY
+    assert row["coverage"] == "PARTIAL" and row["status_determined"] is False
+    assert "POKEMON_CENTER_ONLINE" in [r["source_id"] for r in unconfirmed_sources(res["sources"])]
+
+
+def test_no_human_check_path_can_verify_pco():
+    """確認の日時・自由記述・経過日数などの条件で VERIFIED になる経路は無い。網羅できる確認経路は未登録（空）。"""
+    assert COMPREHENSIVE_ROUTES == {}
+    assert not hasattr(coverage, "load_coverage_checks") and not hasattr(coverage, "CHECK_VALID_DAYS")
+    assert not (PROJECT_ROOT / "data" / "tcg_source_checks.csv").exists()           # 確認記録で判定する入口を同梱しない
+    got = coverage_status("POKEMON_CENTER_ONLINE")
+    assert got["coverage"] == "PARTIAL" and "網羅" in got["reason"]
+    assert coverage_status("LAWSON") is None                                          # 制限が無い取得元は対象外
+    import inspect
+    assert list(inspect.signature(coverage_status).parameters) == ["source_id"]        # 日時や記録を受け取って判定を変える引数が無い
+
+
+def test_pipeline_ignores_check_records_even_if_present(fake_net, env, tmp_path):
+    """旧形式の確認記録（source_id・checked_at・evidence_url・scope）の CSV が手元にあっても、判定は変わらない。"""
+    rec = tmp_path / "tcg_source_checks.csv"
+    rec.write_text("source_id,checked_at,checked_by,evidence_url,scope\n"
+                   f"POKEMON_CENTER_ONLINE,2026-12-03T09:00:00+09:00,テスト,{URL_1127},12月の抽選の公式告知を網羅して確認\n", encoding="utf-8")
+    assert rec.exists()                                   # 旧形式の記録は手元にある（コードはこれを読まない）
     row, _, _ = _run(fake_net, NOW_DURING)
-    assert row["coverage"] == "VERIFIED" and row["status_determined"] is True
-    assert row["state"] == ST_NO_ACTIVE_LOTTERY and row["coverage_checked_at"].startswith("2026-12-02T18:00")
-
-
-def test_stale_future_or_invalid_checks_do_not_count(fake_net, env):
-    now = NOW_DURING
-    stale = f"2026-11-{29 - CHECK_VALID_DAYS:02d}T18:00:00+09:00"
-    assert coverage_status("POKEMON_CENTER_ONLINE", now, load_coverage_checks(_tmp_checks(env, [_chk(stale)]))[0])["coverage"] == "PARTIAL"
-    future, errs = load_coverage_checks(_tmp_checks(env, [_chk("2026-12-20T00:00:00+09:00")]))
-    assert coverage_status("POKEMON_CENTER_ONLINE", now, future)["coverage"] == "PARTIAL"        # 未来の日時は有効にしない
-    bad, errs = load_coverage_checks(_tmp_checks(env, [_chk("2026-12-03T09:00:00+09:00", url="https://example.com/x"),
-                                                       _chk("not-a-date"), _chk("2026-12-03T09:00:00+09:00", by="")]))
-    assert bad == {} and len(errs) == 3
-    row, _, _ = _run(fake_net, now)
-    assert row["state"] == ST_SOURCE_UNVERIFIED
-
-
-def _tmp_checks(env, rows):
-    env["write_checks"](rows)
-    return env["checks"]
-
-
-def test_checks_file_is_shipped_empty_and_missing_file_is_tolerated(tmp_path):
-    """同梱の確認の記録は空（人が確認した事実を勝手に作らない）。ファイルが無くても動く。"""
-    from src.tcg.lottery.coverage import CHECKS_CSV
-    got, errs = load_coverage_checks(CHECKS_CSV)
-    assert got == {} and errs == []
-    assert load_coverage_checks(tmp_path / "none.csv") == ({}, [])
+    assert row["state"] == ST_SOURCE_UNVERIFIED and row["status_determined"] is False
 
 
 # ── 6. 旧ページ・新UI・公開JSONの一致 ───────────────────────────────────────────────────────

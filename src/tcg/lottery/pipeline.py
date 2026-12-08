@@ -13,6 +13,7 @@ from typing import Optional
 from src.tcg.models import now_jst, parse_dt
 
 from .history import frequency_by_retailer, notification_candidates, update_history
+from .coverage import coverage_status
 from .manual import is_official_url, load_manual_lotteries
 from .merge import merge_lotteries
 from .products import resolve_product
@@ -339,7 +340,12 @@ def run_lottery_pipeline(pokemon_registry: list[dict], onepiece_products: list[d
         active_preorders = sum(1 for ev in _act if ev.get("event_type") == LT_PREORDER)
         seen = [hst.get("first_seen_at") for hst in history
                 if hst.get("retailer") == src["source_id"] and hst.get("first_seen_at")]
-        state = source_state(src, h, active)
+        # 告知は見つかったが日程が未確認で、受付状況を判定できないもの（受付中に数えられない）
+        unresolved = sum(1 for ev in lotteries if ev.get("retailer") == src["source_id"]
+                         and ev.get("announcement_only") and ev.get("status") not in ACTIVE_STATUSES)
+        cov = coverage_status(src["source_id"])      # 取得元の確認範囲（一覧だけで網羅できない取得元は PARTIAL）
+        state = source_state(src, h, active, coverage=(cov or {}).get("coverage"),
+                             unresolved_announcements=unresolved if cov else 0)
         rows.append({
             **{k: src[k] for k in ("source_id", "retailer", "brand", "priority",
                                    "official_url", "lottery_url", "news_url", "channel",
@@ -369,6 +375,16 @@ def run_lottery_pipeline(pokemon_registry: list[dict], onepiece_products: list[d
             "structure_changed_pages": int(f.get("structure_changed_pages") or 0),
         })
         rows[-1]["health_flags"] = source_health_flags(rows[-1])
+        if cov:     # 一覧の取得成功・告知の発見・受付状況を判定できたか、を分けて残す（確認範囲に制限がある取得元だけ）
+            rows[-1].update({
+                "list_fetch_ok": bool(h.get("list_fetch_ok")),
+                "index_pco_links": int(h.get("index_pco_links") or 0),
+                "index_newest_pco_listed": h.get("index_newest_pco_listed"),
+                "announcements_found": len(h.get("announcements") or []),
+                "unresolved_announcements": unresolved,
+                "coverage": cov["coverage"], "coverage_reason": cov["reason"],
+                "status_determined": cov["coverage"] == "VERIFIED" and unresolved == 0 and bool(h.get("list_fetch_ok")),
+            })
     carry_last_success(rows, previous_sources)
     for r in rows:
         r["source_class"] = source_class(r)          # H2: 取得元の分類（優先順位の判断に使う）

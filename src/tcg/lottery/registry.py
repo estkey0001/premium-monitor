@@ -31,14 +31,15 @@ ST_SOURCE_UNREACHABLE = "SOURCE_UNREACHABLE"    # タイムアウト・接続失
 ST_SOURCE_NOT_MONITORED = "SOURCE_NOT_MONITORED"  # 収集処理が未実装
 ST_SOURCE_DEGRADED = "SOURCE_DEGRADED"          # 取得できたが告知一覧を発見できない
 ST_SOURCE_FAILED = "SOURCE_FAILED"              # 実装済みだが取得に失敗
+ST_SOURCE_UNVERIFIED = "SOURCE_UNVERIFIED"      # 一覧は読めたが確認範囲が足りない・告知はあるが日程が未確認（「抽選なし」にしない）
 SOURCE_STATES = (ST_ACTIVE_LOTTERY, ST_NO_ACTIVE_LOTTERY, ST_SOURCE_BLOCKED,
                  ST_SOURCE_UNREACHABLE, ST_SOURCE_NOT_MONITORED, ST_SOURCE_DEGRADED,
-                 ST_SOURCE_FAILED)
+                 ST_SOURCE_FAILED, ST_SOURCE_UNVERIFIED)
 STATE_LABELS = {
     ST_ACTIVE_LOTTERY: "抽選あり", ST_NO_ACTIVE_LOTTERY: "現在の抽選なし",
     ST_SOURCE_BLOCKED: "アクセス拒否", ST_SOURCE_UNREACHABLE: "接続できない",
     ST_SOURCE_NOT_MONITORED: "未監視（未実装）", ST_SOURCE_DEGRADED: "要確認",
-    ST_SOURCE_FAILED: "取得失敗",
+    ST_SOURCE_FAILED: "取得失敗", ST_SOURCE_UNVERIFIED: "確認範囲不足（抽選なしとは言えない）",
 }
 
 POKEMON = "POKEMON"
@@ -355,8 +356,15 @@ def frontier_sources() -> list[dict]:
     return out
 
 
-def source_state(source: dict, health: Optional[dict], active_lotteries: int) -> str:
-    """source の監視状態を決める（Task34）。"""
+def source_state(source: dict, health: Optional[dict], active_lotteries: int, *,
+                 coverage: Optional[str] = None, unresolved_announcements: int = 0) -> str:
+    """source の監視状態を決める（Task34）。
+
+    coverage: 確認範囲（src/tcg/lottery/coverage.py。PARTIAL なら一覧だけでは抽選の有無を判定できない）。
+    unresolved_announcements: 抽選の告知は見つかったが、日程が未確認で受付状況を判定できない件数。
+    どちらかに該当し、受付中の抽選が 0 件のときは「現在の抽選なし」にせず ST_SOURCE_UNVERIFIED にする。
+    受付中の抽選（手動確認済みを含む）があるときは、そのまま ACTIVE_LOTTERY（表示する）。
+    """
     if not source.get("adapter"):
         if health and health.get("blocked"):
             return ST_SOURCE_BLOCKED
@@ -374,16 +382,21 @@ def source_state(source: dict, health: Optional[dict], active_lotteries: int) ->
         return ST_SOURCE_FAILED
     if status == "DEGRADED":
         return ST_SOURCE_DEGRADED
-    return ST_ACTIVE_LOTTERY if active_lotteries > 0 else ST_NO_ACTIVE_LOTTERY
+    if active_lotteries > 0:
+        return ST_ACTIVE_LOTTERY
+    if coverage == "PARTIAL" or unresolved_announcements > 0:
+        return ST_SOURCE_UNVERIFIED
+    return ST_NO_ACTIVE_LOTTERY
 
 
 UNCONFIRMED_PRIORITIES = ("P0", "P1")
 
 
 def unconfirmed_sources(rows: Optional[list]) -> list[dict]:
-    """今回の実行で抽選の有無を自動確認できなかった監視元（優先度 P0・P1 で、state が遮断・到達不能・取得失敗のもの）。
+    """今回の実行で抽選の有無を自動確認できなかった監視元（優先度 P0・P1 で、state が遮断・到達不能・取得失敗・確認範囲不足のもの）。
 
     重複（同じ source_id）は 1 件に数え、優先度（P0 → P1）・入力の順に並べる。
+    確認範囲が足りない・日程が未確認の取得元（SOURCE_UNVERIFIED）も含める。
     正常に確認した 0 件（NO_ACTIVE_LOTTERY）・未監視（NOT_MONITORED）・規約等で対象外（policy_excluded）・
     P2 以下は含めない。公開ページの案内の件数・店名は、この関数の結果から作る（固定値にしない）。
     """
@@ -392,7 +405,7 @@ def unconfirmed_sources(rows: Optional[list]) -> list[dict]:
     for r in rows or []:
         if not isinstance(r, dict) or r.get("policy_excluded"):
             continue
-        if r.get("state") not in (ST_SOURCE_BLOCKED, ST_SOURCE_UNREACHABLE, ST_SOURCE_FAILED) or r.get("priority") not in UNCONFIRMED_PRIORITIES:
+        if r.get("state") not in (ST_SOURCE_BLOCKED, ST_SOURCE_UNREACHABLE, ST_SOURCE_FAILED, ST_SOURCE_UNVERIFIED) or r.get("priority") not in UNCONFIRMED_PRIORITIES:
             continue
         key = r.get("source_id") or r.get("retailer")
         if not key or key in seen:

@@ -87,12 +87,14 @@ class PcoLotteryAdapter(LotteryAdapter):
         self.health["last_success"] = now_jst().isoformat()
         cands: list[dict] = []
         seen: set[str] = set()
+        listed_dates: list = []       # 一覧に載った PCO のリンクの日付（抽選以外の告知も含む）
         for url, text in anchors(html, NEWS_INDEX):
             if self.host(url) != PCO_HOST or url in seen:
                 continue
             seen.add(url)
             category, title, published = _parse_index_item(text)
             self.funnel.news_pages_discovered += 1
+            listed_dates.append(published)
             if "抽選" not in title:
                 self.funnel.reject(REJECT_NOT_CANDIDATE)
                 continue
@@ -104,6 +106,11 @@ class PcoLotteryAdapter(LotteryAdapter):
             cands.append({"url": url, "title": title, "published_at": published})
         self.funnel.product_links_discovered = len(cands)
         self.funnel.product_pages_discovered = len(cands)
+        # 一覧の取得成功と、抽選の有無を判定できたことは別。一覧に載った PCO のリンクの数と最新の日付を残す
+        # （判定できたかどうかは確認範囲 src/tcg/lottery/coverage.py が決める。一覧は PCO の告知を網羅しない）
+        self.health["list_fetch_ok"] = True
+        self.health["index_pco_links"] = len(listed_dates)
+        self.health["index_newest_pco_listed"] = max((d for d in listed_dates if d), default=None)
 
         for c in cands[:self.max_detail_fetch]:
             detail = self.fetch_detail(c["url"], referer=NEWS_INDEX)

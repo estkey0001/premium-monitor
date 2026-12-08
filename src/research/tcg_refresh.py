@@ -390,8 +390,8 @@ def collector_source_results(path: Path = EXPORT_DIR / "lottery_sources.json", *
         return []
     out = []
     for s in d.get("sources") or []:
-        if not isinstance(s, dict) or s.get("state") == "SOURCE_NOT_MONITORED":
-            continue
+        if not isinstance(s, dict) or s.get("state") in ("SOURCE_NOT_MONITORED", "SOURCE_UNVERIFIED"):
+            continue             # 確認範囲が足りない取得元（一覧は読めても抽選の有無を判定できない）も、読めたことにしない
         checked = _day(s.get("last_checked"))
         if not checked or not research_date:
             continue

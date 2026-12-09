@@ -63,20 +63,21 @@
     "lot-50504cfe1583:deadline_24h": "suppressed:2026-12-06T22:21:51.251800+09:00",
     "lot-50504cfe1583:deadline_6h": "2026-12-06T22:21:51.251800+09:00",
     "lot-7d4d496d283d:lottery_open": "2026-12-06T22:21:51.251800+09:00",
-    "lot-7d4d496d283d:deadline_24h": "2026-12-09T00:48:41.380901+09:00"
+    "lot-7d4d496d283d:deadline_24h": "2026-12-09T00:48:41.380901+09:00",
+    "lot-3ef727444a49:lottery_open": "2026-12-10T00:54:57.321433+09:00"
   },
   "candidates": [
     {
-      "lottery_id": "lot-7d4d496d283d",
-      "milestone": "deadline_24h",
-      "label": "締切24時間前",
-      "fires_at": "2026-12-09T00:00:00+09:00",
-      "tcg": "POKEMON",
-      "product_name": "拡張パック ハドウシーカー",
-      "retailer": "CARD BOX（加盟店）",
+      "lottery_id": "lot-3ef727444a49",
+      "milestone": "lottery_open",
+      "label": "抽選開始",
+      "fires_at": "2026-12-09T10:00:00+09:00",
+      "tcg": "ONE_PIECE",
+      "product_name": "エクストラブースター ONE PIECE Heroines Edition vol.2【EB-05】",
+      "retailer": "ONE PIECEカードゲーム公式ショップ",
       "entry_url": null,
-      "source_url": "https://cardbox.online/news/detail/?id=1887",
-      "message": "拡張パック ハドウシーカー（CARD BOX（加盟店）・北国書林辰口店） 締切24時間前"
+      "source_url": "https://bandainamco-am.co.jp/official_shop/onepiece-cardgame/news/important/20261208.html",
+      "message": "エクストラブースター ONE PIECE Heroines Edition vol.2【EB-05】（ONE PIECEカードゲーム公式ショップ） 抽選開始"
     }
   ]
 }

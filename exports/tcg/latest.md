@@ -1,12 +1,9 @@
-# TCG 入荷・抽選・プレミア レポート（2026-12-09 00:48 JST）
+# TCG 入荷・抽選・プレミア レポート（2026-12-10 00:54 JST）
 
 ## Current Active
 
 | TCG | Product | Store | Method | Start/Deadline | Price | Premium | Confidence |
 |---|---|---|---|---|---|---|---|
-| ポケモンカード | 12月1日（火）～12月7日（月）ポケモンカードゲーム30周年記念商品の抽選販売について | POKEMON_CENTER_ONLINE | 抽選 | — | — | — | high / Confirmed |
-| ポケモンカード | ポケモンカードゲーム カードイラストフィギュアコレクション 30th CELEBRATIONの抽選販売について | POKEMON_CENTER_ONLINE | 抽選 | — | — | — | high / Confirmed |
-| ポケモンカード | ポケモンカードゲーム MEGA 拡張パック ハドウシーカーの追加抽選販売について | POKEMON_CENTER_ONLINE | 抽選 | — | — | — | high / Confirmed |
 | ONE PIECEカードゲーム | プレミアムエクストラブースター 夢の一枚【PEB-01】 | ONEPIECE_CARD_OFFICIAL | 通常販売 | 04/24 00:00 | ¥440 | — | high / Confirmed |
 | ONE PIECEカードゲーム | ブースターパック 応答せよ、世界【OP-19】 | ONEPIECE_CARD_OFFICIAL | 通常販売 | 02/27 00:00 | ¥240 | — | high / Confirmed |
 | ONE PIECEカードゲーム | エクストラブースター EAST BLUE【EB-06】 | ONEPIECE_CARD_OFFICIAL | 通常販売 | 01/30 00:00 | ¥240 | — | high / Confirmed |
@@ -34,43 +31,43 @@
 
 | Retailer | Collector | Reachable | Health | Last Check | Active Lotteries | Active Preorders |
 |---|---|---|---|---|---|---|
-| ポケモンセンターオンライン (P0) | pco_lottery | yes | 現在の抽選なし | 2026-12-09 00:28 | 0 | 0 |
-| ポケモンカードゲーム公式（ニュース） (P0) | pokemon_news_lottery | yes | 現在の抽選なし | 2026-12-09 00:28 | 0 | 0 |
-| ゲオ (P1) | geo_lottery | no | アクセス拒否 | 2026-12-09 00:28 | 0 | 0 |
-| カードラボ (P1) | card_labo_lottery | yes | 抽選あり | 2026-12-09 00:28 | 4 | 0 |
-| ホビーステーション (P1) | hobby_station_lottery | yes | 抽選あり | 2026-12-09 00:28 | 4 | 0 |
-| キッズリパブリック（イオン） (P1) | kids_republic_lottery | no | アクセス拒否 | 2026-12-09 00:28 | 0 | 0 |
-| 福福トレカ (P2) | fukufuku_lottery | yes | 抽選あり | 2026-12-09 00:28 | 1 | 0 |
-| ONE PIECE 麦わらストア (P1) | mugiwara_store_lottery | yes | 抽選あり | 2026-12-09 00:28 | 3 | 0 |
-| トイザらス (P1) | 未実装 | no | アクセス拒否 | 2026-12-09 00:28 | 0 | 0 |
-| Joshin (P1) | 未実装 | no | アクセス拒否 | 2026-12-09 00:28 | 0 | 0 |
-| エディオン (P1) | 未実装 | no | アクセス拒否 | 2026-12-09 00:28 | 0 | 0 |
-| ヤマダデンキ (P1) | 未実装 | no | 接続できない | 2026-12-09 00:28 | 0 | 0 |
-| TSUTAYA (P1) | 未実装 | yes | 未監視（未実装） | 2026-12-09 00:28 | 0 | 0 |
-| ビックカメラ (P1) | 未実装 | no | 接続できない | 2026-12-09 00:28 | 0 | 0 |
-| ヨドバシカメラ (P1) | 未実装 | no | 接続できない | 2026-12-09 00:28 | 0 | 0 |
-| Amazon (P2) | 未実装 | yes | 未監視（未実装） | 2026-12-09 00:28 | 0 | 0 |
-| 楽天ブックス (P2) | 未実装 | no | 接続できない | 2026-12-09 00:28 | 0 | 0 |
-| セブンネットショッピング (P2) | 未実装 | yes | 未監視（未実装） | 2026-12-09 00:28 | 0 | 0 |
-| ローソン (P2) | lawson_lottery | yes | 現在の抽選なし | 2026-12-09 00:28 | 0 | 0 |
-| ONE PIECEカードゲーム公式 (P0) | onepiece_news_lottery | yes | 現在の抽選なし | 2026-12-09 00:28 | 0 | 0 |
-| ONE PIECEカードゲーム公式ショップ (P0) | bnam_onepiece_shop_lottery | yes | 抽選あり | 2026-12-09 00:28 | 1 | 0 |
-| CARD BOX（加盟店） (P1) | cardbox_lottery | yes | 抽選あり | 2026-12-09 00:28 | 1 | 0 |
-| スーパーセンター PLANT (P2) | 未実装 | yes | 未監視（未実装） | 2026-12-09 00:28 | 0 | 0 |
-| トレカプラザ55 (P2) | torecaplaza55_lottery | yes | 抽選あり | 2026-12-09 00:28 | 1 | 0 |
-| プレミアムバンダイ (P0) | premium_bandai_lottery | yes | 現在の抽選なし | 2026-12-09 00:28 | 0 | 0 |
+| ポケモンセンターオンライン (P0) | pco_lottery | yes | アクセス拒否 | 2026-12-10 00:34 | 0 | 0 |
+| ポケモンカードゲーム公式（ニュース） (P0) | pokemon_news_lottery | yes | 現在の抽選なし | 2026-12-10 00:34 | 0 | 0 |
+| ゲオ (P1) | geo_lottery | no | アクセス拒否 | 2026-12-10 00:34 | 0 | 0 |
+| カードラボ (P1) | card_labo_lottery | yes | 抽選あり | 2026-12-10 00:34 | 3 | 0 |
+| ホビーステーション (P1) | hobby_station_lottery | yes | 抽選あり | 2026-12-10 00:34 | 4 | 0 |
+| キッズリパブリック（イオン） (P1) | kids_republic_lottery | no | アクセス拒否 | 2026-12-10 00:34 | 0 | 0 |
+| 福福トレカ (P2) | fukufuku_lottery | yes | 抽選あり | 2026-12-10 00:34 | 1 | 0 |
+| ONE PIECE 麦わらストア (P1) | mugiwara_store_lottery | yes | 抽選あり | 2026-12-10 00:34 | 3 | 0 |
+| トイザらス (P1) | 未実装 | no | アクセス拒否 | 2026-12-10 00:34 | 0 | 0 |
+| Joshin (P1) | 未実装 | no | アクセス拒否 | 2026-12-10 00:34 | 0 | 0 |
+| エディオン (P1) | 未実装 | no | アクセス拒否 | 2026-12-10 00:34 | 0 | 0 |
+| ヤマダデンキ (P1) | 未実装 | no | 接続できない | 2026-12-10 00:34 | 0 | 0 |
+| TSUTAYA (P1) | 未実装 | yes | 未監視（未実装） | 2026-12-10 00:34 | 0 | 0 |
+| ビックカメラ (P1) | 未実装 | no | 接続できない | 2026-12-10 00:34 | 0 | 0 |
+| ヨドバシカメラ (P1) | 未実装 | no | 接続できない | 2026-12-10 00:34 | 0 | 0 |
+| Amazon (P2) | 未実装 | yes | 未監視（未実装） | 2026-12-10 00:34 | 0 | 0 |
+| 楽天ブックス (P2) | 未実装 | no | 接続できない | 2026-12-10 00:34 | 0 | 0 |
+| セブンネットショッピング (P2) | 未実装 | yes | 未監視（未実装） | 2026-12-10 00:34 | 0 | 0 |
+| ローソン (P2) | lawson_lottery | yes | 現在の抽選なし | 2026-12-10 00:34 | 0 | 0 |
+| ONE PIECEカードゲーム公式 (P0) | onepiece_news_lottery | yes | 現在の抽選なし | 2026-12-10 00:34 | 0 | 0 |
+| ONE PIECEカードゲーム公式ショップ (P0) | bnam_onepiece_shop_lottery | yes | 抽選あり | 2026-12-10 00:34 | 1 | 0 |
+| CARD BOX（加盟店） (P1) | cardbox_lottery | yes | 現在の抽選なし | 2026-12-10 00:34 | 0 | 0 |
+| スーパーセンター PLANT (P2) | 未実装 | yes | 未監視（未実装） | 2026-12-10 00:34 | 0 | 0 |
+| トレカプラザ55 (P2) | torecaplaza55_lottery | yes | 抽選あり | 2026-12-10 00:34 | 1 | 0 |
+| プレミアムバンダイ (P0) | premium_bandai_lottery | yes | 現在の抽選なし | 2026-12-10 00:34 | 0 | 0 |
 
 ## Active（受付中・締切間近）
 
 | TCG | Product | Retailer | Start | Deadline | Purchase Period | Confidence |
 |---|---|---|---|---|---|---|
-| ポケモンカード | 拡張パック ハドウシーカー | CARD BOX（加盟店） | 12/06 00:00 | 12/10 00:00 | — | STORE_OFFICIAL / medium |
+| ONE PIECEカードゲーム | エクストラブースター ONE PIECE Heroines Edition vol.2【EB-05】 | ONE PIECEカードゲーム公式ショップ | 12/09 10:00 | 12/13 23:59 | — | RETAILER_OFFICIAL / high |
 
 ## Upcoming（まもなく抽選開始）
 
 | TCG | Product | Retailer | Start | Deadline | Purchase Period | Confidence |
 |---|---|---|---|---|---|---|
-| ONE PIECEカードゲーム | エクストラブースター ONE PIECE Heroines Edition vol.2【EB-05】 | ONE PIECEカードゲーム公式ショップ | 12/09 10:00 | 12/13 23:59 | — | RETAILER_OFFICIAL / high |
+| — | 該当なし | — | — | — | — | — |
 
 ## 結果発表待ち・当選者購入期間
 
@@ -78,16 +75,15 @@
 |---|---|---|---|---|---|---|
 | ONE PIECEカードゲーム | プレミアムカードコレクション -熊本県スペシャル- | ONE PIECE 麦わらストア | 11/27 00:00 | 11/29 23:59 | — | RETAILER_OFFICIAL / high |
 | ポケモンカード | ポケモンカードゲームMEGA拡張パック 30thCELEBRATION | カードラボ | — | — | — | STORE_OFFICIAL / medium |
-| ポケモンカード | ポケモンカードゲーム MEGA 拡張パック ハドウシーカー(シュリンクなし) | カードラボ | — | — | — | STORE_OFFICIAL / medium |
 | ポケモンカード | 拡張パック「ムニキスゼロ」 | ホビーステーション | 11/24 12:00 | 11/26 23:59 | — | STORE_OFFICIAL / medium |
 | ポケモンカード | 拡張パック「ハドウシーカー」 | ホビーステーション | 11/24 12:00 | 11/26 23:59 | — | STORE_OFFICIAL / medium |
 | ポケモンカード | 30th CELEBRATION | 福福トレカ | — | 12/06 23:59 | — | RETAILER_OFFICIAL / high |
 | ONE PIECEカードゲーム | 神の支配 | ONE PIECE 麦わらストア | 12/04 00:00 | 12/06 23:59 | — | RETAILER_OFFICIAL / high |
 | ONE PIECEカードゲーム | プレミアムカードコレクション -熊本県スペシャル- | ONE PIECE 麦わらストア | 12/04 00:00 | 12/06 23:59 | — | RETAILER_OFFICIAL / high |
+| ポケモンカード | 30th CELEBRATION プレミアムデッキセット エーフィ・ブラッキー | カードラボ | — | — | — | STORE_OFFICIAL / medium |
+| ポケモンカード | MEGA 拡張パック 30th CELEBRATION | カードラボ | — | — | — | STORE_OFFICIAL / medium |
 | ポケモンカード | 拡張パック「ニンジャスピナー」 | ホビーステーション | 12/01 12:00 | 12/03 23:59 | — | STORE_OFFICIAL / medium |
 | ポケモンカード | ポケモンカードゲームMEGA 拡張パック二種（再販） | ホビーステーション | 12/01 12:00 | 12/03 23:59 | — | STORE_OFFICIAL / medium |
-| ポケモンカード | MEGA 拡張パック 30th CELEBRATION | カードラボ | — | — | — | STORE_OFFICIAL / medium |
-| ポケモンカード | 30th CELEBRATION プレミアムデッキセット エーフィ・ブラッキー | カードラボ | — | — | — | STORE_OFFICIAL / medium |
 | ポケモンカード | セット商品 再入荷分/キャンセル分 | トレカプラザ55 | — | — | — | RETAILER_OFFICIAL / high |
 
 ## Preorder（予約。受付中・予約開始待ち・受付終了）
@@ -98,6 +94,7 @@
 
 ## Blocked
 
+- ポケモンセンターオンライン: アクセス拒否（HTTP 403: https://www.pokemoncenter-online.com/news/?id=20260929）
 - ゲオ: アクセス拒否（HTTP 403: https://geo-online.co.jp/news/）
 - キッズリパブリック（イオン）: アクセス拒否（HTTP 403: https://www.kidsrepublic.jp/campaign）
 - トイザらス: アクセス拒否（HTTP 403: https://www.toysrus.co.jp/）
@@ -110,15 +107,14 @@
 
 ## Coverage
 
-- Configured: 25 / Implemented: 14 / Healthy: 12 / Blocked: 5 / Unreachable: 4 / Not Implemented: 11 / Lottery events: 15
+- Configured: 25 / Implemented: 14 / Healthy: 11 / Blocked: 6 / Unreachable: 4 / Not Implemented: 11 / Lottery events: 13
 
 ### Rejected（抽選・理由別件数）
 
-- not_lottery_candidate: 127
+- not_lottery_candidate: 128
 - tournament_or_event: 88
 - result_announcement_only: 3
 - announcement_too_old_or_undated: 1
-- schedule_not_in_text: 1
 - no_lottery_sale_context: 1
 
 ## Pokemon Funnel
@@ -127,12 +123,12 @@
 |---|---|---|---|---|---|---|---|
 | ポケモンカードゲーム公式（商品API） | 3/3 | 14 | 6 | 16 | 0 | 0 | OK_NO_EVENTS |
 | ポケモンカードゲーム公式（ニュース） | 3/3 | 0 | 0 | 124 | 0 | 0 | OK_NO_EVENTS |
-| ポケモンセンターオンライン | 1/1 | 0 | 0 | 13 | 3 | 0 | HEALTHY |
+| ポケモンセンターオンライン | 0/1 | 0 | 0 | 0 | 0 | 1 | BLOCKED |
 | ローソン（ポケモンカード告知） | 2/2 | 0 | 0 | 0 | 0 | 0 | OK_NO_EVENTS |
 
 - ポケモンカードゲーム公式（商品API）: 正常に取得。現在の販売イベントは0件（棄却: past_release=16）
 - ポケモンカードゲーム公式（ニュース）: 正常に取得。現在の販売イベントは0件（棄却: event_category=88, article_too_old=18, non_sale_announcement=14）
-- ポケモンセンターオンライン: 正常（採用 3件）
+- ポケモンセンターオンライン: アクセス拒否（HTTP 403 / robots 等）: 1ページ
 - ローソン（ポケモンカード告知）: 正常に取得。現在の販売イベントは0件
   - ローソン公式の一覧にポケモンカード関連ページが見つかりませんでした（現在告知が無い可能性。推測 URL は取得しません）
 
@@ -140,9 +136,7 @@
 
 | Product | Store | Method | Start/End | Price | Status | Confidence |
 |---|---|---|---|---|---|---|
-| 12月1日（火）～12月7日（月）ポケモンカードゲーム30周年記念商品の抽選販売について | POKEMON_CENTER_ONLINE | 抽選 | — / — | — | UNVERIFIED | high / Confirmed |
-| ポケモンカードゲーム カードイラストフィギュアコレクション 30th CELEBRATIONの抽選販売について | POKEMON_CENTER_ONLINE | 抽選 | — / — | — | UNVERIFIED | high / Confirmed |
-| ポケモンカードゲーム MEGA 拡張パック ハドウシーカーの追加抽選販売について | POKEMON_CENTER_ONLINE | 抽選 | — / — | — | UNVERIFIED | high / Confirmed |
+| — | 現在のポケモン販売イベントはありません | — | — | — | — | — |
 
 ### Rejected（理由別件数）
 
@@ -151,23 +145,21 @@
 | event_category | 88 |
 | article_too_old | 18 |
 | past_release | 16 |
-| non_sale_announcement | 15 |
-| no_sale_context | 8 |
-| no_product_context | 2 |
-| unknown_sale_method | 2 |
+| non_sale_announcement | 14 |
+| no_sale_context | 3 |
 | non_card_product | 1 |
 
 ## Source Health（各監視元の取得状況）
 
 | Source | TCG | Status | Last checked | Last success | Events | Errors | Blocked | robots |
 |---|---|---|---|---|---|---|---|---|
-| ポケモンカードゲーム公式（商品API） | POKEMON | OK_NO_EVENTS | 2026-12-09 00:28 | 2026-12-09 00:32 | 0 | 0 | no | not_found |
-| ポケモンカードゲーム公式（ニュース） | POKEMON | OK_NO_EVENTS | 2026-12-09 00:28 | 2026-12-09 00:28 | 0 | 0 | no | not_found |
-| ポケモンセンターオンライン | POKEMON | HEALTHY | 2026-12-09 00:28 | 2026-12-09 00:28 | 3 | 0 | no | allowed |
-| ローソン（ポケモンカード告知） | POKEMON | OK_NO_EVENTS | 2026-12-09 00:28 | 2026-12-09 00:29 | 0 | 0 | no | allowed |
-| ONE PIECEカードゲーム公式（ニュース） | ONE_PIECE | OK_NO_EVENTS | 2026-12-09 00:28 | 2026-12-09 00:28 | 0 | 0 | no | not_found |
-| ONE PIECEカードゲーム公式（商品情報） | ONE_PIECE | HEALTHY | 2026-12-09 00:28 | 2026-12-09 00:29 | 6 | 0 | no | not_found |
-| プレミアムバンダイ | ONE_PIECE | OK_NO_EVENTS | 2026-12-09 00:28 | 2026-12-09 00:28 | 0 | 0 | no | allowed |
+| ポケモンカードゲーム公式（商品API） | POKEMON | OK_NO_EVENTS | 2026-12-10 00:34 | 2026-12-10 00:38 | 0 | 0 | no | not_found |
+| ポケモンカードゲーム公式（ニュース） | POKEMON | OK_NO_EVENTS | 2026-12-10 00:34 | 2026-12-10 00:34 | 0 | 0 | no | not_found |
+| ポケモンセンターオンライン | POKEMON | BLOCKED | 2026-12-10 00:34 | — | 0 | 1 | YES | allowed |
+| ローソン（ポケモンカード告知） | POKEMON | OK_NO_EVENTS | 2026-12-10 00:34 | 2026-12-10 00:35 | 0 | 0 | no | allowed |
+| ONE PIECEカードゲーム公式（ニュース） | ONE_PIECE | OK_NO_EVENTS | 2026-12-10 00:34 | 2026-12-10 00:34 | 0 | 0 | no | not_found |
+| ONE PIECEカードゲーム公式（商品情報） | ONE_PIECE | HEALTHY | 2026-12-10 00:34 | 2026-12-10 00:35 | 6 | 0 | no | not_found |
+| プレミアムバンダイ | ONE_PIECE | OK_NO_EVENTS | 2026-12-10 00:34 | 2026-12-10 00:34 | 0 | 0 | no | allowed |
 
 監視登録 source 数: 27
 

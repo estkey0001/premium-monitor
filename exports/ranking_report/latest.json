@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09 01:10 JST",
+  "generated_at": "2026-12-10 01:17 JST",
   "route_type_beginner": "primary_to_secondary",
   "top_camera_buyback_opportunities": [
     {
@@ -227,7 +227,7 @@
       "product_id": "prod_a7rv",
       "product_name": "SONY α7R V",
       "shop_name": "フジヤカメラ",
-      "buyback_price": 187000,
+      "buyback_price": 184000,
       "official_price": 533500,
       "reference_price": 533500,
       "reference_source": "official",
@@ -235,7 +235,7 @@
       "condition": "used_s",
       "condition_label": "中古S（新品同様）",
       "comparable_to_retail": false,
-      "matched_item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥187,000 良品 ￥186,000 下取は10%UP 新品同様 ￥205,700 良品 ￥204,600 買取申し込み 買取検討リストへ",
+      "matched_item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ￥202,400 良品 ￥201,300 買取申し込み 買取検討リストへ",
       "confidence": "high",
       "source": "auto_scraped",
       "age_days": 0.1
@@ -390,8 +390,12 @@
     ]
   },
   "pro_by_category": {},
-  "excluded_items": 7,
+  "excluded_items": 8,
   "ineligible_items": [
+    {
+      "product_id": "prod_iphone17pm_256",
+      "reason": "official_configured_reference"
+    },
     {
       "product_id": "prod_iphone17pro_256",
       "reason": "official_configured_reference"
@@ -402,11 +406,11 @@
     }
   ],
   "profit_basis": "確定の利益（公式の確認済みの価格・確定の売値・既知の費用）。買えるか（今すぐ行動できるか）とは別で、各行の availability（在庫の記録。7日を過ぎたら未確認）を見る。在庫を推測しない",
-  "total_deals": 8,
+  "total_deals": 9,
   "confidence_summary": {
-    "total": 8,
+    "total": 9,
     "profitable": 1,
-    "negative": 7
+    "negative": 8
   },
   "stale_data_count": 0
 }

@@ -1,4 +1,4 @@
-# データ取得品質レポート（2026-12-09 01:10 JST）
+# データ取得品質レポート（2026-12-10 01:17 JST）
 
 ## 取得成功率
 - 全対象店舗数: 16
@@ -47,20 +47,20 @@
 - r5ii: 100.0%
 
 ## 連続失敗店舗（2回以上）
-- 2ndstreet: 287回連続
-- bookoff: 287回連続
-- dosupara: 287回連続
-- geo_mobile: 287回連続
-- hardoff: 287回連続
-- janpara: 287回連続
-- pasoko: 287回連続
-- sofmap: 287回連続
-- surugaya: 287回連続
-- tsutaya: 287回連続
-- iosys: 220回連続
-- netoff: 147回連続
-- geo: 79回連続
-- mobile_ichiban: 4回連続
+- 2ndstreet: 288回連続
+- bookoff: 288回連続
+- dosupara: 288回連続
+- geo_mobile: 288回連続
+- hardoff: 288回連続
+- janpara: 288回連続
+- pasoko: 288回連続
+- sofmap: 288回連続
+- surugaya: 288回連続
+- tsutaya: 288回連続
+- iosys: 221回連続
+- netoff: 148回連続
+- geo: 80回連続
+- mobile_ichiban: 5回連続
 
 ## 改善優先順位（required店舗）
 1. iosys（失敗6 / http_403）
@@ -110,7 +110,7 @@
 - eBay取得モード: manual（EBAY_APP_ID設定: 未設定→stale除外）
 
 ## カメラ自動取得の信頼性
-- auto_scraped 取得: 17 件（うち high: 17）
-- manual fallback: 43 件
-- 棄却候補数: 201
-- 棄却理由: {'model_mismatch': 150, 'not_buyback_context': 51}
+- auto_scraped 取得: 16 件（うち high: 16）
+- manual fallback: 44 件
+- 棄却候補数: 202
+- 棄却理由: {'model_mismatch': 151, 'not_buyback_context': 51}

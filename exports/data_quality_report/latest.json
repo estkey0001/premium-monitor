@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T01:10:56+09:00",
+  "generated_at": "2026-12-10T01:17:09+09:00",
   "collection": {
     "total_shops": 16,
     "shops_with_success": 2,
@@ -269,59 +269,59 @@
   "consecutive_failed_shops": [
     {
       "shop_id": "2ndstreet",
-      "consecutive_failures": 287
+      "consecutive_failures": 288
     },
     {
       "shop_id": "bookoff",
-      "consecutive_failures": 287
+      "consecutive_failures": 288
     },
     {
       "shop_id": "dosupara",
-      "consecutive_failures": 287
+      "consecutive_failures": 288
     },
     {
       "shop_id": "geo_mobile",
-      "consecutive_failures": 287
+      "consecutive_failures": 288
     },
     {
       "shop_id": "hardoff",
-      "consecutive_failures": 287
+      "consecutive_failures": 288
     },
     {
       "shop_id": "janpara",
-      "consecutive_failures": 287
+      "consecutive_failures": 288
     },
     {
       "shop_id": "pasoko",
-      "consecutive_failures": 287
+      "consecutive_failures": 288
     },
     {
       "shop_id": "sofmap",
-      "consecutive_failures": 287
+      "consecutive_failures": 288
     },
     {
       "shop_id": "surugaya",
-      "consecutive_failures": 287
+      "consecutive_failures": 288
     },
     {
       "shop_id": "tsutaya",
-      "consecutive_failures": 287
+      "consecutive_failures": 288
     },
     {
       "shop_id": "iosys",
-      "consecutive_failures": 220
+      "consecutive_failures": 221
     },
     {
       "shop_id": "netoff",
-      "consecutive_failures": 147
+      "consecutive_failures": 148
     },
     {
       "shop_id": "geo",
-      "consecutive_failures": 79
+      "consecutive_failures": 80
     },
     {
       "shop_id": "mobile_ichiban",
-      "consecutive_failures": 4
+      "consecutive_failures": 5
     }
   ],
   "improvement_priority": [
@@ -345,13 +345,13 @@
     }
   ],
   "camera_reliability": {
-    "camera_auto_scraped_count": 17,
-    "camera_auto_high_confidence_count": 17,
+    "camera_auto_scraped_count": 16,
+    "camera_auto_high_confidence_count": 16,
     "camera_auto_low_confidence_count": 0,
-    "camera_manual_fallback_count": 43,
-    "camera_rejected_candidate_count": 201,
+    "camera_manual_fallback_count": 44,
+    "camera_rejected_candidate_count": 202,
     "camera_rejection_reasons": {
-      "model_mismatch": 150,
+      "model_mismatch": 151,
       "not_buyback_context": 51
     },
     "per_brand_success_rates": {
@@ -382,8 +382,8 @@
       },
       "LEICA": {
         "models": 2,
-        "auto_scraped": 1,
-        "success_rate_pct": 50.0
+        "auto_scraped": 0,
+        "success_rate_pct": 0.0
       }
     }
   }

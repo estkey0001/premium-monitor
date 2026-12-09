@@ -1,6 +1,6 @@
 # ebay Real Canary
 
-> 生成: 2026-12-09 01:10 JST
+> 生成: 2026-12-10 01:17 JST
 
 - status: **PENDING_USER_CONFIGURATION** / rollout_state: NOT_CONFIGURED / real_api_called: False
 

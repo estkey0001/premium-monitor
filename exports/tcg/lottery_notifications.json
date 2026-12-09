@@ -66,18 +66,5 @@
     "lot-7d4d496d283d:deadline_24h": "2026-12-09T00:48:41.380901+09:00",
     "lot-3ef727444a49:lottery_open": "2026-12-10T00:54:57.321433+09:00"
   },
-  "candidates": [
-    {
-      "lottery_id": "lot-3ef727444a49",
-      "milestone": "lottery_open",
-      "label": "抽選開始",
-      "fires_at": "2026-12-09T10:00:00+09:00",
-      "tcg": "ONE_PIECE",
-      "product_name": "エクストラブースター ONE PIECE Heroines Edition vol.2【EB-05】",
-      "retailer": "ONE PIECEカードゲーム公式ショップ",
-      "entry_url": null,
-      "source_url": "https://bandainamco-am.co.jp/official_shop/onepiece-cardgame/news/important/20261208.html",
-      "message": "エクストラブースター ONE PIECE Heroines Edition vol.2【EB-05】（ONE PIECEカードゲーム公式ショップ） 抽選開始"
-    }
-  ]
+  "candidates": []
 }

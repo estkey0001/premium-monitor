@@ -2,7 +2,7 @@
   "schema": 1,
   "type": "RESEARCH_SUMMARY",
   "audience": "public_aggregate",
-  "generated_at": "2026-12-10T01:17:11+09:00",
+  "generated_at": "2026-12-10T03:27:27+09:00",
   "description": "調査候補の集計（件数だけ）。個別の候補（商品・価格・価格差・売却先）は公開しない。確定の利益ではない",
   "research_candidate_count": 4,
   "positive_raw_spread_count": 5,
@@ -180,7 +180,7 @@
   "tcg_fast_lane": {
     "events_measured": 42,
     "median_application_duration_hours": 72.0,
-    "median_age_at_observation_hours": 504.7,
+    "median_age_at_observation_hours": 506.9,
     "windows_under_24h_at_observation": 37,
     "observed_after_half_window": 38,
     "tolerated_age_at_observation_hours_p25": 30.0,

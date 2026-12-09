@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10 01:17 JST",
+  "generated_at": "2026-12-10 03:27 JST",
   "date": "2026-12-10",
   "health_score": {
     "data_quality": 14.2,
@@ -337,15 +337,15 @@
   "diff_vs_prev": {
     "available": true,
     "stale_rate": {
-      "prev": 0.6203,
+      "prev": 0.6229,
       "cur": 0.6229
     },
     "zero_rate": {
-      "prev": 0.1603,
+      "prev": 0.161,
       "cur": 0.161
     },
     "item_url_rate": {
-      "prev": 0.4768,
+      "prev": 0.4788,
       "cur": 0.4788
     },
     "main_route_count": {

@@ -1341,7 +1341,7 @@
         "not_in_canonical"
       ],
       "discovered_at": "2026-10-18T01:23:15+09:00",
-      "last_seen_on": "2026-12-07",
+      "last_seen_on": "2026-12-10",
       "updated_at": "2026-10-18T01:23:15+09:00"
     },
     "apple-87985d82892c": {
@@ -1381,7 +1381,7 @@
       "status": "MATCHED_EXISTING",
       "reasons": [],
       "discovered_at": "2026-10-18T01:23:15+09:00",
-      "last_seen_on": "2026-12-07",
+      "last_seen_on": "2026-12-10",
       "updated_at": "2026-10-18T01:23:15+09:00"
     },
     "apple-4bf4d4ba1b3a": {
@@ -1423,7 +1423,7 @@
         "not_in_canonical"
       ],
       "discovered_at": "2026-10-18T01:23:15+09:00",
-      "last_seen_on": "2026-12-07",
+      "last_seen_on": "2026-12-10",
       "updated_at": "2026-10-18T01:23:15+09:00"
     },
     "tcg-pokemon-018c267d72f6": {
@@ -2191,7 +2191,7 @@
       ],
       "discovered_at": "2026-11-21T12:43:22+09:00",
       "last_seen_on": "2026-12-10",
-      "updated_at": "2026-12-10T01:01:02+09:00"
+      "updated_at": "2026-12-10T03:11:17+09:00"
     },
     "tcg-pokemon-153812ae5fea": {
       "source": "pokemon_card_official",
@@ -2215,7 +2215,7 @@
       ],
       "discovered_at": "2026-11-26T19:33:00+09:00",
       "last_seen_on": "2026-12-10",
-      "updated_at": "2026-12-10T01:01:02+09:00"
+      "updated_at": "2026-12-10T03:11:17+09:00"
     },
     "tcg-pokemon-2396a1256ac4": {
       "source": "pokemon_card_official",
@@ -2346,16 +2346,16 @@
     "families": {
       "iphone-16": {
         "first_seen_on": "2026-10-17",
-        "last_checked_on": "2026-12-07",
+        "last_checked_on": "2026-12-10",
         "listed": true,
-        "last_attempted_on": "2026-12-07",
+        "last_attempted_on": "2026-12-10",
         "last_error": ""
       },
       "iphone-17": {
         "first_seen_on": "2026-10-17",
-        "last_checked_on": "2026-12-07",
+        "last_checked_on": "2026-12-10",
         "listed": true,
-        "last_attempted_on": "2026-12-07",
+        "last_attempted_on": "2026-12-10",
         "last_error": ""
       },
       "iphone-17e": {

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10 00:29 JST",
+  "generated_at": "2026-12-10 02:39 JST",
   "scope": "公式ソース登録・検証（利益/AI/Opportunity/Notification/Capital/Execution は不変）",
   "methodology": {
     "verification": "WebFetch で HTTP200/公式ドメイン/canonical/商品一致を実確認したURLのみ verified",
@@ -1756,7 +1756,7 @@
         "product_id": "prod_ps5_pro",
         "action": "stock_observed",
         "stock": "入荷待ち",
-        "at": "2026-12-10T00:21:58+09:00"
+        "at": "2026-12-10T02:32:19+09:00"
       },
       {
         "product_id": "prod_switch2",
@@ -1807,7 +1807,7 @@
         "product_id": "prod_a7rv",
         "action": "stock_observed",
         "stock": "在庫あり",
-        "at": "2026-12-10T00:25:05+09:00"
+        "at": "2026-12-10T02:35:25+09:00"
       },
       {
         "product_id": "prod_a1ii",
@@ -1818,7 +1818,7 @@
         "product_id": "prod_a1ii",
         "action": "stock_observed",
         "stock": "在庫あり",
-        "at": "2026-12-10T00:26:06+09:00"
+        "at": "2026-12-10T02:36:25+09:00"
       },
       {
         "product_id": "prod_a7cr",
@@ -1847,7 +1847,7 @@
       "product_id": "prod_ps5_pro",
       "action": "stock_observed",
       "stock": "入荷待ち",
-      "at": "2026-12-10T00:21:58+09:00"
+      "at": "2026-12-10T02:32:19+09:00"
     },
     {
       "product_id": "prod_switch2",
@@ -1898,7 +1898,7 @@
       "product_id": "prod_a7rv",
       "action": "stock_observed",
       "stock": "在庫あり",
-      "at": "2026-12-10T00:25:05+09:00"
+      "at": "2026-12-10T02:35:25+09:00"
     },
     {
       "product_id": "prod_a1ii",
@@ -1909,7 +1909,7 @@
       "product_id": "prod_a1ii",
       "action": "stock_observed",
       "stock": "在庫あり",
-      "at": "2026-12-10T00:26:06+09:00"
+      "at": "2026-12-10T02:36:25+09:00"
     },
     {
       "product_id": "prod_a7cr",

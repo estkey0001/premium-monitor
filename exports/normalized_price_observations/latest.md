@@ -1,6 +1,6 @@
 # Normalized Price Observations
 
-生成: 2026-12-10 01:17 JST
+生成: 2026-12-10 03:27 JST
 
 全価格（買取/販売/出品/落札/海外/下取/公式）を単一スキーマに正規化。
 `price_role`（buy/sell/official/trade_in）を必ず付与し、

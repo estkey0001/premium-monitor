@@ -64,7 +64,21 @@
     "lot-50504cfe1583:deadline_6h": "2026-12-06T22:21:51.251800+09:00",
     "lot-7d4d496d283d:lottery_open": "2026-12-06T22:21:51.251800+09:00",
     "lot-7d4d496d283d:deadline_24h": "2026-12-09T00:48:41.380901+09:00",
-    "lot-3ef727444a49:lottery_open": "2026-12-10T00:54:57.321433+09:00"
+    "lot-3ef727444a49:lottery_open": "2026-12-10T00:54:57.321433+09:00",
+    "lot-f25e0b5541a5:lottery_open": "2026-12-11T04:32:27.647619+09:00"
   },
-  "candidates": []
+  "candidates": [
+    {
+      "lottery_id": "lot-f25e0b5541a5",
+      "milestone": "lottery_open",
+      "label": "抽選開始",
+      "fires_at": "2026-12-11T00:00:00+09:00",
+      "tcg": "ONE_PIECE",
+      "product_name": "バロックワークス",
+      "retailer": "ONE PIECE 麦わらストア",
+      "entry_url": null,
+      "source_url": "https://www.mugiwara-store.com/news/3231/",
+      "message": "バロックワークス（ONE PIECE 麦わらストア） 抽選開始"
+    }
+  ]
 }

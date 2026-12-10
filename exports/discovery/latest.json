@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T03:11:17+09:00",
+  "generated_at": "2026-12-11T04:38:31+09:00",
   "apple": {
     "source": "apple_jp_official",
     "list_status": "ok",
@@ -12,13 +12,13 @@
       "iphone-duo"
     ],
     "checked": [
-      "iphone-16",
-      "iphone-17"
+      "iphone-17e",
+      "iphone-18-pro"
     ],
     "errors": {},
-    "unknown_parts": 10,
-    "matched": 1,
-    "pending": 2,
+    "unknown_parts": 38,
+    "matched": 0,
+    "pending": 10,
     "requests": 3,
     "cutoff": "",
     "saved": true
@@ -31,11 +31,11 @@
       "latest": true
     },
     "inputs_stale": [],
-    "review_required": 2,
-    "matched_events": 44,
+    "review_required": 3,
+    "matched_events": 46,
     "release": 5,
     "by_kind": {
-      "LOTTERY": 45,
+      "LOTTERY": 48,
       "PREORDER": 0,
       "FIRST_COME": 0,
       "RESTOCK": 1,
@@ -46,7 +46,7 @@
       "configured": 25,
       "implemented": 14,
       "unimplemented": 11,
-      "blocked": 6,
+      "blocked": 5,
       "robots_unreachable": 4,
       "unreachable": 4,
       "table": [
@@ -54,9 +54,9 @@
           "source_id": "POKEMON_CENTER_ONLINE",
           "retailer": "ポケモンセンターオンライン",
           "adapter": "pco_lottery",
-          "state": "SOURCE_BLOCKED",
-          "health": "BLOCKED",
-          "blocked": true,
+          "state": "SOURCE_UNVERIFIED",
+          "health": "OK_NO_EVENTS",
+          "blocked": false,
           "robots": null,
           "unreachable": false
         },
@@ -114,7 +114,7 @@
           "source_id": "FUKUFUKU_TOREKA",
           "retailer": "福福トレカ",
           "adapter": "fukufuku_lottery",
-          "state": "ACTIVE_LOTTERY",
+          "state": "NO_ACTIVE_LOTTERY",
           "health": "HEALTHY",
           "blocked": false,
           "robots": null,
@@ -321,10 +321,10 @@
     "unknown_official_products": 58,
     "apple_candidates": 15,
     "tcg_products": 56,
-    "event_candidates": 217,
+    "event_candidates": 220,
     "review_required_announcements": 3,
-    "matched_events": 58,
-    "stale_events": 156,
+    "matched_events": 59,
+    "stale_events": 158,
     "approved_events": 0,
     "registered_events": 0
   },
@@ -332,7 +332,7 @@
     "configured": 25,
     "implemented": 14,
     "unimplemented": 11,
-    "blocked": 6,
+    "blocked": 5,
     "robots_unreachable": 4,
     "unreachable": 4,
     "table": [
@@ -340,9 +340,9 @@
         "source_id": "POKEMON_CENTER_ONLINE",
         "retailer": "ポケモンセンターオンライン",
         "adapter": "pco_lottery",
-        "state": "SOURCE_BLOCKED",
-        "health": "BLOCKED",
-        "blocked": true,
+        "state": "SOURCE_UNVERIFIED",
+        "health": "OK_NO_EVENTS",
+        "blocked": false,
         "robots": null,
         "unreachable": false
       },
@@ -400,7 +400,7 @@
         "source_id": "FUKUFUKU_TOREKA",
         "retailer": "福福トレカ",
         "adapter": "fukufuku_lottery",
-        "state": "ACTIVE_LOTTERY",
+        "state": "NO_ACTIVE_LOTTERY",
         "health": "HEALTHY",
         "blocked": false,
         "robots": null,

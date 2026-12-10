@@ -2,11 +2,11 @@
   "type": "PRODUCTION_HEALTH_ALERT",
   "schema": 1,
   "audience": "operator",
-  "generated_at": "2026-12-10T02:39:25+09:00",
+  "generated_at": "2026-12-11T04:06:41+09:00",
   "note": "運営者向けの劣化アラート候補（商品の通知ではない）。外部へは送らない。CI の注記・Step Summary・管理画面に出す",
   "active_count": 6,
-  "high": 5,
-  "warning": 1,
+  "high": 3,
+  "warning": 3,
   "candidates": [],
   "suppressed": 6,
   "recovered": [],
@@ -32,37 +32,7 @@
       "title": "prod_x100vi の公式の確認が切れています",
       "details": "確認日 2026-10-08（期限 14 日）",
       "evidence": {
-        "days_left": -49
-      }
-    },
-    {
-      "key": "source_failure:iosys",
-      "category": "source_failure",
-      "source": "iosys",
-      "severity": "HIGH",
-      "reason": "http_403",
-      "title": "必須の店 iosys が取得できなくなりました（2日目）",
-      "details": "理由: http_403",
-      "evidence": {
-        "consecutive_days": 2,
-        "reasons": [
-          "http_403"
-        ]
-      }
-    },
-    {
-      "key": "source_failure:mobile_ichiban",
-      "category": "source_failure",
-      "source": "mobile_ichiban",
-      "severity": "HIGH",
-      "reason": "product_not_listed",
-      "title": "必須の店 mobile_ichiban が取得できなくなりました（2日目）",
-      "details": "理由: product_not_listed",
-      "evidence": {
-        "consecutive_days": 2,
-        "reasons": [
-          "product_not_listed"
-        ]
+        "days_left": -50
       }
     },
     {
@@ -71,10 +41,10 @@
       "source": "netoff",
       "severity": "HIGH",
       "reason": "price_not_found",
-      "title": "必須の店 netoff が取得できなくなりました（2日目）",
-      "details": "理由: price_not_found",
+      "title": "必須の店 netoff が 3 日連続で取得できません",
+      "details": "理由: price_not_found（予想外の理由）",
       "evidence": {
-        "consecutive_days": 2,
+        "consecutive_days": 3,
         "reasons": [
           "price_not_found"
         ]
@@ -87,9 +57,39 @@
       "severity": "WARNING",
       "reason": "above_genre_max",
       "title": "ps5_pro の価格に誤りの可能性が高いものがあります（隔離）",
-      "details": "kaitori_shouten: game_console正常帯¥10,000〜¥200,000の上限超過（¥244,300。他店の裏付けなし・要確認）",
+      "details": "kaitori_shouten: game_console正常帯¥10,000〜¥200,000の上限超過（¥245,700。他店の裏付けなし・要確認）",
       "evidence": {
         "items": 1
+      }
+    },
+    {
+      "key": "source_failure:iosys",
+      "category": "source_failure",
+      "source": "iosys",
+      "severity": "WARNING",
+      "reason": "http_403",
+      "title": "必須の店 iosys が 3 日連続で取得できません",
+      "details": "理由: http_403（既知のブロック・仕様。回避せず人が確認する）",
+      "evidence": {
+        "consecutive_days": 3,
+        "reasons": [
+          "http_403"
+        ]
+      }
+    },
+    {
+      "key": "source_failure:mobile_ichiban",
+      "category": "source_failure",
+      "source": "mobile_ichiban",
+      "severity": "WARNING",
+      "reason": "product_not_listed",
+      "title": "必須の店 mobile_ichiban が 3 日連続で取得できません",
+      "details": "理由: product_not_listed（既知のブロック・仕様。回避せず人が確認する）",
+      "evidence": {
+        "consecutive_days": 3,
+        "reasons": [
+          "product_not_listed"
+        ]
       }
     }
   ],

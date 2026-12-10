@@ -1,48 +1,48 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-10T02:39:25+09:00",
+  "updated_at": "2026-12-11T04:06:41+09:00",
   "active": {
     "official_recheck_failing:prod_x100vi": {
       "first_seen": "2026-10-25T18:19:24+09:00",
-      "last_seen": "2026-12-10T02:39:25+09:00",
+      "last_seen": "2026-12-11T04:06:41+09:00",
       "severity": "HIGH",
       "emitted_severity": "HIGH",
-      "times_seen": 68
+      "times_seen": 69
     },
     "official_verification_expiry:prod_x100vi": {
       "first_seen": "2026-11-02T20:59:54+09:00",
-      "last_seen": "2026-12-10T02:39:25+09:00",
+      "last_seen": "2026-12-11T04:06:41+09:00",
       "severity": "HIGH",
       "emitted_severity": "HIGH",
-      "times_seen": 55
-    },
-    "source_failure:iosys": {
-      "first_seen": "2026-10-22T01:29:43+09:00",
-      "last_seen": "2026-12-10T02:39:25+09:00",
-      "severity": "HIGH",
-      "emitted_severity": "HIGH",
-      "times_seen": 73
-    },
-    "source_failure:mobile_ichiban": {
-      "first_seen": "2026-12-05T21:52:59+09:00",
-      "last_seen": "2026-12-10T02:39:25+09:00",
-      "severity": "HIGH",
-      "emitted_severity": "HIGH",
-      "times_seen": 6
+      "times_seen": 56
     },
     "source_failure:netoff": {
       "first_seen": "2026-10-22T01:29:43+09:00",
-      "last_seen": "2026-12-10T02:39:25+09:00",
+      "last_seen": "2026-12-11T04:06:41+09:00",
       "severity": "HIGH",
       "emitted_severity": "HIGH",
-      "times_seen": 73
+      "times_seen": 74
     },
     "quality_gate_failure:ps5_pro": {
       "first_seen": "2026-10-22T01:29:43+09:00",
-      "last_seen": "2026-12-10T02:39:25+09:00",
+      "last_seen": "2026-12-11T04:06:41+09:00",
       "severity": "WARNING",
       "emitted_severity": "WARNING",
-      "times_seen": 73
+      "times_seen": 74
+    },
+    "source_failure:iosys": {
+      "first_seen": "2026-10-22T01:29:43+09:00",
+      "last_seen": "2026-12-11T04:06:41+09:00",
+      "severity": "WARNING",
+      "emitted_severity": "WARNING",
+      "times_seen": 74
+    },
+    "source_failure:mobile_ichiban": {
+      "first_seen": "2026-12-05T21:52:59+09:00",
+      "last_seen": "2026-12-11T04:06:41+09:00",
+      "severity": "WARNING",
+      "emitted_severity": "WARNING",
+      "times_seen": 7
     }
   }
 }

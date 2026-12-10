@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T03:05:12.449525+09:00",
+  "generated_at": "2026-12-11T04:32:27.661590+09:00",
   "sources": [
     {
       "source": "ポケモンカードゲーム公式（商品API）",
@@ -52,21 +52,26 @@
     {
       "source": "ポケモンセンターオンライン",
       "collector": "PokemonCenterOnlineCollector",
-      "status": "BLOCKED",
-      "status_reason": "アクセス拒否（HTTP 403 / robots 等）: 1ページ",
+      "status": "HEALTHY",
+      "status_reason": "正常（採用 2件）",
       "pages_discovered": 1,
       "pages_requested": 1,
-      "pages_loaded": 0,
+      "pages_loaded": 1,
       "product_links_discovered": 0,
       "product_pages_discovered": 0,
       "product_pages_loaded": 0,
       "news_pages_discovered": 0,
       "news_pages_loaded": 0,
-      "candidate_events": 0,
-      "accepted_sales_events": 0,
-      "rejected_events": 0,
-      "errors": 1,
-      "rejection_reasons": {},
+      "candidate_events": 22,
+      "accepted_sales_events": 2,
+      "rejected_events": 20,
+      "errors": 0,
+      "rejection_reasons": {
+        "no_product_context": 2,
+        "no_sale_context": 5,
+        "unknown_sale_method": 12,
+        "non_sale_announcement": 1
+      },
       "notes": []
     },
     {
@@ -95,24 +100,26 @@
   "total": {
     "pages_discovered": 9,
     "pages_requested": 9,
-    "pages_loaded": 8,
+    "pages_loaded": 9,
     "product_links_discovered": 14,
     "product_pages_discovered": 6,
     "product_pages_loaded": 0,
     "news_pages_discovered": 124,
     "news_pages_loaded": 2,
-    "candidate_events": 140,
-    "accepted_sales_events": 0,
-    "rejected_events": 140,
-    "errors": 1
+    "candidate_events": 162,
+    "accepted_sales_events": 2,
+    "rejected_events": 160,
+    "errors": 0
   },
   "rejection_reasons": {
     "past_release": 16,
     "event_category": 88,
-    "no_sale_context": 3,
-    "non_sale_announcement": 14,
+    "no_sale_context": 8,
+    "non_sale_announcement": 15,
     "article_too_old": 18,
-    "non_card_product": 1
+    "non_card_product": 1,
+    "no_product_context": 2,
+    "unknown_sale_method": 12
   },
-  "current_events": 0
+  "current_events": 2
 }

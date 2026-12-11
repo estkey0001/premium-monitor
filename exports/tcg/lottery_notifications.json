@@ -65,20 +65,21 @@
     "lot-7d4d496d283d:lottery_open": "2026-12-06T22:21:51.251800+09:00",
     "lot-7d4d496d283d:deadline_24h": "2026-12-09T00:48:41.380901+09:00",
     "lot-3ef727444a49:lottery_open": "2026-12-10T00:54:57.321433+09:00",
-    "lot-f25e0b5541a5:lottery_open": "2026-12-11T04:32:27.647619+09:00"
+    "lot-f25e0b5541a5:lottery_open": "2026-12-11T04:32:27.647619+09:00",
+    "lot-b867627fd64e:lottery_open": "2026-12-12T05:56:09.803056+09:00"
   },
   "candidates": [
     {
-      "lottery_id": "lot-f25e0b5541a5",
+      "lottery_id": "lot-b867627fd64e",
       "milestone": "lottery_open",
       "label": "抽選開始",
-      "fires_at": "2026-12-11T00:00:00+09:00",
+      "fires_at": "2026-12-11T10:00:00+09:00",
       "tcg": "ONE_PIECE",
-      "product_name": "バロックワークス",
-      "retailer": "ONE PIECE 麦わらストア",
+      "product_name": "プレミアムカードコレクション -熊本県スペシャル-",
+      "retailer": "ONE PIECEカードゲーム公式ショップ",
       "entry_url": null,
-      "source_url": "https://www.mugiwara-store.com/news/3231/",
-      "message": "バロックワークス（ONE PIECE 麦わらストア） 抽選開始"
+      "source_url": "https://bandainamco-am.co.jp/official_shop/onepiece-cardgame/news/important/20261210.html",
+      "message": "プレミアムカードコレクション -熊本県スペシャル-（ONE PIECEカードゲーム公式ショップ・ONE PIECEカードゲーム公式ショップ 熊本店） 抽選開始"
     }
   ]
 }

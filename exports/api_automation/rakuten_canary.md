@@ -1,6 +1,6 @@
 # rakuten Real Canary
 
-> 生成: 2026-12-11 04:54 JST
+> 生成: 2026-12-12 06:18 JST
 
 - status: **PENDING_USER_CONFIGURATION** / rollout_state: NOT_CONFIGURED / real_api_called: False
 

@@ -1,6 +1,6 @@
 # Market Coverage Engine
 
-生成: 2026-12-11 04:54 JST
+生成: 2026-12-12 06:18 JST
 総商品 49 / カテゴリ 7
 
 ## Coverage Score: **44 / 100**

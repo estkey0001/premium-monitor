@@ -139,7 +139,7 @@
         "schedule_not_available"
       ],
       "discovered_at": "2026-10-17T17:34:02+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-10-17T17:34:02+09:00"
     },
     "tcg-ann-273d55511745": {
@@ -164,7 +164,7 @@
         "title_only_not_fetched"
       ],
       "discovered_at": "2026-10-17T17:34:02+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-10-17T17:34:02+09:00"
     },
     "tcg-release-8a57a4242c09": {
@@ -205,7 +205,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-10-17T17:34:02+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-10-17T17:34:02+09:00"
     },
     "tcg-release-039c69c6e831": {
@@ -225,7 +225,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-10-17T17:34:02+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-10-17T17:34:02+09:00"
     },
     "tcg-release-0e309c25183f": {
@@ -347,7 +347,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-10-22T01:40:32+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-29T22:28:08+09:00",
       "stale_from": "MATCHED_EVENT"
     },
@@ -587,7 +587,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-10-28T22:52:57+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-21T12:43:22+09:00",
       "stale_from": "MATCHED_EVENT"
     },
@@ -667,7 +667,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-10-28T22:52:57+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-10-28T22:52:57+09:00"
     },
     "tcg-event-030f99439fba": {
@@ -706,7 +706,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-10-28T22:52:57+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-29T22:28:08+09:00",
       "stale_from": "MATCHED_EVENT"
     },
@@ -746,7 +746,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-10-28T22:52:57+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-29T22:28:08+09:00",
       "stale_from": "MATCHED_EVENT"
     },
@@ -1672,8 +1672,8 @@
         "schedule_not_available"
       ],
       "discovered_at": "2026-11-02T21:30:42+09:00",
-      "last_seen_on": "2026-12-11",
-      "updated_at": "2026-12-11T04:38:31+09:00"
+      "last_seen_on": "2026-12-12",
+      "updated_at": "2026-12-12T06:02:15+09:00"
     },
     "tcg-event-fb8e79163de8": {
       "source": "CARD_LABO",
@@ -2373,7 +2373,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-07T20:32:44+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-07T20:32:44+09:00"
     },
     "tcg-release-f5b18d9145a8": {
@@ -2393,7 +2393,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-07T20:32:44+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-07T20:32:44+09:00"
     },
     "tcg-release-fad840e3f75f": {
@@ -2413,7 +2413,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-07T20:32:44+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-07T20:32:44+09:00"
     },
     "tcg-event-1b942481ab4b": {
@@ -2452,7 +2452,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-10T21:38:50+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-07T23:51:00+09:00"
     },
     "tcg-event-ae079c95462d": {
@@ -2571,7 +2571,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-13T21:15:54+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-07T23:51:00+09:00",
       "stale_from": "MATCHED_EVENT"
     },
@@ -3009,7 +3009,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-14T01:38:50+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-01T00:09:16+09:00"
     },
     "tcg-event-6cfdfcd5ddde": {
@@ -3148,7 +3148,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-16T18:38:48+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-28T22:15:43+09:00"
     },
     "tcg-event-cfd1a0eb1de7": {
@@ -3187,7 +3187,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-16T21:35:07+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-29T22:28:08+09:00"
     },
     "tcg-event-0536bd0309c6": {
@@ -3223,11 +3223,12 @@
       "event_status": "ENDED",
       "missing_fields": [],
       "candidate_id": "tcg-event-b8d24e80c273",
-      "status": "MATCHED_EVENT",
+      "status": "STALE",
       "reasons": [],
       "discovered_at": "2026-11-16T23:22:01+09:00",
       "last_seen_on": "2026-12-05",
-      "updated_at": "2026-11-28T22:15:43+09:00"
+      "updated_at": "2026-12-12T06:02:15+09:00",
+      "stale_from": "MATCHED_EVENT"
     },
     "tcg-event-6f4ffbf208f0": {
       "source": "CARD_LABO",
@@ -3265,7 +3266,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-17T22:18:58+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-09T00:54:47+09:00"
     },
     "tcg-event-addd85266709": {
@@ -3323,7 +3324,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-18T22:08:33+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-01T00:09:16+09:00"
     },
     "tcg-event-fecef2884ead": {
@@ -3342,7 +3343,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-18T22:08:33+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-01T00:09:16+09:00"
     },
     "tcg-event-685996da7e3e": {
@@ -3442,7 +3443,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-01T00:09:16+09:00"
     },
     "tcg-event-b54bda74904a": {
@@ -3461,7 +3462,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-27T22:48:31+09:00"
     },
     "tcg-event-f17f3cfa863d": {
@@ -3480,7 +3481,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-06T22:27:57+09:00"
     },
     "tcg-event-2b593ca2e8bb": {
@@ -3519,7 +3520,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-26T00:53:43+09:00"
     },
     "tcg-event-62e755bfebe7": {
@@ -3538,7 +3539,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-26T00:53:43+09:00"
     },
     "tcg-event-3c9083f6996e": {
@@ -3557,7 +3558,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-26T00:53:43+09:00"
     },
     "tcg-event-d383af4e376a": {
@@ -3656,7 +3657,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-04T14:42:58+09:00"
     },
     "tcg-event-86657e80b8b5": {
@@ -3695,7 +3696,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-05T22:23:52+09:00"
     },
     "tcg-event-58ce9b4d5476": {
@@ -3753,7 +3754,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-06T22:27:57+09:00"
     },
     "tcg-event-5c0c78469e03": {
@@ -3832,7 +3833,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-21T12:43:22+09:00"
     },
     "tcg-event-14eeb8c7cde4": {
@@ -3851,7 +3852,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-21T12:43:22+09:00"
     },
     "tcg-event-b85712ac7e1d": {
@@ -3890,7 +3891,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-21T12:43:22+09:00"
     },
     "tcg-event-734c286700e8": {
@@ -3909,7 +3910,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-21T12:43:22+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-11-21T12:43:22+09:00"
     },
     "tcg-event-20a2acc5705f": {
@@ -3928,7 +3929,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-23T23:08:48+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-10T01:01:02+09:00"
     },
     "tcg-event-06746dfad2e8": {
@@ -3947,7 +3948,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-23T23:08:48+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-04T14:42:58+09:00"
     },
     "tcg-event-d8b1f84f4472": {
@@ -3986,7 +3987,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-25T23:02:26+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-04T14:42:58+09:00"
     },
     "tcg-event-9d98b999b81c": {
@@ -4005,7 +4006,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-26T15:26:37+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-07T23:51:00+09:00"
     },
     "tcg-event-0a05f5a76e7d": {
@@ -4021,11 +4022,12 @@
       "event_status": "WINNER_ANNOUNCED",
       "missing_fields": [],
       "candidate_id": "tcg-event-0a05f5a76e7d",
-      "status": "MATCHED_EVENT",
+      "status": "STALE",
       "reasons": [],
       "discovered_at": "2026-11-26T19:33:00+09:00",
       "last_seen_on": "2026-12-05",
-      "updated_at": "2026-11-28T22:15:43+09:00"
+      "updated_at": "2026-12-12T06:02:15+09:00",
+      "stale_from": "MATCHED_EVENT"
     },
     "tcg-event-8bc4615288a7": {
       "source": "CARDBOX",
@@ -4083,7 +4085,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-26T19:33:00+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-01T00:09:16+09:00"
     },
     "tcg-event-0bf31fb0b2d7": {
@@ -4141,7 +4143,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-11-27T22:48:31+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-04T14:42:58+09:00"
     },
     "tcg-event-04bd479d42c3": {
@@ -4160,7 +4162,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-01T00:09:16+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-11T04:38:31+09:00"
     },
     "tcg-event-75e183e7e8c1": {
@@ -4173,14 +4175,14 @@
       "product_mapping": "unmapped",
       "application_start": "2026-12-01T12:00:00+09:00",
       "application_end": "2026-12-03T23:59:00+09:00",
-      "event_status": "RESULT_PENDING",
+      "event_status": "WINNER_ANNOUNCED",
       "missing_fields": [],
       "candidate_id": "tcg-event-75e183e7e8c1",
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-02T07:30:37+09:00",
-      "last_seen_on": "2026-12-11",
-      "updated_at": "2026-12-04T14:42:58+09:00"
+      "last_seen_on": "2026-12-12",
+      "updated_at": "2026-12-12T06:02:15+09:00"
     },
     "tcg-event-e71cffbffc40": {
       "source": "HOBBY_STATION",
@@ -4192,14 +4194,14 @@
       "product_mapping": "unmapped",
       "application_start": "2026-12-01T12:00:00+09:00",
       "application_end": "2026-12-03T23:59:00+09:00",
-      "event_status": "RESULT_PENDING",
+      "event_status": "WINNER_ANNOUNCED",
       "missing_fields": [],
       "candidate_id": "tcg-event-e71cffbffc40",
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-02T07:30:37+09:00",
-      "last_seen_on": "2026-12-11",
-      "updated_at": "2026-12-04T14:42:58+09:00"
+      "last_seen_on": "2026-12-12",
+      "updated_at": "2026-12-12T06:02:15+09:00"
     },
     "tcg-event-f127435a836c": {
       "source": "CARD_LABO",
@@ -4217,7 +4219,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-04T14:42:58+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-09T00:54:47+09:00"
     },
     "tcg-event-d9c21bbb983e": {
@@ -4236,7 +4238,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-04T14:42:58+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-09T00:54:47+09:00"
     },
     "tcg-event-c4fc291f2f67": {
@@ -4255,7 +4257,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-04T14:42:58+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-09T00:54:47+09:00"
     },
     "tcg-event-86b6d2734fa0": {
@@ -4274,7 +4276,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-05T22:23:52+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-10T01:01:02+09:00"
     },
     "tcg-event-969ea1120ffb": {
@@ -4293,7 +4295,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-06T22:27:57+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-11T04:38:31+09:00"
     },
     "tcg-event-5f2b7805c9ab": {
@@ -4312,7 +4314,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-06T22:27:57+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-11T04:38:31+09:00"
     },
     "tcg-event-29850230b41e": {
@@ -4331,7 +4333,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-09T00:54:47+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-10T01:01:02+09:00"
     },
     "tcg-event-ff15484796cf": {
@@ -4350,7 +4352,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-11T04:38:31+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-11T04:38:31+09:00"
     },
     "tcg-event-412bd01df968": {
@@ -4369,7 +4371,7 @@
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-11T04:38:31+09:00",
-      "last_seen_on": "2026-12-11",
+      "last_seen_on": "2026-12-12",
       "updated_at": "2026-12-11T04:38:31+09:00"
     },
     "tcg-event-81245c84d08b": {
@@ -4382,14 +4384,33 @@
       "product_mapping": "unmapped",
       "application_start": "2026-12-11T10:00:00+09:00",
       "application_end": "2026-12-15T23:59:00+09:00",
-      "event_status": "UPCOMING",
+      "event_status": "OPEN",
       "missing_fields": [],
       "candidate_id": "tcg-event-81245c84d08b",
       "status": "MATCHED_EVENT",
       "reasons": [],
       "discovered_at": "2026-12-11T04:38:31+09:00",
-      "last_seen_on": "2026-12-11",
-      "updated_at": "2026-12-11T04:38:31+09:00"
+      "last_seen_on": "2026-12-12",
+      "updated_at": "2026-12-12T06:02:15+09:00"
+    },
+    "tcg-event-f2d1232fc43c": {
+      "source": "CARD_LABO",
+      "kind": "LOTTERY",
+      "tcg": "POKEMON",
+      "title": "ポケモンカードゲーム MEGA 拡張パック「30th CELEBRATION",
+      "official_url": "https://www.c-labo.jp/shop/niigata/blog/628869/",
+      "product_code": "",
+      "product_mapping": "unmapped",
+      "application_start": "2026-12-11",
+      "application_end": "2026-12-18",
+      "event_status": "OPEN",
+      "missing_fields": [],
+      "candidate_id": "tcg-event-f2d1232fc43c",
+      "status": "MATCHED_EVENT",
+      "reasons": [],
+      "discovered_at": "2026-12-12T06:02:15+09:00",
+      "last_seen_on": "2026-12-12",
+      "updated_at": "2026-12-12T06:02:15+09:00"
     }
   }
 }

@@ -2,7 +2,7 @@
   "type": "PRODUCTION_HEALTH_ALERT",
   "schema": 1,
   "audience": "operator",
-  "generated_at": "2026-12-11T04:06:41+09:00",
+  "generated_at": "2026-12-12T05:30:20+09:00",
   "note": "運営者向けの劣化アラート候補（商品の通知ではない）。外部へは送らない。CI の注記・Step Summary・管理画面に出す",
   "active_count": 6,
   "high": 3,
@@ -32,7 +32,7 @@
       "title": "prod_x100vi の公式の確認が切れています",
       "details": "確認日 2026-10-08（期限 14 日）",
       "evidence": {
-        "days_left": -50
+        "days_left": -51
       }
     },
     {
@@ -41,10 +41,10 @@
       "source": "netoff",
       "severity": "HIGH",
       "reason": "price_not_found",
-      "title": "必須の店 netoff が 3 日連続で取得できません",
+      "title": "必須の店 netoff が 4 日連続で取得できません",
       "details": "理由: price_not_found（予想外の理由）",
       "evidence": {
-        "consecutive_days": 3,
+        "consecutive_days": 4,
         "reasons": [
           "price_not_found"
         ]
@@ -57,7 +57,7 @@
       "severity": "WARNING",
       "reason": "above_genre_max",
       "title": "ps5_pro の価格に誤りの可能性が高いものがあります（隔離）",
-      "details": "kaitori_shouten: game_console正常帯¥10,000〜¥200,000の上限超過（¥245,700。他店の裏付けなし・要確認）",
+      "details": "kaitori_shouten: game_console正常帯¥10,000〜¥200,000の上限超過（¥247,800。他店の裏付けなし・要確認）",
       "evidence": {
         "items": 1
       }
@@ -68,10 +68,10 @@
       "source": "iosys",
       "severity": "WARNING",
       "reason": "http_403",
-      "title": "必須の店 iosys が 3 日連続で取得できません",
+      "title": "必須の店 iosys が 4 日連続で取得できません",
       "details": "理由: http_403（既知のブロック・仕様。回避せず人が確認する）",
       "evidence": {
-        "consecutive_days": 3,
+        "consecutive_days": 4,
         "reasons": [
           "http_403"
         ]
@@ -83,10 +83,10 @@
       "source": "mobile_ichiban",
       "severity": "WARNING",
       "reason": "product_not_listed",
-      "title": "必須の店 mobile_ichiban が 3 日連続で取得できません",
+      "title": "必須の店 mobile_ichiban が 4 日連続で取得できません",
       "details": "理由: product_not_listed（既知のブロック・仕様。回避せず人が確認する）",
       "evidence": {
-        "consecutive_days": 3,
+        "consecutive_days": 4,
         "reasons": [
           "product_not_listed"
         ]

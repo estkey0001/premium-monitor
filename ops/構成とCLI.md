@@ -109,6 +109,46 @@ python3 -m src.cli register-product-candidate --candidate-id <ID> --confirm
   `git revert` すると衝突しやすい。台帳は戻さない）。次の `discover` が、機種のページを読むかに依らず、正本に無い
   登録済みの候補を確認待ち（`registered_not_in_canonical`）に戻す。それまでの間は deploy-check #863 の対応の項目が
   warning になる（CI は止めない）
+PCO の告知を発見エンジンが見つけられなかったとき（メーカーの一覧に載らない回）と、1つの告知に複数の商品が載るとき:
+
+```bash
+# 1. 公式の個別告知を台帳に追加（既定は dry-run。--confirm で exports/discovery/event_candidates.json に書く）
+python3 -m src.cli add-event-candidate --url "https://www.pokemoncenter-online.com/news/?id=<ID>" --title "<告知のタイトル>"
+# 2. 公式ページで日程・商品を確かめて承認（既存）
+python3 -m src.cli approve-event-candidate --candidate-id <ID> --checked schedule --checked official_url
+# 3. 登録案（JSON）を作り、全商品をまとめて確かめる（dry-run）→ 確定
+python3 -m src.cli register-event-candidate --candidate-id <ID> --spec 登録案.json --official-page-checked
+python3 -m src.cli register-event-candidate --candidate-id <ID> --spec 登録案.json --official-page-checked --confirm
+```
+
+- `add-event-candidate` の対象は `https://www.pokemoncenter-online.com/news/?id=<ID>`（日付 8 桁。同じ日の2件目は `_2`）だけ。
+  入れるのは URL とタイトルだけで、状態は `ANNOUNCEMENT_REVIEW_REQUIRED`。日程の補完・自動承認・CSV への登録はしない。
+  ID は発見エンジンと同じ式なので、同じ告知を後から発見しても別の候補にならない。台帳にある告知は何も変えない
+  （承認・却下・登録の状態を上書きしない）
+- `--spec` は `{"items": [{...}, ...]}` か配列。1商品ごとに `product` / `start` / `end` が必須。任意の列は
+  `winner_announcement_at` `purchase_start` `purchase_end`（`+09:00` つきの ISO8601）／`shipping_period` `retail_price`
+  `eligibility` `payment_method_requirement` `entry_url`（公式の URL だけ）`retailer_name`／`membership_required`
+  `app_required` `identity_verification_required` `purchase_history_required`（`true` / `false`）。
+  **公式ページで確かめられなかった値は書かない（空のまま）**。全件を検証してから1回で書き、1件でも誤りがあれば
+  どの商品も書かない。同じ告知・同じ受付開始でも商品が違えば別の抽選（同じ商品は、同じ告知なら開始が違っても重複）。
+  登録後も候補は `REGISTERED` のまま、同じ告知の別の商品を後から足せる（`registered_ids` に全件を残す。
+  `registered_id` は最初の登録のまま）
+- CSV から登録した商品の行を外したとき（`discover` の照らし合わせ。商品ごと）: 一部だけ外れたら、候補は `REGISTERED` のまま、
+  外れた商品の登録 ID だけを `registered_ids` から取り除く（残りの商品は変えない。外した商品は同じ候補からもう一度登録できる）。
+  すべて外れたら確認待ち（`ANNOUNCEMENT_REVIEW_REQUIRED`）に戻して登録の記録を消す（承認し直してから登録する）。
+  開始日時を直しただけでは外れない。従来の形（店|URL|開始）の登録 ID は、店と URL の行が1つでも残る間は維持する。
+  CSV が読めないときは何もしない
+- 応募枠・支払い条件の記録先（現行 CLI の `--product` `--start` `--end` だけでは入れられない項目）:
+
+| 公式ページの情報 | CSV の列 | 記録する段階 |
+|---|---|---|
+| 応募枠の違い（本人認証済み枠・本人未認証枠など）・応募資格・当選しやすさの違い | `eligibility`（枠ごとに書き分ける） | 登録案（JSON）を作るとき。承認の前に公式ページで確認する |
+| 枠ごとの支払い方法（クレジットカード・コンビニ決済など） | `payment_method_requirement`（枠ごとに書く） | 同上 |
+| 本人認証が必須か | `identity_verification_required`（枠で違うときは空のまま。`eligibility` に書く） | 同上 |
+| 会員登録・アプリ・購入履歴の要否 | `membership_required` `app_required` `purchase_history_required` | 公式に明記があるときだけ |
+| 結果発表・注文（購入）期間・お届け時期・価格 | `winner_announcement_at` `purchase_start` `purchase_end` `shipping_period` `retail_price` | 画像の表だけに書かれていれば、担当者が画像を見て転記する（AI が読んだ値を使わない） |
+| 公式確認の時刻・確認者 | `verified_at`（登録した時刻）・`verified_by`・`human_confirmed`（`--official-page-checked` で true） | `--confirm` のとき自動 |
+
 - 正式なイベント（MATCHED_EVENT。自動で集めた抽選）は承認・登録しない（手動の CSV に重ねない）
 - STALE の候補は承認・登録できない（公式で見つけ直されて確認待ちに戻ってから）。却下（REJECTED）は理由とともに残り、
   見つけ直しても確認待ちに戻らない（取り消すときは承認し直す）

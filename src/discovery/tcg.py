@@ -37,6 +37,12 @@ def _norm_url(url: str) -> str:
     return normalize_url(url or "")
 
 
+def announcement_candidate_id(source: str, url: str, kind: str) -> str:
+    """告知の候補の ID（発見元・正規化した URL・種類から決まる）。発見エンジンと、人が手で追加する
+    add-event-candidate が同じ式を使う（同じ告知を二重の候補にしない）。"""
+    return st.stable_id("tcg-ann", source, _norm_url(url), kind)
+
+
 def product_codes(registry: dict | None, events: list) -> dict:
     """公式の商品コード → 商品（ポケモン: 公式の商品ページ /ex/<コード>/・ONE PIECE: 商品名の【XX-NN】）。"""
     out = {}
@@ -135,7 +141,7 @@ def run(tcg_dir: Path, out_dir: Path, *, now: datetime) -> dict:
     def review(source: str, kind: str, title: str, url: str, published: str | None, reason: str, tcg=None):
         if not url:
             return
-        cid = st.stable_id("tcg-ann", source, _norm_url(url), kind)
+        cid = announcement_candidate_id(source, url, kind)
         if _norm_url(url) in dated_urls:
             return                                        # 同じ告知が日程つきの正式なイベントになっている
         code, how = map_product(title, codes)

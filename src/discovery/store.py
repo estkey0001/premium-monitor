@@ -201,10 +201,19 @@ def mark_registered(store: dict, cid: str, *, now: datetime, target: str, regist
     """正本への登録を台帳に記録する（register.py が正本を書けた後だけ呼ぶ）。"""
     rec = store["candidates"][cid]
     at = now.isoformat(timespec="seconds")
+    # 同じ告知から複数の商品を登録できる（TCG の告知）。registered_id は最初の登録のまま（既存の読み手の互換）で、
+    # 2件目以降の登録は registered_ids に全件を残す（商品の候補は登録済みを再登録しないので増えない）
+    again = bool(rec.get("registered_id")) and rec.get("registered_to") == target
+    ids = list(rec.get("registered_ids") or ([rec["registered_id"]] if rec.get("registered_id") else []))
+    if registered_id not in ids:
+        ids.append(registered_id)
     rec["status"] = REGISTERED
-    rec["registered_at"] = at
+    if not again:
+        rec["registered_at"] = at
+        rec["registered_id"] = registered_id
     rec["registered_to"] = target
-    rec["registered_id"] = registered_id
+    if len(ids) > 1:                                  # 1件だけの登録は従来の形のまま（registered_id だけ）
+        rec["registered_ids"] = ids
     entry = {"at": at, "decision": REGISTERED, "reason": "", "evidence_checked": [], "target": target,
              "registered_id": registered_id}
     rec.setdefault("decisions", []).append(entry)

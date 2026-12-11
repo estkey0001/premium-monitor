@@ -460,3 +460,61 @@ def test_real_ledger_and_csv_are_never_touched():
         assert hashlib.sha256(p.read_bytes()).hexdigest() == h, p
     assert "20261127" not in REAL_LEDGER.read_text(encoding="utf-8")
     assert "20261127" not in REAL_CSV.read_text(encoding="utf-8")
+
+
+# ── 監査の指摘（PR #6）: 種類違いの同じ告知・--spec の要素の型 ──────────────────────
+
+def test_same_url_with_other_kind_does_not_create_a_second_candidate(env):
+    """LOTTERY で追加した URL を PREORDER で再追加しても、候補は増えず既存の ID・状態・履歴は変わらない。"""
+    cli, led, _csvp, spec, _clock = env
+    cid = add_and_approve(cli, led)                       # LOTTERY で追加して承認
+    before = led.read_bytes()
+    r = run_cli(cli, "add-event-candidate", "--url", URL, "--title", TITLE, "--kind", "PREORDER", "--confirm")
+    assert r.exit_code == 0 and "すでに台帳にあります" in r.output and cid in r.output
+    assert led.read_bytes() == before                                                  # 状態・履歴とも書き換えない
+    assert list(ledger(led)) == [cid] and ledger(led)[cid]["kind"] == "LOTTERY"
+    assert ledger(led)[cid]["status"] == st.APPROVED and ledger(led)[cid]["decisions"]
+    # dry-run でも同じ（新しい候補を作る見込みを出さない）
+    r = run_cli(cli, "add-event-candidate", "--url", URL, "--title", TITLE, "--kind", "PREORDER")
+    assert "すでに台帳にあります" in r.output and "追加する候補" not in r.output
+
+
+def test_other_kind_is_also_blocked_at_confirm_time_after_a_concurrent_add(env):
+    """計画のあとで別に入った候補（種類違い）があるとき、確定（write_announcement）も同じ条件で何もしない。"""
+    _cli, led, _csvp, _spec, _clock = env
+    store = st.empty() if hasattr(st, "empty") else {"candidates": {}}
+    plan = rg.plan_announcement(URL, TITLE, store, now=NOW_DURING, kind="PREORDER")
+    assert plan["action"] == "add"
+    other = rg.plan_announcement(URL, TITLE, store, now=NOW_DURING, kind="LOTTERY")
+    assert rg.write_announcement(led, other) is True                                    # 先に LOTTERY が入る
+    before = led.read_bytes()
+    assert rg.write_announcement(led, plan) is False                                    # PREORDER の確定は何もしない
+    assert led.read_bytes() == before and len(ledger(led)) == 1
+
+
+def test_different_announcement_urls_still_get_separate_candidates(env):
+    cli, led, _csvp, _spec, _clock = env
+    assert run_cli(cli, "add-event-candidate", "--url", URL, "--title", TITLE, "--confirm").exit_code == 0
+    other = "https://www.pokemoncenter-online.com/news/?id=20261128"
+    assert run_cli(cli, "add-event-candidate", "--url", other, "--title", TITLE, "--kind", "PREORDER",
+                   "--confirm").exit_code == 0
+    assert len(ledger(led)) == 2
+
+
+@pytest.mark.parametrize("bad", ["商品名の文字列", ["a", "b"], 5, None])
+def test_non_object_spec_item_is_rejected_with_its_number_and_nothing_changes(env, bad):
+    cli, led, csvp, _spec, _clock = env
+    cid = add_and_approve(cli, led)
+    items = copy.deepcopy(ITEMS)
+    items.insert(1, bad)                                           # 2件目がオブジェクトでない
+    p = _spec.parent / "mixed.json"
+    p.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+    before, lb = csvp.read_bytes(), led.read_bytes()
+    r = register(cli, cid, p, "--confirm")
+    assert r.exit_code == 1 and "2件目" in r.output and "item_not_object" in r.output
+    assert "Traceback" not in r.output and not isinstance(r.exception, (AttributeError, TypeError))
+    assert csvp.read_bytes() == before and led.read_bytes() == lb                        # CSV・台帳とも無変更
+    assert ledger(led)[cid]["status"] == st.APPROVED
+    # dry-run でも同じ番号で止まる
+    r = register(cli, cid, p)
+    assert r.exit_code == 1 and "2件目" in r.output and "item_not_object" in r.output

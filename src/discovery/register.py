@@ -422,6 +422,11 @@ def plan_announcement(url: str, title: str, store: dict, *, now: datetime, kind:
         errors.append(f"unsupported_event_kind:{kind}")
     cid = announcement_candidate_id(PCO_SOURCE, url, kind) if not errors else ""
     existing = (store.get("candidates") or {}).get(cid) if cid else None
+    if cid and existing is None:
+        # 同じ公式の告知 URL は種類（LOTTERY / PREORDER）が違っても同じ告知。既存の候補があればそれを返す（増やさない）
+        same = find_announcement_by_url(store, url)
+        if same:
+            cid, existing = same
     record = None
     if not errors and existing is None:
         record = {"source": PCO_SOURCE, "kind": kind, "tcg": "POKEMON", "title": title, "official_url": url,
@@ -436,13 +441,24 @@ def plan_announcement(url: str, title: str, store: dict, *, now: datetime, kind:
             "existing_status": (existing or {}).get("status")}
 
 
+def find_announcement_by_url(store: dict, url: str) -> tuple[str, dict] | None:
+    """台帳に、同じ PCO の公式の告知 URL（正規化して比べる）を持つ候補があれば (ID, 候補)。種類は問わない。"""
+    from .tcg import _norm_url
+    want = _norm_url(url)
+    for cid, rec in (store.get("candidates") or {}).items():
+        if isinstance(rec, dict) and str(rec.get("source") or "") == PCO_SOURCE \
+                and str(cid).startswith("tcg-ann-") and _norm_url(str(rec.get("official_url") or "")) == want:
+            return cid, rec
+    return None
+
+
 def write_announcement(path: Path, plan: dict) -> bool:
     """台帳に告知の候補を足す。既にあれば何もしない（False）。足したら True。台帳はファイル経由で置き換える。"""
     if plan["errors"] or plan["record"] is None:
         return False
     store = st.load(path)
-    if plan["candidate_id"] in store["candidates"]:
-        return False                                              # 計画の後に別で入った: 上書きしない
+    if plan["candidate_id"] in store["candidates"] or find_announcement_by_url(store, plan["record"]["official_url"]):
+        return False                                              # 計画の後に別で入った（種類違いも）: 上書きしない
     store["candidates"][plan["candidate_id"]] = plan["record"]
     st.save(path, store)
     return True
@@ -465,10 +481,10 @@ def plan_events(rec: dict, csv_text: str, items: list[dict], *, official_page_ch
     seen: set[str] = set()
     from src.tcg.lottery.schema import product_key
     for i, it in enumerate(items or [], start=1):
-        label = f"{i}件目 {str((it or {}).get('product') or '').strip() or '（商品名なし）'}"
-        if not isinstance(it, dict):
-            errors.append(f"{label}: item_not_object")
+        if not isinstance(it, dict):                                   # 商品名を参照する前に型を確かめる
+            errors.append(f"{i}件目: item_not_object")
             continue
+        label = f"{i}件目 {str(it.get('product') or '').strip() or '（商品名なし）'}"
         missing = [k for k in SPEC_REQUIRED if not str(it.get(k) or "").strip()]
         if missing:
             errors.append(f"{label}: missing_field:{','.join(missing)}")
@@ -532,20 +548,45 @@ def registered_event_id_present(registered_id: str, rows: list[dict]) -> bool:
     return any(f"{r.get('retailer')}|{r.get('source_url')}" == key for r in rows)
 
 
+def read_manual_rows(path: Path) -> tuple[list[dict] | None, str]:
+    """手で確認した抽選の CSV を、台帳の照合用に読む。(行, 状態) を返す。
+
+    状態: ok（正常。ヘッダだけの0件も ok で行は []）／missing（ファイルが無い）／unreadable（読めない・文字コード不正）／
+    invalid（必須の列が無い・列数が合わない行がある）。ok 以外は行を None にし、照合で登録状態を変えない。
+    """
+    from src.tcg.lottery import manual
+    path = Path(path)
+    if not path.exists():
+        return None, "missing"
+    try:
+        with path.open(encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            fields = reader.fieldnames
+            rows = list(reader)
+    except (OSError, UnicodeError, csv.Error):
+        return None, "unreadable"
+    if not fields or any(c not in fields for c in manual.REQUIRED_COLUMNS):
+        return None, "invalid"
+    if any(None in r or any(v is None for v in r.values()) for r in rows):
+        return None, "invalid"                                    # 列が多い・少ない行
+    return rows, "ok"
+
+
 def registered_event_ids(rec: dict) -> list[str]:
     return list(rec.get("registered_ids") or ([rec["registered_id"]] if rec.get("registered_id") else []))
 
 
-def reconcile_event_registrations(store: dict, rows: list[dict], *, now: datetime, reopen_status: str) -> dict:
+def reconcile_event_registrations(store: dict, rows: list[dict] | None, *, now: datetime, reopen_status: str) -> dict:
     """登録済み（REGISTERED）の告知を CSV と商品ごとに照らし合わせる。
 
     - 登録した商品が1つでも CSV に残る: 登録済みのまま。外れた商品の登録 ID だけを取り除く（残りの商品はそのまま。
       取り除いた商品は、あとで同じ候補から登録し直せる）
     - 登録した商品がすべて CSV から無くなった: 確認待ち（reopen_status）に戻し、登録の記録を消す（承認し直しが要る）
-    CSV を読めなかった（rows が空）ときは何もしない。戻した件数・取り除いた件数を返す。
+    rows は read_manual_rows が ok のときの行（正常に読めたヘッダだけの CSV は [] で、すべて外れた扱い）。
+    CSV が無い・読めない・形式不正のとき（rows が None）は何もしない。戻した件数・取り除いた件数を返す。
     """
     out = {"reopened": 0, "pruned": 0}
-    if not rows:
+    if rows is None:
         return out
     at = now.isoformat(timespec="seconds")
     for rec in store["candidates"].values():

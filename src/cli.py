@@ -1327,7 +1327,9 @@ def _reconcile_registered(out: Path, pcs: dict, evs: dict, now) -> dict:
     from src.discovery import store as _st
     from src.tcg.lottery import manual as _manual
     ids = {str(p.get("id")) for p in (_load_yaml("products.yaml") or {}).get("products") or [] if isinstance(p, dict)}
-    rows = list(_csv.DictReader(_manual.MANUAL_CSV.open(encoding="utf-8"))) if _manual.MANUAL_CSV.exists() else []
+    from src.discovery import register as _rg0
+    # 無い・読めない・形式不正の CSV は rows=None（登録状態を変えない）。正常なヘッダだけの CSV は []（全部外れた）
+    rows, _csv_state = _rg0.read_manual_rows(_manual.MANUAL_CSV)
     # 告知は店・URL・商品で照らし合わせる（延期で CSV の開始日時を直しても確認待ちに戻さない。同じ告知の商品が一部だけ
     # 外れたら、残りの商品は登録済みのまま。すべて外れたら確認待ちに戻す）
     from src.discovery import register as _rg

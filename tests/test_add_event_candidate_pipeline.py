@@ -289,3 +289,78 @@ def test_863_runtime_behaviour_dry_run_writes_nothing_and_failures_stay_consiste
     monkeypatch.setattr(cli, "_registration_in_sync", lambda *a: (False, "手元の台帳が main と違う"))
     r = register(cli, cid, spec, "--confirm")
     assert r.exit_code == 1 and "手元の台帳が main と違う" in r.output and csvp.read_bytes() == csv0
+
+
+# ── 監査の指摘（PR #6）: 正常な0件の CSV と、読めない・形式不正の CSV を区別する ─────────
+
+HEADER = ",".join(manual.CSV_COLUMNS) + "\n"
+
+
+def register_one_product_only_in_csv(cli, led, csvp, spec):
+    """CSV に他の行が1つも無い状態で、この告知の1商品だけを登録する。"""
+    cid = add_and_approve(cli, led / st.EVENT_FILE)
+    csvp.write_text(HEADER, encoding="utf-8")                          # 他の行も無い正常なヘッダだけの CSV
+    one = spec.parent / "one.json"
+    one.write_text(json.dumps([ITEMS[0]], ensure_ascii=False), encoding="utf-8")
+    assert register(cli, cid, one, "--confirm").exit_code == 0
+    assert len(rows_of(csvp)) == 1
+    return cid
+
+
+def test_cancelling_the_last_product_with_no_other_rows_reopens_the_candidate(env):
+    cli, led, csvp, spec, _clock = env
+    cid = register_one_product_only_in_csv(cli, led, csvp, spec)
+    csvp.write_text(HEADER, encoding="utf-8")                          # 最後の1商品を取り消した（ヘッダだけ。他の行なし）
+    rows, state = rg.read_manual_rows(csvp)
+    assert (rows, state) == ([], "ok")                                 # 正常な0件として読める
+    rep = reconcile(cli, led)
+    assert rep["events"] == 1
+    rec = reload_and_save(led)[cid]
+    assert rec["status"] == st.ANNOUNCEMENT_REVIEW_REQUIRED and "registered_not_in_canonical" in rec["reasons"]
+    for k in ("registered_id", "registered_ids", "registered_at", "registered_to"):
+        assert k not in rec
+
+
+@pytest.mark.parametrize("kind", ["missing", "empty_file", "bad_encoding", "missing_columns", "ragged_row", "directory"])
+def test_missing_unreadable_or_malformed_csv_keeps_registration(env, kind):
+    cli, led, csvp, spec, _clock = env
+    cid = register_one_product_only_in_csv(cli, led, csvp, spec)
+    good = csvp.read_text(encoding="utf-8")
+    if kind == "missing":
+        csvp.unlink()
+        want = "missing"
+    elif kind == "empty_file":
+        csvp.write_text("", encoding="utf-8")                           # ヘッダも無い
+        want = "invalid"
+    elif kind == "bad_encoding":
+        csvp.write_bytes(b"\xff\xfe\x00bad\x80\x81")
+        want = "unreadable"
+    elif kind == "missing_columns":
+        csvp.write_text("product,retailer\nx,y\n", encoding="utf-8")   # 必須の列が無い
+        want = "invalid"
+    elif kind == "ragged_row":
+        csvp.write_text(good.rstrip("\n") + ",余分な列\n", encoding="utf-8")   # 列が多い行
+        want = "invalid"
+    else:
+        csvp.unlink()
+        csvp.mkdir()                                                    # 読めない（ファイルでない）
+        want = "unreadable"
+    rows, state = rg.read_manual_rows(csvp)
+    assert rows is None and state == want
+    before = (led / st.EVENT_FILE).read_bytes()
+    assert reconcile(cli, led) == {"products": 0, "events": 0, "events_pruned": 0}
+    assert (led / st.EVENT_FILE).read_bytes() == before                  # 登録状態・履歴とも維持
+    assert reload_and_save(led)[cid]["status"] == st.REGISTERED
+
+
+def test_reconcile_function_distinguishes_none_from_empty_list():
+    now = NOW_DURING
+    def store():
+        return {"candidates": {"tcg-ann-x": {"status": st.REGISTERED, "registered_id": "R|u|s|k", "reasons": []}}}
+    s = store()
+    assert rg.reconcile_event_registrations(s, None, now=now, reopen_status=st.ANNOUNCEMENT_REVIEW_REQUIRED) \
+        == {"reopened": 0, "pruned": 0} and s == store()                  # None: 何もしない
+    s = store()
+    assert rg.reconcile_event_registrations(s, [], now=now, reopen_status=st.ANNOUNCEMENT_REVIEW_REQUIRED) \
+        == {"reopened": 1, "pruned": 0}                                   # []: 正常な0件。戻す
+    assert s["candidates"]["tcg-ann-x"]["status"] == st.ANNOUNCEMENT_REVIEW_REQUIRED

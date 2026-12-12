@@ -66,20 +66,47 @@
     "lot-7d4d496d283d:deadline_24h": "2026-12-09T00:48:41.380901+09:00",
     "lot-3ef727444a49:lottery_open": "2026-12-10T00:54:57.321433+09:00",
     "lot-f25e0b5541a5:lottery_open": "2026-12-11T04:32:27.647619+09:00",
-    "lot-b867627fd64e:lottery_open": "2026-12-12T05:56:09.803056+09:00"
+    "lot-b867627fd64e:lottery_open": "2026-12-12T05:56:09.803056+09:00",
+    "lot-f72d75ae6b1f:deadline_24h": "2026-12-13T04:34:03.584049+09:00",
+    "lot-f25e0b5541a5:deadline_24h": "2026-12-13T04:34:03.584049+09:00",
+    "lot-3ef727444a49:deadline_24h": "2026-12-13T04:34:03.584049+09:00"
   },
   "candidates": [
     {
-      "lottery_id": "lot-b867627fd64e",
-      "milestone": "lottery_open",
-      "label": "抽選開始",
-      "fires_at": "2026-12-11T10:00:00+09:00",
+      "lottery_id": "lot-f72d75ae6b1f",
+      "milestone": "deadline_24h",
+      "label": "締切24時間前",
+      "fires_at": "2026-12-12T23:59:00+09:00",
+      "tcg": "POKEMON",
+      "product_name": "【ポケモンカードゲーム】「拡張パック 30th CELEBRATION",
+      "retailer": "カードラボ",
+      "entry_url": null,
+      "source_url": "https://www.c-labo.jp/shop/mito/blog/628863/",
+      "message": "【ポケモンカードゲーム】「拡張パック 30th CELEBRATION（カードラボ・カードラボ水戸店） 締切24時間前"
+    },
+    {
+      "lottery_id": "lot-f25e0b5541a5",
+      "milestone": "deadline_24h",
+      "label": "締切24時間前",
+      "fires_at": "2026-12-12T23:59:00+09:00",
       "tcg": "ONE_PIECE",
-      "product_name": "プレミアムカードコレクション -熊本県スペシャル-",
+      "product_name": "バロックワークス",
+      "retailer": "ONE PIECE 麦わらストア",
+      "entry_url": null,
+      "source_url": "https://www.mugiwara-store.com/news/3231/",
+      "message": "バロックワークス（ONE PIECE 麦わらストア） 締切24時間前"
+    },
+    {
+      "lottery_id": "lot-3ef727444a49",
+      "milestone": "deadline_24h",
+      "label": "締切24時間前",
+      "fires_at": "2026-12-12T23:59:00+09:00",
+      "tcg": "ONE_PIECE",
+      "product_name": "エクストラブースター ONE PIECE Heroines Edition vol.2【EB-05】",
       "retailer": "ONE PIECEカードゲーム公式ショップ",
       "entry_url": null,
-      "source_url": "https://bandainamco-am.co.jp/official_shop/onepiece-cardgame/news/important/20261210.html",
-      "message": "プレミアムカードコレクション -熊本県スペシャル-（ONE PIECEカードゲーム公式ショップ・ONE PIECEカードゲーム公式ショップ 熊本店） 抽選開始"
+      "source_url": "https://bandainamco-am.co.jp/official_shop/onepiece-cardgame/news/important/20261208.html",
+      "message": "エクストラブースター ONE PIECE Heroines Edition vol.2【EB-05】（ONE PIECEカードゲーム公式ショップ） 締切24時間前"
     }
   ]
 }

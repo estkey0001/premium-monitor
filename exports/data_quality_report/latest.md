@@ -1,4 +1,4 @@
-# データ取得品質レポート（2026-12-12 06:18 JST）
+# データ取得品質レポート（2026-12-13 04:56 JST）
 
 ## 取得成功率
 - 全対象店舗数: 16
@@ -11,7 +11,7 @@
 - 今回成功率: 28.8%
 - 変化: 0.0pt（横ばい）
 - 7日移動平均: 28.8%
-- 主要失敗理由 TOP5: http_403 12, product_not_listed 8, rate_limited_429 6, robots_unreachable 4, price_not_found 4
+- 主要失敗理由 TOP5: http_403 12, product_not_listed 8, rate_limited_429 6, robots_unreachable 4, http_404 4
 
 ## 店舗別成功率（低い順）
 - 2ndstreet（optional）: 0%（OK 0/失敗 4・http_403）
@@ -47,20 +47,20 @@
 - r5ii: 100.0%
 
 ## 連続失敗店舗（2回以上）
-- 2ndstreet: 291回連続
-- bookoff: 291回連続
-- dosupara: 291回連続
-- geo_mobile: 291回連続
-- hardoff: 291回連続
-- janpara: 291回連続
-- pasoko: 291回連続
-- sofmap: 291回連続
-- surugaya: 291回連続
-- tsutaya: 291回連続
-- iosys: 224回連続
-- netoff: 151回連続
-- geo: 83回連続
-- mobile_ichiban: 8回連続
+- 2ndstreet: 292回連続
+- bookoff: 292回連続
+- dosupara: 292回連続
+- geo_mobile: 292回連続
+- hardoff: 292回連続
+- janpara: 292回連続
+- pasoko: 292回連続
+- sofmap: 292回連続
+- surugaya: 292回連続
+- tsutaya: 292回連続
+- iosys: 225回連続
+- netoff: 152回連続
+- geo: 84回連続
+- mobile_ichiban: 9回連続
 
 ## 改善優先順位（required店舗）
 1. iosys（失敗6 / http_403）
@@ -72,11 +72,12 @@
 - product_not_listed: 8件
 - rate_limited_429: 6件
 - robots_unreachable: 4件
-- price_not_found: 4件
 - http_404: 4件
 - not_supported: 4件
+- price_not_found: 3件
 - service_unavailable: 2件
 - site_blocked: 2件
+- connection_error: 1件
 - suspicious_rejected: 1件
 
 ## 有効データ量（新品・未使用 / 14日以内 / price>0）

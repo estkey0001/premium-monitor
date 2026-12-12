@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T05:56:09.817033+09:00",
+  "generated_at": "2026-12-13T04:34:03.600858+09:00",
   "sources": [
     {
       "source": "ポケモンカードゲーム公式（商品API）",
@@ -62,14 +62,14 @@
       "product_pages_loaded": 0,
       "news_pages_discovered": 0,
       "news_pages_loaded": 0,
-      "candidate_events": 22,
+      "candidate_events": 19,
       "accepted_sales_events": 2,
-      "rejected_events": 20,
+      "rejected_events": 17,
       "errors": 0,
       "rejection_reasons": {
         "no_product_context": 2,
         "no_sale_context": 5,
-        "unknown_sale_method": 12,
+        "unknown_sale_method": 9,
         "non_sale_announcement": 1
       },
       "notes": []
@@ -106,9 +106,9 @@
     "product_pages_loaded": 0,
     "news_pages_discovered": 125,
     "news_pages_loaded": 2,
-    "candidate_events": 163,
+    "candidate_events": 160,
     "accepted_sales_events": 2,
-    "rejected_events": 161,
+    "rejected_events": 158,
     "errors": 0
   },
   "rejection_reasons": {
@@ -119,7 +119,7 @@
     "article_too_old": 18,
     "non_card_product": 1,
     "no_product_context": 2,
-    "unknown_sale_method": 12
+    "unknown_sale_method": 9
   },
   "current_events": 2
 }

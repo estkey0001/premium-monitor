@@ -2,12 +2,12 @@
   "schema": 1,
   "type": "RESEARCH_SUMMARY",
   "audience": "public_aggregate",
-  "generated_at": "2026-12-12T06:18:23+09:00",
+  "generated_at": "2026-12-13T04:56:19+09:00",
   "description": "調査候補の集計（件数だけ）。個別の候補（商品・価格・価格差・売却先）は公開しない。確定の利益ではない",
-  "research_candidate_count": 5,
-  "positive_raw_spread_count": 6,
+  "research_candidate_count": 4,
+  "positive_raw_spread_count": 5,
   "verified_positive_spread_count": 1,
-  "suppressed_positive_spread_count": 5,
+  "suppressed_positive_spread_count": 4,
   "verified_count": 1,
   "ledger_state": "REUSED_WITHIN_RUN",
   "first_seen_scope": "THIS_RUN_ONLY",
@@ -17,38 +17,37 @@
   "ledger_version": 1,
   "momentum_comparable": true,
   "detection_delay_measured": 0,
-  "detection_delay_unknown": 1,
+  "detection_delay_unknown": 0,
   "high_priority_research_count": 0,
   "product_research_candidate_count": 0,
   "buyback_first_candidates": 596,
   "confirmed_opportunities": 1,
   "actionable": 0,
   "status_counts": {
-    "RESEARCH_CANDIDATE": 5,
+    "RESEARCH_CANDIDATE": 4,
     "VERIFIED": 1,
     "DISCOVERED": 12,
-    "REJECTED": 31
+    "REJECTED": 32
   },
   "reason_counts": {
-    "IDENTITY_UNCONFIRMED": 4,
-    "OFFICIAL_UNVERIFIED": 3,
-    "GENERIC_SELL_URL": 3,
+    "IDENTITY_UNCONFIRMED": 3,
     "SELL_STALE": 3,
-    "PURCHASE_SHIPPING_UNKNOWN": 3,
-    "OFFICIAL_NOT_SOLD": 2,
+    "OFFICIAL_UNVERIFIED": 2,
+    "GENERIC_SELL_URL": 2,
+    "PURCHASE_SHIPPING_UNKNOWN": 2,
     "ABOVE_GENRE_MAX": 1,
     "NEEDS_CORROBORATION": 1,
     "PRICE_ANOMALY_SUSPECTED": 1,
     "BUY_URL_NOT_ITEM_LEVEL": 1,
-    "BUY_STALE": 1
+    "BUY_STALE": 1,
+    "OFFICIAL_NOT_SOLD": 1
   },
   "genre_counts": {
     "camera": 2,
-    "smartphone": 1,
     "game": 2
   },
   "confidence_counts": {
-    "low": 5
+    "low": 4
   },
   "official_verified_coverage": {
     "verified": 16,
@@ -114,7 +113,7 @@
     "sofmap_new": {
       "supported": 1,
       "requested": 1,
-      "fetched": 1,
+      "fetched": 0,
       "matched": 0,
       "no_match": 0
     }
@@ -132,7 +131,7 @@
     "unreachable_sources": 4,
     "not_implemented_sources": 11,
     "sources_with_active_lottery": 5,
-    "lottery_events_found": 16,
+    "lottery_events_found": 15,
     "source_classes": {
       "WORKING": 12,
       "IMPLEMENTED_BUT_BLOCKED": 2,
@@ -147,7 +146,7 @@
     "parsed_events": 42,
     "review_required": 2,
     "rejected": 221,
-    "active_lotteries": 16,
+    "active_lotteries": 15,
     "sources_with_gap": 11,
     "sources_truncated": 0,
     "detail_candidates": 40,
@@ -171,8 +170,8 @@
     "fully_dated": 2
   },
   "tcg_priority": {
-    "DEADLINE_SOON": 0,
-    "ACTIVE_LOTTERY": 5,
+    "DEADLINE_SOON": 3,
+    "ACTIVE_LOTTERY": 2,
     "PREORDER_OPEN": 0,
     "FIRST_COME": 0,
     "RESTOCK": 0,
@@ -181,9 +180,9 @@
   "tcg_fast_lane": {
     "events_measured": 44,
     "median_application_duration_hours": 72.0,
-    "median_age_at_observation_hours": 461.6,
-    "windows_under_24h_at_observation": 35,
-    "observed_after_half_window": 38,
+    "median_age_at_observation_hours": 484.4,
+    "windows_under_24h_at_observation": 38,
+    "observed_after_half_window": 39,
     "tolerated_age_at_observation_hours_p25": 30.0,
     "suggested_max_detection_interval_hours": 30,
     "date_precision_events": 21
@@ -192,9 +191,9 @@
     "new_release_candidates": 0,
     "limited_candidates": 0,
     "supply_pressure_candidates": 0,
-    "buyback_rising_candidates": 1,
+    "buyback_rising_candidates": 0,
     "positive_spread_candidates": 0,
-    "active_tcg_priority": 1,
+    "active_tcg_priority": 4,
     "stock_unknown_not_counted": 0,
     "momentum_observed": 337,
     "momentum_new_observation": 0,
@@ -202,7 +201,7 @@
     "momentum_not_comparable": 0
   },
   "tcg_profit_dense": {
-    "active_tcg_priority": 1,
+    "active_tcg_priority": 4,
     "tcg_new_release": 0,
     "tcg_limited": 0,
     "tcg_supply_pressure": 5,
@@ -227,21 +226,21 @@
   },
   "operator_queue_counts": {
     "queue_build_failed": 0,
-    "queue_count": 10,
-    "urgent_count": 0,
-    "high_count": 5,
+    "queue_count": 9,
+    "urgent_count": 2,
+    "high_count": 3,
     "medium_count": 0,
-    "low_count": 5,
-    "candidates_considered": 10,
-    "urgent_all": 0,
-    "high_all": 5,
+    "low_count": 4,
+    "candidates_considered": 9,
+    "urgent_all": 2,
+    "high_all": 3,
     "medium_all": 0,
-    "low_all": 5,
+    "low_all": 4,
     "stale_demoted": 3,
     "positive_spread_not_confirmed": 4,
     "quarantined_in_queue": 1,
     "tcg_queue_count": 5,
-    "tcg_deadline_boosted": 3,
+    "tcg_deadline_boosted": 4,
     "tcg_missing_application_url": 3,
     "tcg_missing_identity": 1,
     "tcg_missing_msrp": 4
@@ -252,7 +251,7 @@
     "next_VERIFY_BUYBACK": 0,
     "next_VERIFY_SHIPPING": 0,
     "next_VERIFY_STOCK": 0,
-    "next_VERIFY_IDENTITY": 1,
+    "next_VERIFY_IDENTITY": 0,
     "next_FIND_CORROBORATING_SOURCE": 1,
     "next_REGISTER_CANONICAL_PRODUCT": 0,
     "next_WAIT_FOR_FRESH_PRICE": 3,
@@ -264,7 +263,7 @@
     "next_REGISTER_OFFICIAL_SOURCE": 0
   },
   "official_gap_counts": {
-    "SALE_ENDED": 2,
+    "SALE_ENDED": 1,
     "SOURCE_NOT_IMPLEMENTED": 0,
     "SOURCE_BLOCKED": 1,
     "IDENTITY_NOT_MATCHED": 1,
@@ -318,7 +317,7 @@
     "baseline_events": 0,
     "new_after_baseline": 5,
     "measured": 0,
-    "unknown_published_at": 1,
+    "unknown_published_at": 0,
     "detected_before_start": 0,
     "median_delay_hours": 0,
     "max_delay_hours": 0,
@@ -329,7 +328,7 @@
     "stale_input": 0,
     "source_not_observed_this_run": 0,
     "previously_observable_excluded": 0,
-    "already_processed": 4
+    "already_processed": 5
   },
   "tcg_msrp_verified": 30,
   "tcg_source_candidates": 7

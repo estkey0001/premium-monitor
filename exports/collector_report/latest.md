@@ -1,6 +1,6 @@
 # Collector Quality Report
 
-生成日時: 2026-12-12 04:31:19 UTC+09:00
+生成日時: 2026-12-13 03:09:16 UTC+09:00
 
 ## サマリ
 
@@ -61,12 +61,12 @@
 | gr4_mono | 1 | - | - | ¥220,000 | ¥220,000 | ¥220,000 | — |
 | iphone16pro256 | 0 | - | - | — | — | — | — |
 | iphone17_256 | 1 | - | - | ¥140,000 | ¥140,000 | ¥140,000 | — |
-| iphone17pm256 | 2 | 3 | ❌ | ¥195,250 | ¥194,000 | ¥196,500 | — |
+| iphone17pm256 | 2 | 3 | ❌ | ¥196,500 | ¥196,500 | ¥196,500 | — |
 | iphone17pm512 | 2 | 3 | ❌ | ¥220,000 | ¥220,000 | ¥220,000 | — |
-| iphone17pro256 | 2 | 3 | ❌ | ¥180,100 | ¥178,000 | ¥182,200 | — |
+| iphone17pro256 | 2 | 3 | ❌ | ¥178,000 | ¥178,000 | ¥178,000 | — |
 | iphone17pro512 | 2 | 3 | ❌ | ¥204,500 | ¥204,500 | ¥204,500 | — |
 | iphoneair_256 | 1 | - | - | ¥133,000 | ¥133,000 | ¥133,000 | — |
-| iphoneduo_256 | 1 | - | - | ¥348,000 | ¥348,000 | ¥348,000 | — |
+| iphoneduo_256 | 1 | - | - | ¥347,000 | ¥347,000 | ¥347,000 | — |
 | ps5_pro | 0 | 2 | ❌ | — | — | — | — |
 | r5ii | 1 | - | - | ¥450,000 | ¥450,000 | ¥450,000 | — |
 | switch2 | 1 | 2 | ❌ | ¥54,500 | ¥54,500 | ¥54,500 | — |
@@ -139,11 +139,12 @@
 | product_not_listed | 8 |
 | rate_limited_429 | 6 |
 | robots_unreachable | 4 |
-| price_not_found | 4 |
 | http_404 | 4 |
 | not_supported | 4 |
+| price_not_found | 3 |
 | service_unavailable | 2 |
 | site_blocked | 2 |
+| connection_error | 1 |
 | suspicious_rejected | 1 |
 
 ## 取得失敗一覧 (47件)
@@ -155,7 +156,7 @@
 | iphone17pro256 | iosys | FAILED | http_403 |
 | iphone17pro256 | geo_mobile | FAILED | robots_unreachable |
 | iphone17pro256 | 2ndstreet | FAILED | http_403 |
-| iphone17pro256 | netoff | FAILED | price_not_found |
+| iphone17pro256 | netoff | FAILED | connection_error |
 | iphone17pro512 | mobile_ichiban | FAILED | product_not_listed |
 | iphone17pro512 | janpara | FAILED | rate_limited_429 |
 | iphone17pro512 | iosys | FAILED | http_403 |
@@ -202,12 +203,12 @@
 
 | 商品 | 店舗 | 前回 | 今回 | 変化率 |
 |------|------|------|------|--------|
-| iphone17pro256 | kaitori_itchome | ¥178,000 | ¥182,200 | ↑2.4% |
-| iphoneduo_256 | kaitori_shouten | ¥349,000 | ¥348,000 | ↓0.3% |
-| switch2 | kaitori_shouten | ¥54,400 | ¥54,500 | ↑0.2% |
+| iphone17pro256 | kaitori_itchome | ¥182,200 | ¥178,000 | ↓2.3% |
+| iphone17pm256 | kaitori_itchome | ¥194,000 | ¥196,500 | ↑1.3% |
+| iphoneduo_256 | kaitori_shouten | ¥348,000 | ¥347,000 | ↓0.3% |
 
 ## ⚠️ suspicious_price 一覧 (1件)
 
 | 商品 | 店舗 | 価格 | 理由 | 詳細 |
 |------|------|------|------|------|
-| ps5_pro | kaitori_shouten | ¥247,800 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥247,800。他店の裏付けなし・要確認） |
+| ps5_pro | kaitori_shouten | ¥248,200 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥248,200。他店の裏付けなし・要確認） |

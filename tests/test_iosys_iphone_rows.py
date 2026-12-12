@@ -88,8 +88,11 @@ def test_switch2_body_and_mario_kart_set_are_separate():
     assert C._parse_price(flipped, "switch2_mk", "") == 43000
 
 
-def test_ps5_pro_still_read_and_not_confused_with_switch():
-    assert C._parse_price(GAME, "ps5_pro", "") == 115000
+def test_ps5_pro_old_model_row_is_not_linked_to_the_current_model():
+    """ページにあるのは旧型番 CFI-7000B01 の行（115,000円）だけ。商品マスターの現行型番 CFI-7100B01 には紐づけず、未取得にする。"""
+    assert "CFI-7000B01" in GAME and "CFI-7100B01" not in GAME
+    c = IosysCsvCollector()
+    assert c._parse_price(GAME, "ps5_pro", "") is None and c.last_failure_reason == "product_not_listed"
 
 
 # ── 変更前後がちょうど25%差になる理由（実データの根拠）──────────────────────────────
@@ -140,3 +143,78 @@ def test_switch2_body_and_mario_kart_set_are_distinct_rows_with_distinct_model_c
     mk = [r for r in rows if "BEE-S-KB6PA" in r]
     assert len(body) == 1 and len(mk) == 1 and "マリオカート" not in body[0] and "マリオカート" in mk[0]
     assert "41,000円" in body[0] and "43,000円" in mk[0]
+
+
+# ── ゲーム機: 型番と「未使用品買取価格」を確認できた行だけを採用する ───────────────────────
+
+def _tbl(*rows):
+    return "<table>" + "".join(f"<tr><th>{n}</th><td>{v}</td></tr>" for n, v in rows) + "</table>"
+
+
+NEW_BODY = ("Nintendo Switch 2 日本語・国内専用 BEE-S-KB6CA", "未使用品買取価格 41,000円 中古買取価格 38,000円 ～ 27,000円")
+NEW_SET = ("Nintendo Switch 2 日本語・国内専用 マリオカートワールドセット BEE-S-KB6PA", "未使用品買取価格 43,000円 中古買取価格 38,000円 ～ 27,000円")
+NEW_PS5 = ("SONY PlayStation5 Pro 本体 CFI-7100B01 2TB", "未使用品買取価格 120,000円 中古買取価格 100,000円 ～ 70,000円")
+
+
+def test_game_rows_adopted_only_with_model_code_and_new_unopened_price():
+    c = IosysCsvCollector()
+    assert c._parse_price(_tbl(NEW_BODY, NEW_SET), "switch2", "") == 41000
+    assert c._parse_price(_tbl(NEW_BODY, NEW_SET), "switch2_mk", "") == 43000
+    assert c._parse_price(_tbl(NEW_PS5), "ps5_pro", "") == 120000          # 現行型番の行があれば採用
+
+
+def test_used_price_only_row_is_not_adopted():
+    used_only = ("Nintendo Switch 2 日本語・国内専用 BEE-S-KB6CA", "中古買取価格 38,000円 ～ 27,000円")
+    c = IosysCsvCollector()
+    assert c._parse_price(_tbl(used_only), "switch2", "") is None and c.last_failure_reason == "product_not_listed"
+    # 未使用品の価格が別の商品の行にしか無いときも、中古だけの本体の行から価格を取らない
+    assert c._parse_price(_tbl(used_only, NEW_SET), "switch2", "") is None
+
+
+def test_neighbouring_products_price_is_not_taken_when_the_row_has_no_model_code():
+    no_code = ("Nintendo Switch 2 日本語・国内専用", "未使用品買取価格 99,000円")      # 型番が無い行
+    c = IosysCsvCollector()
+    assert c._parse_price(_tbl(no_code, NEW_SET), "switch2", "") is None
+    # 平文（行の構造が無い）ページでは、型番の近くの金額を拾わない
+    flat = "<p>Nintendo Switch 2 BEE-S-KB6CA 未使用品買取価格 41,000円</p><p>BEE-S-KB6PA 未使用品買取価格 43,000円</p>"
+    assert c._parse_price(flat, "switch2", "") is None and c._parse_price(flat, "switch2_mk", "") is None
+
+
+def test_set_row_never_becomes_the_body_price_even_if_it_carries_the_body_code():
+    mixed = ("Nintendo Switch 2 日本語・国内専用 マリオカートワールドセット BEE-S-KB6CA BEE-S-KB6PA", "未使用品買取価格 43,000円")
+    assert IosysCsvCollector()._parse_price(_tbl(mixed), "switch2", "") is None
+
+
+def test_only_old_ps5_pro_model_gives_no_price_and_conflicting_rows_are_not_adopted():
+    old = ("SONY PlayStation5 Pro 本体 CFI-7000B01 2TB", "未使用品買取価格 115,000円")
+    c = IosysCsvCollector()
+    assert c._parse_price(_tbl(old), "ps5_pro", "") is None
+    other = (NEW_PS5[0], "未使用品買取価格 118,000円")
+    assert c._parse_price(_tbl(NEW_PS5, other), "ps5_pro", "") is None      # 同じ型番で金額が食い違う: 採用しない
+
+
+# ── iPhone: 「複数の版が一致」は行数ではなく異なる版の数で判定する ──────────────────────
+
+def _r(variant, price, model="PRO", cap="256GB"):
+    return {"variant": variant, "model": model, "capacity": cap, "new_unopened": price, "excluded": [], "text": variant}
+
+
+def test_duplicate_rows_of_the_same_variant_are_mid_not_high():
+    got = select_iphone_price([_r("国内版", 166000), _r("国内版", 166000)], "PRO", "256GB")
+    assert got["new_unopened"] == 166000 and got["corroborated"] is False and got["variants_agreeing"] == ["国内版"]
+    html = "<table>" + "".join("<tr><th>国内版SIMフリー iPhone17 Pro 256GB</th><td>未使用品買取価格 166,000円</td></tr>" for _ in range(3)) + "</table>"
+    c = IosysCsvCollector()
+    assert c._parse_price(html, "iphone17pro256", "") == 166000 and c.last_confidence == "mid"
+
+
+def test_two_different_eligible_variants_with_same_price_are_high():
+    got = select_iphone_price([_r("国内版", 166000), _r("au版", 166000), _r("au版", 166000)], "PRO", "256GB")
+    assert got["corroborated"] is True and got["variants_agreeing"] == ["国内版", "au版"]
+
+
+def test_conflicting_eligible_prices_are_not_adopted_including_same_variant_duplicates():
+    assert select_iphone_price([_r("国内版", 166000), _r("au版", 150000)], "PRO", "256GB") is None
+    assert select_iphone_price([_r("国内版", 166000), _r("国内版", 160000)], "PRO", "256GB") is None
+    # 採用対象でない版（SoftBank版・海外版）は、同額でも「複数の版が一致」に数えない
+    got = select_iphone_price([_r("国内版", 166000), _r("SoftBank版", 166000), _r("海外版", 166000)], "PRO", "256GB")
+    assert got["corroborated"] is False and got["variants_agreeing"] == ["国内版"]

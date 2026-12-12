@@ -26,46 +26,6 @@ PRODUCT_URLS = {
     "ps5_pro":         "https://k-tai-iosys.com/pricelist/game/hard/",
 }
 
-# 商品特定用キーワード（実際のページ表示テキストに合わせた表記）
-# 実際のtr行例: "au版SIMフリー iPhone17 Pro\n256GB 未使用品買取価格 157,000円 ..."
-# ← "iPhone17 Pro" (iPhone と17の間にスペースなし) であることを確認
-SEARCH_KEYWORDS = {
-    "iphone17pro256":  ["iPhone17 Pro 256", "iPhone17 Pro\n256", "iPhone17Pro 256"],
-    "iphone17pro512":  ["iPhone17 Pro 512", "iPhone17 Pro\n512"],
-    # iosys のページ表記は "Pro MAX"（全大文字）であることを確認済み
-    "iphone17pm256":   ["iPhone17 Pro MAX 256", "iPhone17 Pro Max 256", "iPhone17 Pro MAX\n256"],
-    "iphone17pm512":   ["iPhone17 Pro MAX 512", "iPhone17 Pro Max 512", "iPhone17 Pro MAX\n512"],
-    "switch2":         ["Switch 2 日本語・国内専用", "Nintendo Switch 2\n", "Switch 2\n"],
-    "switch2_mk":      ["マリオカートワールドセット", "BEE-S-KB6PA"],
-    "ps5_pro":         ["CFI-7000B01", "PlayStation5 Pro", "PlayStation 5 Pro", "PS5 Pro"],
-}
-
-# 容量キーワード（スマートフォン対象行を絞り込む）
-CAPACITY_KEYWORDS = {
-    "iphone17pro256": "256",
-    "iphone17pro512": "512",
-    "iphone17pm256":  "256",
-    "iphone17pm512":  "512",
-    "switch2":        "",
-    "switch2_mk":     "",
-    "ps5_pro":        "",
-}
-
-# iPhone の Pro と Pro Max を区別するための除外キーワード
-# "iPhone17 Pro 256" は "iPhone17 Pro Max 256" にもマッチしてしまうため
-# Pro Max 行では "Max" が含まれるので、Pro 専用行を取りたい場合は "Max" を除外する
-EXCLUDE_KEYWORDS = {
-    # Pro行からPro MAX行を除外（iosys表記は "Pro MAX" 全大文字）
-    "iphone17pro256": ["Pro MAX", "Pro Max"],
-    "iphone17pro512": ["Pro MAX", "Pro Max"],
-    "iphone17pm256":  [],   # Pro MAX なので除外不要
-    "iphone17pm512":  [],
-    # 本体の行にマリオカートのセット・多言語版を混ぜない（セットの行にも「Switch 2 日本語・国内専用」が含まれる）
-    "switch2":        ["マリオカート", "セット", "BEE-S-KB6PA"],
-    "switch2_mk":     [],
-    "ps5_pro":        [],
-}
-
 # ── iPhone の行（構造を読む）──────────────────────────────────────────────────
 # 現行のページ（2026-12-12 に確認）は <tr> 1行が「<販売元>版SIMフリー iPhone17 Pro[ MAX] <容量> 未使用品買取価格 N円
 # 中古買取価格 N円 ～ N円」。Pro と MAX の間・機種名と容量の間に改行や空白が入る行がある（旧実装はこれで Pro MAX を
@@ -116,16 +76,56 @@ def parse_iphone_rows(html: str) -> list[dict]:
 def select_iphone_price(rows: list[dict], model: str, capacity: str) -> Optional[dict]:
     """機種（Pro / Pro Max）・容量が一致し、国内の SIM フリーの版で、付属品などでない行の未使用品買取価格を選ぶ。
 
-    国内の SIM フリーの版（国内版・docomo版・au版・Rakuten版）は同額のはず。版どうしで金額が食い違うときは、どれが正しいか
-    根拠が取れないので採用しない（None）。1つの版しか読めないときは採用するが、裏付けが無いので "corroborated" は False
-    （信頼度を mid にして、確認済みの価格としては扱わない）。
+    国内の SIM フリーの版（国内版・docomo版・au版・Rakuten版）は同額のはず。
+    - 採用対象の価格が食い違う（版どうし、または同じ版の重複行どうし）: 根拠が取れないので採用しない（None）
+    - 異なる版が2つ以上あり、同額: corroborated=True（信頼度 high）
+    - 1つの版だけ（同じ版の重複行だけを含む）: 採用するが corroborated=False（信頼度 mid）。行数では数えない
+    価格はイオシス1社の査定前の掲示価格（他店・他の根拠での裏付けではない）。
     """
     ok = [r for r in rows if r["model"] == model and r["capacity"] == capacity and not r["excluded"]
           and r["variant"] in IPHONE_VARIANT_PRIORITY and 10000 <= r["new_unopened"] <= 5_000_000]
     if not ok or len({r["new_unopened"] for r in ok}) > 1:
         return None
-    ok.sort(key=lambda r: IPHONE_VARIANT_PRIORITY.index(r["variant"]))
-    return {**ok[0], "corroborated": len(ok) >= 2, "variants_agreeing": [r["variant"] for r in ok]}
+    variants = sorted({r["variant"] for r in ok}, key=IPHONE_VARIANT_PRIORITY.index)
+    first = next(r for r in ok if r["variant"] == variants[0])
+    return {**first, "corroborated": len(variants) >= 2, "variants_agreeing": variants}
+
+
+# ── ゲーム機の行（型番で読む）─────────────────────────────────────────────────
+# 商品行の型番と「未使用品買取価格」を確認できた行だけを採用する（隣の商品の価格・中古だけの行・旧型番の行は取らない）。
+# Switch 2 本体（日本語・国内専用）= BEE-S-KB6CA、マリオカートワールドセット = BEE-S-KB6PA。
+# PS5 Pro は商品マスターの現行型番 CFI-7100B01 の行だけ。イオシスに載る旧型番 CFI-7000B01 は現行に紐づけない
+# （旧型番を商品マスターに新設する作業は別。ページに CFI-7100B01 が無ければ未取得）。
+GAME_SPECS = {
+    "switch2":    {"code": "BEE-S-KB6CA", "forbid": ("BEE-S-KB6PA", "マリオカート")},
+    "switch2_mk": {"code": "BEE-S-KB6PA", "forbid": ()},
+    "ps5_pro":    {"code": "CFI-7100B01", "forbid": ("CFI-7000",)},
+}
+_GAME_ROW = re.compile(r"^(?P<name>.+?)\s*未使用品買取価格\s*(?P<new>[\d,]+)円")
+
+
+def parse_game_rows(html: str) -> list[dict]:
+    """ゲーム機の一覧の <tr> から「未使用品買取価格 N円」のある行だけを読む（中古価格だけの行は読まない）。"""
+    from bs4 import BeautifulSoup
+    out = []
+    for tr in BeautifulSoup(html, "html.parser").find_all("tr"):
+        text = " ".join(tr.get_text(" ", strip=True).split())
+        m = _GAME_ROW.match(text)
+        if m:
+            out.append({"name": m.group("name"), "new_unopened": int(m.group("new").replace(",", "")), "text": text})
+    return out
+
+
+def select_game_price(rows: list[dict], alias: str) -> Optional[dict]:
+    spec = GAME_SPECS.get(alias)
+    if not spec:
+        return None
+    code = re.compile(r"(?<![A-Za-z0-9-])" + re.escape(spec["code"]) + r"(?![A-Za-z0-9])")
+    ok = [r for r in rows if code.search(r["name"]) and not any(f in r["name"] for f in spec["forbid"])
+          and not any(w in r["name"] for w in NOT_NEW_UNOPENED) and 10000 <= r["new_unopened"] <= 5_000_000]
+    if not ok or len({r["new_unopened"] for r in ok}) > 1:
+        return None
+    return ok[0]
 
 
 class IosysCsvCollector(BaseCsvBuybackCollector):
@@ -144,85 +144,13 @@ class IosysCsvCollector(BaseCsvBuybackCollector):
             row = select_iphone_price(parse_iphone_rows(html), model, cap)
             if not row:
                 return None
-            self.last_confidence = "high" if row["corroborated"] else "mid"   # 複数の版が同額なら high、1つだけなら mid
+            self.last_confidence = "high" if row["corroborated"] else "mid"   # 異なる版が2つ以上同額なら high、1つの版だけなら mid
             return row["new_unopened"]
-        from bs4 import BeautifulSoup
-        soup = BeautifulSoup(html, "html.parser")
-        cap = CAPACITY_KEYWORDS.get(product_alias, "")
-        keywords = SEARCH_KEYWORDS.get(product_alias, [])
-        excludes = EXCLUDE_KEYWORDS.get(product_alias, [])
-
-        # ── Step1: <tr> ベース検索 — s-price クラスから取得 ──
-        for tr in soup.find_all("tr"):
-            row_text = tr.get_text(" ", strip=True)
-
-            # キーワードのいずれかを含む行か確認
-            if not any(kw in row_text for kw in keywords):
-                continue
-            # 除外キーワードが含まれていたらスキップ（Pro vs Pro Max 区別）
-            if any(ex in row_text for ex in excludes):
-                continue
-            # 容量フィルター（256/512）
-            if cap and cap not in row_text:
-                continue
-
-            # 未使用品価格クラス s-price を優先取得
-            s_price = tr.find("span", class_="s-price")
-            if s_price:
-                m = re.search(r'([\d,]+)円', s_price.get_text(strip=True))
-                if m:
-                    try:
-                        price = int(m.group(1).replace(",", ""))
-                        if 10000 <= price <= 5_000_000:
-                            return price
-                    except ValueError:
-                        pass
-
-            # s-price が見つからない場合: spanタグ内の価格を全探索
-            for span in tr.find_all("span"):
-                span_text = span.get_text(strip=True)
-                m = re.search(r'([\d,]+)円', span_text)
-                if m:
-                    try:
-                        price = int(m.group(1).replace(",", ""))
-                        if 10000 <= price <= 5_000_000:
-                            return price
-                    except ValueError:
-                        pass
-
-            # さらにフォールバック: 未使用品買取価格のパターンをテキストから抽出
-            m_up = re.search(r'未使用品買取価格\s*([\d,]+)円', row_text)
-            if m_up:
-                try:
-                    price = int(m_up.group(1).replace(",", ""))
-                    if 10000 <= price <= 5_000_000:
-                        return price
-                except ValueError:
-                    pass
-
-        # ── Step2: テキスト全体にキーワード近傍パターン（ゲーム機系など） ──
-        text_full = soup.get_text(" ", strip=True)
-        for kw in keywords:
-            idx = text_full.find(kw)
-            if idx < 0:
-                continue
-            if any(ex in text_full[idx:idx + 200] for ex in excludes):
-                continue
-            block = text_full[idx:idx + 300]
-            if cap and cap not in block:
-                continue
-            # 未使用品買取価格 を優先
-            for near_pat in [
-                r'未使用品買取価格\s*([\d,]+)円',
-                r'([\d,]+)円',
-            ]:
-                m = re.search(near_pat, block)
-                if m:
-                    try:
-                        price = int(m.group(1).replace(",", ""))
-                        if 10000 <= price <= 5_000_000:
-                            return price
-                    except ValueError:
-                        pass
-
+        if product_alias in GAME_SPECS:
+            row = select_game_price(parse_game_rows(html), product_alias)
+            if row:
+                self.last_confidence = "high"
+                return row["new_unopened"]
+            self.last_failure_reason = "product_not_listed"          # 型番と未使用品買取価格を確認できる行が無い
+            return None
         return None  # URLスラッグ推測禁止のため汎用extract_priceも使わない

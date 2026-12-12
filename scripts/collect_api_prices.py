@@ -91,7 +91,10 @@ def collect_for_api(api: str, products: dict, resolver: ProductIdentityResolver,
     observations = []
     for pid in targets:
         kw = _keyword_for(pid, products)
-        items = fetcher(kw, health=health, breaker=breaker)
+        # Yahoo は商品マスターの JAN があれば JAN コード（jan_code）で引く（キーワード検索より誤一致が少ない）。
+        # JAN が無い商品・楽天・eBay は従来どおりキーワード。返る価格は販売中の出品価格（買取・成約ではない）
+        jan = (products.get(pid, {}).get("jan_code") or "") if api == "yahoo" else ""
+        items = fetcher(kw, jan=jan, health=health, breaker=breaker) if jan else fetcher(kw, health=health, breaker=breaker)
         if not items:
             continue
         # 各 item を identity resolver へ（Task4/11/14）

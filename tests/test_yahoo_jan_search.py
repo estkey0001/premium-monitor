@@ -84,3 +84,73 @@ def test_switch2_body_mario_kart_set_and_ps5_pro_stay_separate():
     wrong = r.resolve(source_title="PlayStation 5 Pro 本体", jan=PS5["jan_code"], link_type="item",
                       expected_product_id="prod_switch2")
     assert wrong.matched_product_id != "prod_switch2" or wrong.identity_confidence != "high"
+
+
+# ── 通常の収集コマンド（scripts/collect_api_prices.py の main）から商品マスターの JAN が渡る ──────────
+
+def _run_main(tmp_path, monkeypatch, products, hits_by_query):
+    """一時 DB の商品マスター → main()（通常の入口）→ market_apis._http（モック）。実 API・本番 DB・出力は使わない。"""
+    import importlib.util
+    import json
+    import sqlite3
+    spec = importlib.util.spec_from_file_location("collect_api_prices_ep", ROOT / "scripts" / "collect_api_prices.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    db = tmp_path / "t.db"
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE products (id TEXT, name TEXT, brand TEXT, model_number TEXT, jan_code TEXT, keywords TEXT, is_active INT)")
+    for p in products:
+        c.execute("INSERT INTO products VALUES (?,?,?,?,?,?,1)", (p["id"], p["name"], p.get("brand", ""), p.get("model_number", ""),
+                                                                p.get("jan_code", ""), json.dumps(p.get("keywords", []), ensure_ascii=False)))
+    c.commit()
+    c.close()
+    monkeypatch.setattr(mod, "DB", db)
+    monkeypatch.setattr(mod, "OUT", tmp_path / "out")
+    monkeypatch.setenv("API_TARGET", "all")
+    monkeypatch.setenv("API_DRY_RUN", "true")
+    monkeypatch.setenv("YAHOO_SHOPPING_APP_ID", "test-app-id")
+    for k in ("RAKUTEN_APP_ID", "EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET", "EBAY_APP_ID"):
+        monkeypatch.delenv(k, raising=False)
+    urls = []
+
+    def fake_http(url, headers=None):
+        urls.append(url)
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        key = q.get("jan_code", q.get("query", [""]))[0]
+        return {"status": 200, "data": {"hits": hits_by_query.get(key, [])}, "retry_after": None, "exc": None}
+    monkeypatch.setattr(ma, "_http", fake_http)
+    assert mod.main() == 0
+    return urls, json.loads((tmp_path / "out" / "collection.json").read_text(encoding="utf-8"))
+
+
+def test_normal_collection_command_passes_the_master_jan_to_yahoo(tmp_path, monkeypatch):
+    prods = [{"id": "prod_switch2", "name": SW2["name"], "jan_code": SW2["jan_code"], "keywords": SW2["keywords"]},
+             {"id": "prod_nojan", "name": "JANなしの商品", "keywords": ["JANなし 商品"]}]
+    hits = {SW2["jan_code"]: [
+        {"name": "Nintendo Switch 2 本体 日本語・国内専用", "price": 59980, "janCode": SW2["jan_code"], "url": "https://s/1"},
+        {"name": "Nintendo Switch 2 マリオカート ワールド セット", "price": 69980, "janCode": SW2["jan_code"], "url": "https://s/2"}]}
+    urls, out = _run_main(tmp_path, monkeypatch, prods, hits)
+    qs = [urllib.parse.parse_qs(urllib.parse.urlsplit(u).query) for u in urls]
+    assert any(q.get("jan_code") == [SW2["jan_code"]] and "query" not in q for q in qs)     # JAN のある商品は jan_code で引く
+    assert any(q.get("query") == ["JANなし 商品"] and "jan_code" not in q for q in qs)       # JAN の無い商品はキーワード
+    y = out["results"]["yahoo"]
+    assert y["status"] == "collected" and y["dry_run"] is True
+    titles = [o["extracted_title"] for o in y["observations"] if o["product_id"] == "prod_switch2"]
+    assert titles == ["Nintendo Switch 2 本体 日本語・国内専用"] and y["health"]["rejected"] == 1   # セットは本体の相場に入れない
+    assert all(o["price_type"] == "shop_sale_price" for o in y["observations"])              # 販売中の価格。買取・成約ではない
+    assert out["results"]["rakuten"]["status"] == "NOT_CONFIGURED"
+
+
+def test_normal_collection_command_without_app_id_makes_no_request_and_records_not_configured(tmp_path, monkeypatch):
+    import json
+    urls, out = _run_main(tmp_path, monkeypatch, [{"id": "prod_switch2", "name": SW2["name"], "jan_code": SW2["jan_code"]}], {})
+    monkeypatch.delenv("YAHOO_SHOPPING_APP_ID")
+    monkeypatch.setattr(ma, "_http", lambda *a, **k: pytest.fail("未設定なのに通信した"))
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("collect_api_prices_ep2", ROOT / "scripts" / "collect_api_prices.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(mod, "DB", tmp_path / "t.db")
+    monkeypatch.setattr(mod, "OUT", tmp_path / "out2")
+    assert mod.main() == 0
+    assert json.loads((tmp_path / "out2" / "collection.json").read_text(encoding="utf-8"))["results"]["yahoo"]["status"] == "NOT_CONFIGURED"

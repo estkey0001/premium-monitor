@@ -22,6 +22,7 @@ PRODUCT_URLS = {
     "iphone17pm256":   "https://k-tai-iosys.com/pricelist/smartphone/iphone/",
     "iphone17pm512":   "https://k-tai-iosys.com/pricelist/smartphone/iphone/",
     "switch2":         "https://k-tai-iosys.com/pricelist/game/hard/",
+    "switch2_mk":      "https://k-tai-iosys.com/pricelist/game/hard/",
     "ps5_pro":         "https://k-tai-iosys.com/pricelist/game/hard/",
 }
 
@@ -35,6 +36,7 @@ SEARCH_KEYWORDS = {
     "iphone17pm256":   ["iPhone17 Pro MAX 256", "iPhone17 Pro Max 256", "iPhone17 Pro MAX\n256"],
     "iphone17pm512":   ["iPhone17 Pro MAX 512", "iPhone17 Pro Max 512", "iPhone17 Pro MAX\n512"],
     "switch2":         ["Switch 2 日本語・国内専用", "Nintendo Switch 2\n", "Switch 2\n"],
+    "switch2_mk":      ["マリオカートワールドセット", "BEE-S-KB6PA"],
     "ps5_pro":         ["CFI-7000B01", "PlayStation5 Pro", "PlayStation 5 Pro", "PS5 Pro"],
 }
 
@@ -45,6 +47,7 @@ CAPACITY_KEYWORDS = {
     "iphone17pm256":  "256",
     "iphone17pm512":  "512",
     "switch2":        "",
+    "switch2_mk":     "",
     "ps5_pro":        "",
 }
 
@@ -57,9 +60,53 @@ EXCLUDE_KEYWORDS = {
     "iphone17pro512": ["Pro MAX", "Pro Max"],
     "iphone17pm256":  [],   # Pro MAX なので除外不要
     "iphone17pm512":  [],
-    "switch2":        [],
+    # 本体の行にマリオカートのセット・多言語版を混ぜない（セットの行にも「Switch 2 日本語・国内専用」が含まれる）
+    "switch2":        ["マリオカート", "セット", "BEE-S-KB6PA"],
+    "switch2_mk":     [],
     "ps5_pro":        [],
 }
+
+# ── iPhone の行（構造を読む）──────────────────────────────────────────────────
+# 現行のページ（2026-12-12 に確認）は <tr> 1行が「<販売元>版SIMフリー iPhone17 Pro[ MAX] <容量> 未使用品買取価格 N円
+# 中古買取価格 N円 ～ N円」。Pro と MAX の間・機種名と容量の間に改行や空白が入る行がある（旧実装はこれで Pro MAX を
+# 除外できず、SoftBank 版・海外版の低い価格を拾っていた）。
+IPHONE_SPECS = {                      # alias → (機種, 容量)
+    "iphone17pro256": ("PRO", "256GB"),
+    "iphone17pro512": ("PRO", "512GB"),
+    "iphone17pm256":  ("PROMAX", "256GB"),
+    "iphone17pm512":  ("PROMAX", "512GB"),
+}
+# 国内で通常に流通する SIM フリーの版（同じ価格の版）。SoftBank 版・海外版は別の相場なので採用しない
+IPHONE_VARIANT_PRIORITY = ("国内版", "docomo版", "au版", "Rakuten版")
+NOT_NEW_UNOPENED = ("付属品", "箱のみ", "ジャンク", "ケース", "フィルム", "中古品のみ", "本体のみ")
+_IPHONE_ROW = re.compile(
+    r"^(?P<variant>[^\s]+?版)\s*SIMフリー\s*iPhone\s*17\s*(?P<model>Pro\s*MAX|Pro)\s*(?P<cap>\d+\s*(?:GB|TB))\s*"
+    r"未使用品買取価格\s*(?P<new>[\d,]+)円", re.IGNORECASE)
+
+
+def parse_iphone_rows(html: str) -> list[dict]:
+    """イオシスの iPhone 一覧から、iPhone 17 Pro / Pro Max の未使用品買取価格の行を構造で読む。"""
+    from bs4 import BeautifulSoup
+    out = []
+    for tr in BeautifulSoup(html, "html.parser").find_all("tr"):
+        text = " ".join(tr.get_text(" ", strip=True).split())
+        m = _IPHONE_ROW.match(text)
+        if not m:
+            continue
+        out.append({"variant": m.group("variant"),
+                    "model": re.sub(r"\s+", "", m.group("model")).upper(),
+                    "capacity": re.sub(r"\s+", "", m.group("cap")).upper(),
+                    "new_unopened": int(m.group("new").replace(",", "")),
+                    "excluded": [w for w in NOT_NEW_UNOPENED if w in text], "text": text})
+    return out
+
+
+def select_iphone_price(rows: list[dict], model: str, capacity: str) -> Optional[dict]:
+    """機種（Pro / Pro Max）・容量が一致し、国内の SIM フリーの版で、付属品などでない行の未使用品買取価格を選ぶ。"""
+    ok = [r for r in rows if r["model"] == model and r["capacity"] == capacity and not r["excluded"]
+          and r["variant"] in IPHONE_VARIANT_PRIORITY and 10000 <= r["new_unopened"] <= 5_000_000]
+    ok.sort(key=lambda r: IPHONE_VARIANT_PRIORITY.index(r["variant"]))
+    return ok[0] if ok else None
 
 
 class IosysCsvCollector(BaseCsvBuybackCollector):
@@ -72,6 +119,11 @@ class IosysCsvCollector(BaseCsvBuybackCollector):
         return PRODUCT_URLS.get(product_alias, "")
 
     def _parse_price(self, html: str, product_alias: str, product_name: str) -> Optional[int]:
+        if product_alias in IPHONE_SPECS:
+            # iPhone は構造を読んだ行だけから選ぶ（ゆるいテキスト検索には戻らない。Pro / Pro Max・容量・版の取り違えを防ぐ）
+            model, cap = IPHONE_SPECS[product_alias]
+            row = select_iphone_price(parse_iphone_rows(html), model, cap)
+            return row["new_unopened"] if row else None
         from bs4 import BeautifulSoup
         soup = BeautifulSoup(html, "html.parser")
         cap = CAPACITY_KEYWORDS.get(product_alias, "")

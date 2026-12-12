@@ -117,12 +117,23 @@ def rakuten_fetch_items(keyword: str, *, health: HealthTracker = None,
 # ─────────────────────────────────────────────────────────────
 # Yahoo!ショッピング API（Task13-14）
 # ─────────────────────────────────────────────────────────────
-def yahoo_fetch_items(keyword: str, *, health: HealthTracker = None,
+def yahoo_fetch_items(keyword: str, *, jan: str = "", health: HealthTracker = None,
                       breaker: CircuitBreaker = None, sleep_fn=None) -> Optional[list]:
+    """Yahoo!ショッピングの商品検索（V3 itemSearch）。jan を渡すと JAN コード（jan_code）で検索する。
+
+    公式ドキュメントの jan_code（JAN コード）で引く。キーワード検索より誤一致が少ないが、返る価格は「販売中の出品価格」で、
+    買取価格・成約価格ではない。APP ID（YAHOO_SHOPPING_APP_ID）が未設定・失敗（401・403・429 など）のときは None
+    （在庫なし・価格0円にしない）。
+    """
     app_id = os.environ.get("YAHOO_SHOPPING_APP_ID")
-    if not app_id or not keyword:
+    jan = "".join(ch for ch in str(jan or "") if ch.isdigit())
+    if not app_id or not (keyword or jan):
         return None
-    params = {"appid": app_id, "query": keyword, "results": 30, "sort": "+price"}
+    params = {"appid": app_id, "results": 30, "sort": "+price"}
+    if jan:
+        params["jan_code"] = jan
+    else:
+        params["query"] = keyword
     url = YAHOO_SHOPPING_ENDPOINT + "?" + urllib.parse.urlencode(params)
     kw = {} if sleep_fn is None else {"sleep_fn": sleep_fn}
     res = retry_with_backoff(lambda: _http(url), health=health, breaker=breaker, **kw)

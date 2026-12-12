@@ -1,0 +1,2937 @@
+{
+ "source": "exports/camera_buyback_status.json generated_at 2026-12-12T04:45:00+09:00 の src_fujiya の行（加工なし）",
+ "rows": [
+  {
+   "product_alias": "x100vi",
+   "status": "OK",
+   "price": 213000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 213000,
+     "item": "FUJIFILM X100VI シルバー 富士フイルム 買取金額 新品同様 ￥213,000 良品 ￥212,000 下取は10%UP 新品",
+     "near_buyback": true
+    },
+    {
+     "price": 213000,
+     "item": "FUJIFILM X100VI シルバー 富士フイルム 買取金額 新品同様 ￥213,000 良品 ￥212,000 下取は10%UP 新品",
+     "near_buyback": true
+    },
+    {
+     "price": 213000,
+     "item": "FUJIFILM X100VI シルバー 富士フイルム 買取金額 新品同様 ￥213,000 良品 ￥212,000 下取は10%UP 新品",
+     "near_buyback": true
+    },
+    {
+     "price": 213000,
+     "item": "FUJIFILM X100VI ブラック 富士フイルム 買取金額 新品同様 ￥213,000 良品 ￥212,000 下取は10%UP 新品",
+     "near_buyback": true
+    },
+    {
+     "price": 213000,
+     "item": "FUJIFILM X100VI ブラック 富士フイルム 買取金額 新品同様 ￥213,000 良品 ￥212,000 下取は10%UP 新品",
+     "near_buyback": true
+    },
+    {
+     "price": 213000,
+     "item": "FUJIFILM X100VI ブラック 富士フイルム 買取金額 新品同様 ￥213,000 良品 ￥212,000 下取は10%UP 新品",
+     "near_buyback": true
+    },
+    {
+     "price": 213000,
+     "item": "FUJIFILM X100VI ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥213,000 良品 ￥212,000 下取は",
+     "near_buyback": true
+    },
+    {
+     "price": 213000,
+     "item": "FUJIFILM X100VI ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥213,000 良品 ￥212,000 下取は",
+     "near_buyback": true
+    },
+    {
+     "price": 213000,
+     "item": "FUJIFILM X100VI ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥213,000 良品 ￥212,000 下取は",
+     "near_buyback": true
+    },
+    {
+     "price": 213000,
+     "item": "FUJIFILM X100VI シルバー 日本語・英語版 富士フイルム 買取金額 新品同様 ￥213,000 良品 ￥212,000 下取は",
+     "near_buyback": true
+    },
+    {
+     "price": 213000,
+     "item": "FUJIFILM X100VI シルバー 日本語・英語版 富士フイルム 買取金額 新品同様 ￥213,000 良品 ￥212,000 下取は",
+     "near_buyback": true
+    },
+    {
+     "price": 213000,
+     "item": "FUJIFILM X100VI シルバー 日本語・英語版 富士フイルム 買取金額 新品同様 ￥213,000 良品 ￥212,000 下取は",
+     "near_buyback": true
+    },
+    {
+     "price": 200000,
+     "item": "FUJIFILM X100VI Limited Edition 富士フイルム 買取金額 新品同様 ￥200,000 良品 ￥199,000 ",
+     "near_buyback": true
+    },
+    {
+     "price": 200000,
+     "item": "FUJIFILM X100VI Limited Edition 富士フイルム 買取金額 新品同様 ￥200,000 良品 ￥199,000 ",
+     "near_buyback": true
+    },
+    {
+     "price": 200000,
+     "item": "FUJIFILM X100VI Limited Edition 富士フイルム 買取金額 新品同様 ￥200,000 良品 ￥199,000 ",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 200000,
+     "item": "FUJIFILM X100VI Limited Edition 富士フイルム 買取金額 新品同様 ￥200,000 良品 ￥199,000 ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 200000,
+     "item": "FUJIFILM X100VI Limited Edition 富士フイルム 買取金額 新品同様 ￥200,000 良品 ￥199,000 ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 200000,
+     "item": "FUJIFILM X100VI Limited Edition 富士フイルム 買取金額 新品同様 ￥200,000 良品 ￥199,000 ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "gfx100rf",
+   "status": "OK",
+   "price": 474000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 474000,
+     "item": "FUJIFILM GFX100RF ブラック 富士フイルム 買取金額 新品同様 ￥474,000 良品 ￥473,000 下取は10%UP ",
+     "near_buyback": true
+    },
+    {
+     "price": 474000,
+     "item": "FUJIFILM GFX100RF ブラック 富士フイルム 買取金額 新品同様 ￥474,000 良品 ￥473,000 下取は10%UP ",
+     "near_buyback": true
+    },
+    {
+     "price": 474000,
+     "item": "FUJIFILM GFX100RF ブラック 富士フイルム 買取金額 新品同様 ￥474,000 良品 ￥473,000 下取は10%UP ",
+     "near_buyback": true
+    },
+    {
+     "price": 445000,
+     "item": "FUJIFILM GFX100RF シルバー 富士フイルム 買取金額 新品同様 ￥445,000 良品 ￥444,000 下取は10%UP ",
+     "near_buyback": true
+    },
+    {
+     "price": 445000,
+     "item": "FUJIFILM GFX100RF シルバー 富士フイルム 買取金額 新品同様 ￥445,000 良品 ￥444,000 下取は10%UP ",
+     "near_buyback": true
+    },
+    {
+     "price": 445000,
+     "item": "FUJIFILM GFX100RF シルバー 富士フイルム 買取金額 新品同様 ￥445,000 良品 ￥444,000 下取は10%UP ",
+     "near_buyback": true
+    },
+    {
+     "price": 521400,
+     "item": "FUJIFILM GFX100RF ブラック 富士フイルム 買取金額 新品同様 ￥474,000 良品 ￥473,000 下取は10%UP ",
+     "near_buyback": true
+    },
+    {
+     "price": 521400,
+     "item": "￥521,400",
+     "near_buyback": false
+    },
+    {
+     "price": 521400,
+     "item": "￥521,400",
+     "near_buyback": false
+    },
+    {
+     "price": 521400,
+     "item": "FUJIFILM GFX100RF ブラック 富士フイルム 買取金額 新品同様 ￥474,000 良品 ￥473,000 下取は10%UP ",
+     "near_buyback": true
+    },
+    {
+     "price": 521400,
+     "item": "￥521,400",
+     "near_buyback": false
+    },
+    {
+     "price": 520300,
+     "item": "FUJIFILM GFX100RF ブラック 富士フイルム 買取金額 新品同様 ￥474,000 良品 ￥473,000 下取は10%UP ",
+     "near_buyback": true
+    },
+    {
+     "price": 520300,
+     "item": "￥520,300",
+     "near_buyback": false
+    },
+    {
+     "price": 520300,
+     "item": "￥520,300",
+     "near_buyback": false
+    },
+    {
+     "price": 520300,
+     "item": "￥520,300",
+     "near_buyback": false
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 521400,
+     "item": "￥521,400",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 521400,
+     "item": "￥521,400",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 521400,
+     "item": "￥521,400",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 520300,
+     "item": "￥520,300",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 520300,
+     "item": "￥520,300",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 520300,
+     "item": "￥520,300",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "xt5",
+   "status": "OK",
+   "price": 165000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 202000,
+     "item": "FUJIFILM X-T5 XF16-50mmレンズキット ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥202,000 良",
+     "near_buyback": true
+    },
+    {
+     "price": 202000,
+     "item": "FUJIFILM X-T5 XF16-50mmレンズキット ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥202,000 良",
+     "near_buyback": true
+    },
+    {
+     "price": 202000,
+     "item": "FUJIFILM X-T5 XF16-50mmレンズキット ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥202,000 良",
+     "near_buyback": true
+    },
+    {
+     "price": 202000,
+     "item": "FUJIFILM X-T5 XF16-50mmレンズキット シルバー 日本語・英語版 富士フイルム 買取金額 新品同様 ￥202,000 良",
+     "near_buyback": true
+    },
+    {
+     "price": 202000,
+     "item": "FUJIFILM X-T5 XF16-50mmレンズキット シルバー 日本語・英語版 富士フイルム 買取金額 新品同様 ￥202,000 良",
+     "near_buyback": true
+    },
+    {
+     "price": 202000,
+     "item": "FUJIFILM X-T5 XF16-50mmレンズキット シルバー 日本語・英語版 富士フイルム 買取金額 新品同様 ￥202,000 良",
+     "near_buyback": true
+    },
+    {
+     "price": 170000,
+     "item": "FUJIFILM X-T50 XC15-45mmレンズキット ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥170,000 ",
+     "near_buyback": true
+    },
+    {
+     "price": 170000,
+     "item": "FUJIFILM X-T50 XC15-45mmレンズキット ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥170,000 ",
+     "near_buyback": true
+    },
+    {
+     "price": 170000,
+     "item": "FUJIFILM X-T50 XC15-45mmレンズキット ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥170,000 ",
+     "near_buyback": true
+    },
+    {
+     "price": 165000,
+     "item": "FUJIFILM X-T5 ボディ ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥165,000 良品 ￥164,000 下",
+     "near_buyback": true
+    },
+    {
+     "price": 165000,
+     "item": "FUJIFILM X-T5 ボディ ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥165,000 良品 ￥164,000 下",
+     "near_buyback": true
+    },
+    {
+     "price": 165000,
+     "item": "FUJIFILM X-T5 ボディ ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥165,000 良品 ￥164,000 下",
+     "near_buyback": true
+    },
+    {
+     "price": 165000,
+     "item": "FUJIFILM X-T5 ボディ シルバー 日本語・英語版 富士フイルム 買取金額 新品同様 ￥165,000 良品 ￥164,000 下",
+     "near_buyback": true
+    },
+    {
+     "price": 165000,
+     "item": "FUJIFILM X-T5 ボディ シルバー 日本語・英語版 富士フイルム 買取金額 新品同様 ￥165,000 良品 ￥164,000 下",
+     "near_buyback": true
+    },
+    {
+     "price": 165000,
+     "item": "FUJIFILM X-T5 ボディ シルバー 日本語・英語版 富士フイルム 買取金額 新品同様 ￥165,000 良品 ￥164,000 下",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 202000,
+     "item": "FUJIFILM X-T5 XF16-50mmレンズキット ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥202,000 良",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 202000,
+     "item": "FUJIFILM X-T5 XF16-50mmレンズキット ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥202,000 良",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 202000,
+     "item": "FUJIFILM X-T5 XF16-50mmレンズキット ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥202,000 良",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 202000,
+     "item": "FUJIFILM X-T5 XF16-50mmレンズキット シルバー 日本語・英語版 富士フイルム 買取金額 新品同様 ￥202,000 良",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 202000,
+     "item": "FUJIFILM X-T5 XF16-50mmレンズキット シルバー 日本語・英語版 富士フイルム 買取金額 新品同様 ￥202,000 良",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 202000,
+     "item": "FUJIFILM X-T5 XF16-50mmレンズキット シルバー 日本語・英語版 富士フイルム 買取金額 新品同様 ￥202,000 良",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 170000,
+     "item": "FUJIFILM X-T50 XC15-45mmレンズキット ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥170,000 ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 170000,
+     "item": "FUJIFILM X-T50 XC15-45mmレンズキット ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥170,000 ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 170000,
+     "item": "FUJIFILM X-T50 XC15-45mmレンズキット ブラック 日本語・英語版 富士フイルム 買取金額 新品同様 ￥170,000 ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "gr3",
+   "status": "FAILED",
+   "price": 0,
+   "reason": "price_not_found",
+   "all_price_candidates": [
+    {
+     "price": 159000,
+     "item": "RICOH GR III HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥1",
+     "near_buyback": true
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR III HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥1",
+     "near_buyback": true
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR III HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥1",
+     "near_buyback": true
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 144000,
+     "item": "RICOH GR III Street Edition Special Limited Kit RICOH 買取金額 新品同様 ￥144,0",
+     "near_buyback": true
+    },
+    {
+     "price": 144000,
+     "item": "RICOH GR III Street Edition Special Limited Kit RICOH 買取金額 新品同様 ￥144,0",
+     "near_buyback": true
+    },
+    {
+     "price": 144000,
+     "item": "RICOH GR III Street Edition Special Limited Kit RICOH 買取金額 新品同様 ￥144,0",
+     "near_buyback": true
+    },
+    {
+     "price": 142000,
+     "item": "RICOH GR III Diary Edition Special Limited Kit RICOH 買取金額 新品同様 ￥142,00",
+     "near_buyback": true
+    },
+    {
+     "price": 142000,
+     "item": "RICOH GR III Diary Edition Special Limited Kit RICOH 買取金額 新品同様 ￥142,00",
+     "near_buyback": true
+    },
+    {
+     "price": 142000,
+     "item": "RICOH GR III Diary Edition Special Limited Kit RICOH 買取金額 新品同様 ￥142,00",
+     "near_buyback": true
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR III Diary Edition RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10%",
+     "near_buyback": true
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR III Diary Edition RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10%",
+     "near_buyback": true
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR III Diary Edition RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10%",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 159000,
+     "item": "RICOH GR III HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥1",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR III HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥1",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR III HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥1",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 144000,
+     "item": "RICOH GR III Street Edition Special Limited Kit RICOH 買取金額 新品同様 ￥144,0",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 144000,
+     "item": "RICOH GR III Street Edition Special Limited Kit RICOH 買取金額 新品同様 ￥144,0",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 144000,
+     "item": "RICOH GR III Street Edition Special Limited Kit RICOH 買取金額 新品同様 ￥144,0",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 142000,
+     "item": "RICOH GR III Diary Edition Special Limited Kit RICOH 買取金額 新品同様 ￥142,00",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 142000,
+     "item": "RICOH GR III Diary Edition Special Limited Kit RICOH 買取金額 新品同様 ￥142,00",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 142000,
+     "item": "RICOH GR III Diary Edition Special Limited Kit RICOH 買取金額 新品同様 ￥142,00",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR III Diary Edition RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10%",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR III Diary Edition RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10%",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR III Diary Edition RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10%",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": false
+  },
+  {
+   "product_alias": "gr3x",
+   "status": "OK",
+   "price": 138000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 159000,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR IIIx Urban Edition RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10",
+     "near_buyback": true
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR IIIx Urban Edition RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10",
+     "near_buyback": true
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR IIIx Urban Edition RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10",
+     "near_buyback": true
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR IIIx RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10%UP 新品同様 ￥151,",
+     "near_buyback": true
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR IIIx RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10%UP 新品同様 ￥151,",
+     "near_buyback": true
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR IIIx RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10%UP 新品同様 ￥151,",
+     "near_buyback": true
+    },
+    {
+     "price": 174900,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 174900,
+     "item": "￥174,900",
+     "near_buyback": false
+    },
+    {
+     "price": 174900,
+     "item": "￥174,900",
+     "near_buyback": false
+    },
+    {
+     "price": 174900,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 174900,
+     "item": "￥174,900",
+     "near_buyback": false
+    },
+    {
+     "price": 173800,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 159000,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 159000,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR IIIx Urban Edition RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR IIIx Urban Edition RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 138000,
+     "item": "RICOH GR IIIx Urban Edition RICOH 買取金額 新品同様 ￥138,000 良品 ￥137,000 下取は10",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 174900,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 174900,
+     "item": "￥174,900",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 174900,
+     "item": "￥174,900",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 174900,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 174900,
+     "item": "￥174,900",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 173800,
+     "item": "RICOH GR IIIx HDF RICOH 買取金額 新品同様 ￥159,000 良品 ￥158,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "gr4",
+   "status": "OK",
+   "price": 151000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "gr4_hdf",
+   "status": "OK",
+   "price": 194000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "gr4_mono",
+   "status": "OK",
+   "price": 194000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV Monochrome RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 194000,
+     "item": "RICOH GR IV HDF RICOH 買取金額 新品同様 ￥194,000 良品 ￥193,000 下取は10%UP 新品同様 ￥21",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 171000,
+     "item": "GR IV 30th Anniversary Edition Kit RICOH 買取金額 新品同様 ￥171,000 良品 ￥162,00",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 151000,
+     "item": "RICOH GR IV RICOH 買取金額 新品同様 ￥151,000 良品 ￥150,000 下取は10%UP 新品同様 ￥166,10",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 21000,
+     "item": "GR Digital IV RICOH 買取金額 新品同様 ￥21,000 良品 ￥20,000 下取は10%UP 新品同様 ￥23,100",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "a7rv",
+   "status": "OK",
+   "price": 184000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 438000,
+     "item": "α7R VI ILCE-7RM6 SONY 買取金額 新品同様 ￥438,000 良品 ￥437,000 下取は10%UP 新品同様 ￥48",
+     "near_buyback": true
+    },
+    {
+     "price": 438000,
+     "item": "α7R VI ILCE-7RM6 SONY 買取金額 新品同様 ￥438,000 良品 ￥437,000 下取は10%UP 新品同様 ￥48",
+     "near_buyback": true
+    },
+    {
+     "price": 438000,
+     "item": "α7R VI ILCE-7RM6 SONY 買取金額 新品同様 ￥438,000 良品 ￥437,000 下取は10%UP 新品同様 ￥48",
+     "near_buyback": true
+    },
+    {
+     "price": 184000,
+     "item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ",
+     "near_buyback": true
+    },
+    {
+     "price": 184000,
+     "item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ",
+     "near_buyback": true
+    },
+    {
+     "price": 184000,
+     "item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ",
+     "near_buyback": true
+    },
+    {
+     "price": 112000,
+     "item": "α7R IV ボディ ILCE-7RM4A SONY 買取金額 新品同様 ￥112,000 良品 ￥111,000 下取は10%UP 新品同",
+     "near_buyback": true
+    },
+    {
+     "price": 112000,
+     "item": "α7R IV ボディ ILCE-7RM4A SONY 買取金額 新品同様 ￥112,000 良品 ￥111,000 下取は10%UP 新品同",
+     "near_buyback": true
+    },
+    {
+     "price": 112000,
+     "item": "α7R IV ボディ ILCE-7RM4A SONY 買取金額 新品同様 ￥112,000 良品 ￥111,000 下取は10%UP 新品同",
+     "near_buyback": true
+    },
+    {
+     "price": 100000,
+     "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ",
+     "near_buyback": true
+    },
+    {
+     "price": 100000,
+     "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ",
+     "near_buyback": true
+    },
+    {
+     "price": 100000,
+     "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ",
+     "near_buyback": true
+    },
+    {
+     "price": 481800,
+     "item": "α7R VI ILCE-7RM6 SONY 買取金額 新品同様 ￥438,000 良品 ￥437,000 下取は10%UP 新品同様 ￥48",
+     "near_buyback": true
+    },
+    {
+     "price": 481800,
+     "item": "￥481,800",
+     "near_buyback": false
+    },
+    {
+     "price": 481800,
+     "item": "￥481,800",
+     "near_buyback": false
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 438000,
+     "item": "α7R VI ILCE-7RM6 SONY 買取金額 新品同様 ￥438,000 良品 ￥437,000 下取は10%UP 新品同様 ￥48",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 438000,
+     "item": "α7R VI ILCE-7RM6 SONY 買取金額 新品同様 ￥438,000 良品 ￥437,000 下取は10%UP 新品同様 ￥48",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 438000,
+     "item": "α7R VI ILCE-7RM6 SONY 買取金額 新品同様 ￥438,000 良品 ￥437,000 下取は10%UP 新品同様 ￥48",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 112000,
+     "item": "α7R IV ボディ ILCE-7RM4A SONY 買取金額 新品同様 ￥112,000 良品 ￥111,000 下取は10%UP 新品同",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 112000,
+     "item": "α7R IV ボディ ILCE-7RM4A SONY 買取金額 新品同様 ￥112,000 良品 ￥111,000 下取は10%UP 新品同",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 112000,
+     "item": "α7R IV ボディ ILCE-7RM4A SONY 買取金額 新品同様 ￥112,000 良品 ￥111,000 下取は10%UP 新品同",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 100000,
+     "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 100000,
+     "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 100000,
+     "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 481800,
+     "item": "α7R VI ILCE-7RM6 SONY 買取金額 新品同様 ￥438,000 良品 ￥437,000 下取は10%UP 新品同様 ￥48",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 481800,
+     "item": "￥481,800",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 481800,
+     "item": "￥481,800",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "a1ii",
+   "status": "OK",
+   "price": 550000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 550000,
+     "item": "α1 II ボディ ILCE-1M2 SONY 買取金額 新品同様 ￥550,000 良品 ￥549,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 550000,
+     "item": "α1 II ボディ ILCE-1M2 SONY 買取金額 新品同様 ￥550,000 良品 ￥549,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 550000,
+     "item": "α1 II ボディ ILCE-1M2 SONY 買取金額 新品同様 ￥550,000 良品 ￥549,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 605000,
+     "item": "α1 II ボディ ILCE-1M2 SONY 買取金額 新品同様 ￥550,000 良品 ￥549,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 605000,
+     "item": "￥605,000",
+     "near_buyback": false
+    },
+    {
+     "price": 605000,
+     "item": "￥605,000",
+     "near_buyback": false
+    },
+    {
+     "price": 605000,
+     "item": "α1 II ボディ ILCE-1M2 SONY 買取金額 新品同様 ￥550,000 良品 ￥549,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 605000,
+     "item": "￥605,000",
+     "near_buyback": false
+    },
+    {
+     "price": 603900,
+     "item": "α1 II ボディ ILCE-1M2 SONY 買取金額 新品同様 ￥550,000 良品 ￥549,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 603900,
+     "item": "￥603,900",
+     "near_buyback": false
+    },
+    {
+     "price": 603900,
+     "item": "￥603,900",
+     "near_buyback": false
+    },
+    {
+     "price": 603900,
+     "item": "￥603,900",
+     "near_buyback": false
+    },
+    {
+     "price": 550000,
+     "item": "α1 II ボディ ILCE-1M2 SONY 買取金額 新品同様 ￥550,000 良品 ￥549,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 550000,
+     "item": "￥550,000",
+     "near_buyback": false
+    },
+    {
+     "price": 550000,
+     "item": "￥550,000",
+     "near_buyback": false
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 605000,
+     "item": "￥605,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 605000,
+     "item": "￥605,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 605000,
+     "item": "￥605,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 603900,
+     "item": "￥603,900",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 603900,
+     "item": "￥603,900",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 603900,
+     "item": "￥603,900",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 550000,
+     "item": "￥550,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 550000,
+     "item": "￥550,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "a7cr",
+   "status": "OK",
+   "price": 222000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 222000,
+     "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 222000,
+     "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 222000,
+     "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 222000,
+     "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 222000,
+     "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 222000,
+     "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 244200,
+     "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 244200,
+     "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 244200,
+     "item": "￥244,200",
+     "near_buyback": false
+    },
+    {
+     "price": 244200,
+     "item": "￥244,200",
+     "near_buyback": false
+    },
+    {
+     "price": 244200,
+     "item": "￥244,200",
+     "near_buyback": false
+    },
+    {
+     "price": 244200,
+     "item": "￥244,200",
+     "near_buyback": false
+    },
+    {
+     "price": 244200,
+     "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+     "near_buyback": true
+    },
+    {
+     "price": 244200,
+     "item": "￥244,200",
+     "near_buyback": false
+    },
+    {
+     "price": 244200,
+     "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 244200,
+     "item": "￥244,200",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 244200,
+     "item": "￥244,200",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 244200,
+     "item": "￥244,200",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 244200,
+     "item": "￥244,200",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 244200,
+     "item": "￥244,200",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "fx3",
+   "status": "OK",
+   "price": 367000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 371000,
+     "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 371000,
+     "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 371000,
+     "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true
+    },
+    {
+     "price": 367000,
+     "item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥40",
+     "near_buyback": true
+    },
+    {
+     "price": 367000,
+     "item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥40",
+     "near_buyback": true
+    },
+    {
+     "price": 367000,
+     "item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥40",
+     "near_buyback": true
+    },
+    {
+     "price": 171000,
+     "item": "FX30 XLRハンドルユニット同梱モデル ILME-FX30 SONY 買取金額 新品同様 ￥171,000 良品 ￥167,000 下取",
+     "near_buyback": true
+    },
+    {
+     "price": 171000,
+     "item": "FX30 XLRハンドルユニット同梱モデル ILME-FX30 SONY 買取金額 新品同様 ￥171,000 良品 ￥167,000 下取",
+     "near_buyback": true
+    },
+    {
+     "price": 171000,
+     "item": "FX30 XLRハンドルユニット同梱モデル ILME-FX30 SONY 買取金額 新品同様 ￥171,000 良品 ￥167,000 下取",
+     "near_buyback": true
+    },
+    {
+     "price": 152000,
+     "item": "FX30 ボディ ILME-FX30B SONY 買取金額 新品同様 ￥152,000 良品 ￥149,000 下取は10%UP 新品同様 ",
+     "near_buyback": true
+    },
+    {
+     "price": 152000,
+     "item": "FX30 ボディ ILME-FX30B SONY 買取金額 新品同様 ￥152,000 良品 ￥149,000 下取は10%UP 新品同様 ",
+     "near_buyback": true
+    },
+    {
+     "price": 152000,
+     "item": "FX30 ボディ ILME-FX30B SONY 買取金額 新品同様 ￥152,000 良品 ￥149,000 下取は10%UP 新品同様 ",
+     "near_buyback": true
+    },
+    {
+     "price": 19000,
+     "item": "XLR-H1 XLRハンドルユニット SONY 買取金額 新品同様 ￥19,000 良品 ￥18,000 下取は10%UP 新品同様 ￥20",
+     "near_buyback": true
+    },
+    {
+     "price": 19000,
+     "item": "XLR-H1 XLRハンドルユニット SONY 買取金額 新品同様 ￥19,000 良品 ￥18,000 下取は10%UP 新品同様 ￥20",
+     "near_buyback": true
+    },
+    {
+     "price": 19000,
+     "item": "XLR-H1 XLRハンドルユニット SONY 買取金額 新品同様 ￥19,000 良品 ￥18,000 下取は10%UP 新品同様 ￥20",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 371000,
+     "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 371000,
+     "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 371000,
+     "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 19000,
+     "item": "XLR-H1 XLRハンドルユニット SONY 買取金額 新品同様 ￥19,000 良品 ￥18,000 下取は10%UP 新品同様 ￥20",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 19000,
+     "item": "XLR-H1 XLRハンドルユニット SONY 買取金額 新品同様 ￥19,000 良品 ￥18,000 下取は10%UP 新品同様 ￥20",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 19000,
+     "item": "XLR-H1 XLRハンドルユニット SONY 買取金額 新品同様 ￥19,000 良品 ￥18,000 下取は10%UP 新品同様 ￥20",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "r5ii",
+   "status": "OK",
+   "price": 374000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 470000,
+     "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+     "near_buyback": true
+    },
+    {
+     "price": 470000,
+     "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+     "near_buyback": true
+    },
+    {
+     "price": 470000,
+     "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+     "near_buyback": true
+    },
+    {
+     "price": 374000,
+     "item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様",
+     "near_buyback": true
+    },
+    {
+     "price": 374000,
+     "item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様",
+     "near_buyback": true
+    },
+    {
+     "price": 374000,
+     "item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様",
+     "near_buyback": true
+    },
+    {
+     "price": 248000,
+     "item": "EOS R5 Mark II ボディー 海外モデル Canon 買取金額 新品同様 ￥248,000 良品 ￥247,000 下取は10%U",
+     "near_buyback": true
+    },
+    {
+     "price": 248000,
+     "item": "EOS R5 Mark II ボディー 海外モデル Canon 買取金額 新品同様 ￥248,000 良品 ￥247,000 下取は10%U",
+     "near_buyback": true
+    },
+    {
+     "price": 248000,
+     "item": "EOS R5 Mark II ボディー 海外モデル Canon 買取金額 新品同様 ￥248,000 良品 ￥247,000 下取は10%U",
+     "near_buyback": true
+    },
+    {
+     "price": 517000,
+     "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+     "near_buyback": true
+    },
+    {
+     "price": 517000,
+     "item": "￥517,000",
+     "near_buyback": false
+    },
+    {
+     "price": 517000,
+     "item": "￥517,000",
+     "near_buyback": false
+    },
+    {
+     "price": 517000,
+     "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+     "near_buyback": true
+    },
+    {
+     "price": 517000,
+     "item": "￥517,000",
+     "near_buyback": false
+    },
+    {
+     "price": 515900,
+     "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 470000,
+     "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 470000,
+     "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 470000,
+     "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 248000,
+     "item": "EOS R5 Mark II ボディー 海外モデル Canon 買取金額 新品同様 ￥248,000 良品 ￥247,000 下取は10%U",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 248000,
+     "item": "EOS R5 Mark II ボディー 海外モデル Canon 買取金額 新品同様 ￥248,000 良品 ￥247,000 下取は10%U",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 248000,
+     "item": "EOS R5 Mark II ボディー 海外モデル Canon 買取金額 新品同様 ￥248,000 良品 ￥247,000 下取は10%U",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 517000,
+     "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 517000,
+     "item": "￥517,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 517000,
+     "item": "￥517,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 517000,
+     "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 517000,
+     "item": "￥517,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 515900,
+     "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "r6ii",
+   "status": "FAILED",
+   "price": 0,
+   "reason": "price_not_found",
+   "all_price_candidates": [
+    {
+     "price": 358000,
+     "item": "EOS R6 Mark III RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥358,000 良品 ￥3",
+     "near_buyback": true
+    },
+    {
+     "price": 358000,
+     "item": "EOS R6 Mark III RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥358,000 良品 ￥3",
+     "near_buyback": true
+    },
+    {
+     "price": 358000,
+     "item": "EOS R6 Mark III RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥358,000 良品 ￥3",
+     "near_buyback": true
+    },
+    {
+     "price": 291000,
+     "item": "EOS R6 Mark III RF24-105 IS STM レンズキット Canon 買取金額 新品同様 ￥291,000 良品 ￥29",
+     "near_buyback": true
+    },
+    {
+     "price": 291000,
+     "item": "EOS R6 Mark III RF24-105 IS STM レンズキット Canon 買取金額 新品同様 ￥291,000 良品 ￥29",
+     "near_buyback": true
+    },
+    {
+     "price": 291000,
+     "item": "EOS R6 Mark III RF24-105 IS STM レンズキット Canon 買取金額 新品同様 ￥291,000 良品 ￥29",
+     "near_buyback": true
+    },
+    {
+     "price": 268000,
+     "item": "EOS R6 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥268,000 良品 ￥26",
+     "near_buyback": true
+    },
+    {
+     "price": 268000,
+     "item": "EOS R6 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥268,000 良品 ￥26",
+     "near_buyback": true
+    },
+    {
+     "price": 268000,
+     "item": "EOS R6 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥268,000 良品 ￥26",
+     "near_buyback": true
+    },
+    {
+     "price": 262000,
+     "item": "EOS R6 Mark III ボディー Canon 買取金額 新品同様 ￥262,000 良品 ￥261,000 下取は10%UP 新品同",
+     "near_buyback": true
+    },
+    {
+     "price": 262000,
+     "item": "EOS R6 Mark III ボディー Canon 買取金額 新品同様 ￥262,000 良品 ￥261,000 下取は10%UP 新品同",
+     "near_buyback": true
+    },
+    {
+     "price": 262000,
+     "item": "EOS R6 Mark III ボディー Canon 買取金額 新品同様 ￥262,000 良品 ￥261,000 下取は10%UP 新品同",
+     "near_buyback": true
+    },
+    {
+     "price": 201000,
+     "item": "EOS R6 Mark II RF24-105 IS STM レンズキット Canon 買取金額 新品同様 ￥201,000 良品 ￥200",
+     "near_buyback": true
+    },
+    {
+     "price": 201000,
+     "item": "EOS R6 Mark II RF24-105 IS STM レンズキット Canon 買取金額 新品同様 ￥201,000 良品 ￥200",
+     "near_buyback": true
+    },
+    {
+     "price": 201000,
+     "item": "EOS R6 Mark II RF24-105 IS STM レンズキット Canon 買取金額 新品同様 ￥201,000 良品 ￥200",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 358000,
+     "item": "EOS R6 Mark III RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥358,000 良品 ￥3",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 358000,
+     "item": "EOS R6 Mark III RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥358,000 良品 ￥3",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 358000,
+     "item": "EOS R6 Mark III RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥358,000 良品 ￥3",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 291000,
+     "item": "EOS R6 Mark III RF24-105 IS STM レンズキット Canon 買取金額 新品同様 ￥291,000 良品 ￥29",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 291000,
+     "item": "EOS R6 Mark III RF24-105 IS STM レンズキット Canon 買取金額 新品同様 ￥291,000 良品 ￥29",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 291000,
+     "item": "EOS R6 Mark III RF24-105 IS STM レンズキット Canon 買取金額 新品同様 ￥291,000 良品 ￥29",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 268000,
+     "item": "EOS R6 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥268,000 良品 ￥26",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 268000,
+     "item": "EOS R6 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥268,000 良品 ￥26",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 268000,
+     "item": "EOS R6 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥268,000 良品 ￥26",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 262000,
+     "item": "EOS R6 Mark III ボディー Canon 買取金額 新品同様 ￥262,000 良品 ￥261,000 下取は10%UP 新品同",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 262000,
+     "item": "EOS R6 Mark III ボディー Canon 買取金額 新品同様 ￥262,000 良品 ￥261,000 下取は10%UP 新品同",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 262000,
+     "item": "EOS R6 Mark III ボディー Canon 買取金額 新品同様 ￥262,000 良品 ￥261,000 下取は10%UP 新品同",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 201000,
+     "item": "EOS R6 Mark II RF24-105 IS STM レンズキット Canon 買取金額 新品同様 ￥201,000 良品 ￥200",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 201000,
+     "item": "EOS R6 Mark II RF24-105 IS STM レンズキット Canon 買取金額 新品同様 ￥201,000 良品 ￥200",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 201000,
+     "item": "EOS R6 Mark II RF24-105 IS STM レンズキット Canon 買取金額 新品同様 ￥201,000 良品 ￥200",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": false
+  },
+  {
+   "product_alias": "r3",
+   "status": "OK",
+   "price": 283000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 283000,
+     "item": "EOS R3 ボディー Canon 買取金額 新品同様 ￥283,000 良品 ￥282,000 下取は10%UP 新品同様 ￥311,30",
+     "near_buyback": true
+    },
+    {
+     "price": 283000,
+     "item": "EOS R3 ボディー Canon 買取金額 新品同様 ￥283,000 良品 ￥282,000 下取は10%UP 新品同様 ￥311,30",
+     "near_buyback": true
+    },
+    {
+     "price": 283000,
+     "item": "EOS R3 ボディー Canon 買取金額 新品同様 ￥283,000 良品 ￥282,000 下取は10%UP 新品同様 ￥311,30",
+     "near_buyback": true
+    },
+    {
+     "price": 311300,
+     "item": "EOS R3 ボディー Canon 買取金額 新品同様 ￥283,000 良品 ￥282,000 下取は10%UP 新品同様 ￥311,30",
+     "near_buyback": true
+    },
+    {
+     "price": 311300,
+     "item": "￥311,300",
+     "near_buyback": false
+    },
+    {
+     "price": 311300,
+     "item": "￥311,300",
+     "near_buyback": false
+    },
+    {
+     "price": 311300,
+     "item": "EOS R3 ボディー Canon 買取金額 新品同様 ￥283,000 良品 ￥282,000 下取は10%UP 新品同様 ￥311,30",
+     "near_buyback": true
+    },
+    {
+     "price": 311300,
+     "item": "￥311,300",
+     "near_buyback": false
+    },
+    {
+     "price": 310200,
+     "item": "EOS R3 ボディー Canon 買取金額 新品同様 ￥283,000 良品 ￥282,000 下取は10%UP 新品同様 ￥311,30",
+     "near_buyback": true
+    },
+    {
+     "price": 310200,
+     "item": "￥310,200",
+     "near_buyback": false
+    },
+    {
+     "price": 310200,
+     "item": "￥310,200",
+     "near_buyback": false
+    },
+    {
+     "price": 310200,
+     "item": "￥310,200",
+     "near_buyback": false
+    },
+    {
+     "price": 283000,
+     "item": "EOS R3 ボディー Canon 買取金額 新品同様 ￥283,000 良品 ￥282,000 下取は10%UP 新品同様 ￥311,30",
+     "near_buyback": true
+    },
+    {
+     "price": 283000,
+     "item": "￥283,000",
+     "near_buyback": false
+    },
+    {
+     "price": 283000,
+     "item": "￥283,000",
+     "near_buyback": false
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 311300,
+     "item": "￥311,300",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 311300,
+     "item": "￥311,300",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 311300,
+     "item": "￥311,300",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 310200,
+     "item": "￥310,200",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 310200,
+     "item": "￥310,200",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 310200,
+     "item": "￥310,200",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 283000,
+     "item": "￥283,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 283000,
+     "item": "￥283,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "z8",
+   "status": "OK",
+   "price": 252000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 252000,
+     "item": "Z8 ボディ Nikon 買取金額 新品同様 ￥252,000 良品 ￥251,000 下取は10%UP 新品同様 ￥277,200 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 252000,
+     "item": "Z8 ボディ Nikon 買取金額 新品同様 ￥252,000 良品 ￥251,000 下取は10%UP 新品同様 ￥277,200 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 252000,
+     "item": "Z8 ボディ Nikon 買取金額 新品同様 ￥252,000 良品 ￥251,000 下取は10%UP 新品同様 ￥277,200 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 277200,
+     "item": "Z8 ボディ Nikon 買取金額 新品同様 ￥252,000 良品 ￥251,000 下取は10%UP 新品同様 ￥277,200 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 277200,
+     "item": "￥277,200",
+     "near_buyback": false
+    },
+    {
+     "price": 277200,
+     "item": "￥277,200",
+     "near_buyback": false
+    },
+    {
+     "price": 277200,
+     "item": "Z8 ボディ Nikon 買取金額 新品同様 ￥252,000 良品 ￥251,000 下取は10%UP 新品同様 ￥277,200 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 277200,
+     "item": "￥277,200",
+     "near_buyback": false
+    },
+    {
+     "price": 276100,
+     "item": "Z8 ボディ Nikon 買取金額 新品同様 ￥252,000 良品 ￥251,000 下取は10%UP 新品同様 ￥277,200 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 276100,
+     "item": "￥276,100",
+     "near_buyback": false
+    },
+    {
+     "price": 276100,
+     "item": "￥276,100",
+     "near_buyback": false
+    },
+    {
+     "price": 276100,
+     "item": "￥276,100",
+     "near_buyback": false
+    },
+    {
+     "price": 252000,
+     "item": "Z8 ボディ Nikon 買取金額 新品同様 ￥252,000 良品 ￥251,000 下取は10%UP 新品同様 ￥277,200 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 252000,
+     "item": "￥252,000",
+     "near_buyback": false
+    },
+    {
+     "price": 252000,
+     "item": "￥252,000",
+     "near_buyback": false
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 277200,
+     "item": "￥277,200",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 277200,
+     "item": "￥277,200",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 277200,
+     "item": "￥277,200",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 276100,
+     "item": "￥276,100",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 276100,
+     "item": "￥276,100",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 276100,
+     "item": "￥276,100",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 252000,
+     "item": "￥252,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 252000,
+     "item": "￥252,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "zf",
+   "status": "OK",
+   "price": 152000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 170000,
+     "item": "Zf 40mm f/2 (SE) レンズキット シルバー Nikon 買取金額 新品同様 ￥170,000 良品 ￥169,000 下取は1",
+     "near_buyback": true
+    },
+    {
+     "price": 170000,
+     "item": "Zf 40mm f/2 (SE) レンズキット シルバー Nikon 買取金額 新品同様 ￥170,000 良品 ￥169,000 下取は1",
+     "near_buyback": true
+    },
+    {
+     "price": 170000,
+     "item": "Zf 40mm f/2 (SE) レンズキット シルバー Nikon 買取金額 新品同様 ￥170,000 良品 ￥169,000 下取は1",
+     "near_buyback": true
+    },
+    {
+     "price": 170000,
+     "item": "Zf 40mm f/2 (SE) レンズキット ブラック Nikon 買取金額 新品同様 ￥170,000 良品 ￥169,000 下取は1",
+     "near_buyback": true
+    },
+    {
+     "price": 170000,
+     "item": "Zf 40mm f/2 (SE) レンズキット ブラック Nikon 買取金額 新品同様 ￥170,000 良品 ￥169,000 下取は1",
+     "near_buyback": true
+    },
+    {
+     "price": 170000,
+     "item": "Zf 40mm f/2 (SE) レンズキット ブラック Nikon 買取金額 新品同様 ￥170,000 良品 ￥169,000 下取は1",
+     "near_buyback": true
+    },
+    {
+     "price": 152000,
+     "item": "Zf ボディ シルバー Nikon 買取金額 新品同様 ￥152,000 良品 ￥151,000 下取は10%UP 新品同様 ￥167,20",
+     "near_buyback": true
+    },
+    {
+     "price": 152000,
+     "item": "Zf ボディ シルバー Nikon 買取金額 新品同様 ￥152,000 良品 ￥151,000 下取は10%UP 新品同様 ￥167,20",
+     "near_buyback": true
+    },
+    {
+     "price": 152000,
+     "item": "Zf ボディ シルバー Nikon 買取金額 新品同様 ￥152,000 良品 ￥151,000 下取は10%UP 新品同様 ￥167,20",
+     "near_buyback": true
+    },
+    {
+     "price": 152000,
+     "item": "Zf ボディ ブラック Nikon 買取金額 新品同様 ￥152,000 良品 ￥151,000 下取は10%UP 新品同様 ￥167,20",
+     "near_buyback": true
+    },
+    {
+     "price": 152000,
+     "item": "Zf ボディ ブラック Nikon 買取金額 新品同様 ￥152,000 良品 ￥151,000 下取は10%UP 新品同様 ￥167,20",
+     "near_buyback": true
+    },
+    {
+     "price": 152000,
+     "item": "Zf ボディ ブラック Nikon 買取金額 新品同様 ￥152,000 良品 ￥151,000 下取は10%UP 新品同様 ￥167,20",
+     "near_buyback": true
+    },
+    {
+     "price": 116000,
+     "item": "Otus 1.4/28 ZF.2(CPU内蔵ニコンAi-S互換) ZEISS 買取金額 新品同様 ￥116,000 良品 ￥116,000 ",
+     "near_buyback": true
+    },
+    {
+     "price": 116000,
+     "item": "Otus 1.4/28 ZF.2(CPU内蔵ニコンAi-S互換) ZEISS 買取金額 新品同様 ￥116,000 良品 ￥116,000 ",
+     "near_buyback": true
+    },
+    {
+     "price": 116000,
+     "item": "Otus 1.4/28 ZF.2(CPU内蔵ニコンAi-S互換) ZEISS 買取金額 新品同様 ￥116,000 良品 ￥116,000 ",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 170000,
+     "item": "Zf 40mm f/2 (SE) レンズキット シルバー Nikon 買取金額 新品同様 ￥170,000 良品 ￥169,000 下取は1",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 170000,
+     "item": "Zf 40mm f/2 (SE) レンズキット シルバー Nikon 買取金額 新品同様 ￥170,000 良品 ￥169,000 下取は1",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 170000,
+     "item": "Zf 40mm f/2 (SE) レンズキット シルバー Nikon 買取金額 新品同様 ￥170,000 良品 ￥169,000 下取は1",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 170000,
+     "item": "Zf 40mm f/2 (SE) レンズキット ブラック Nikon 買取金額 新品同様 ￥170,000 良品 ￥169,000 下取は1",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 170000,
+     "item": "Zf 40mm f/2 (SE) レンズキット ブラック Nikon 買取金額 新品同様 ￥170,000 良品 ￥169,000 下取は1",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 170000,
+     "item": "Zf 40mm f/2 (SE) レンズキット ブラック Nikon 買取金額 新品同様 ￥170,000 良品 ￥169,000 下取は1",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 116000,
+     "item": "Otus 1.4/28 ZF.2(CPU内蔵ニコンAi-S互換) ZEISS 買取金額 新品同様 ￥116,000 良品 ￥116,000 ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 116000,
+     "item": "Otus 1.4/28 ZF.2(CPU内蔵ニコンAi-S互換) ZEISS 買取金額 新品同様 ￥116,000 良品 ￥116,000 ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 116000,
+     "item": "Otus 1.4/28 ZF.2(CPU内蔵ニコンAi-S互換) ZEISS 買取金額 新品同様 ￥116,000 良品 ￥116,000 ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "z9",
+   "status": "OK",
+   "price": 324000,
+   "reason": "",
+   "all_price_candidates": [
+    {
+     "price": 324000,
+     "item": "Z9 ボディ Nikon 買取金額 新品同様 ￥324,000 良品 ￥323,000 下取は10%UP 新品同様 ￥356,400 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 324000,
+     "item": "Z9 ボディ Nikon 買取金額 新品同様 ￥324,000 良品 ￥323,000 下取は10%UP 新品同様 ￥356,400 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 324000,
+     "item": "Z9 ボディ Nikon 買取金額 新品同様 ￥324,000 良品 ￥323,000 下取は10%UP 新品同様 ￥356,400 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 356400,
+     "item": "Z9 ボディ Nikon 買取金額 新品同様 ￥324,000 良品 ￥323,000 下取は10%UP 新品同様 ￥356,400 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 356400,
+     "item": "￥356,400",
+     "near_buyback": false
+    },
+    {
+     "price": 356400,
+     "item": "￥356,400",
+     "near_buyback": false
+    },
+    {
+     "price": 356400,
+     "item": "Z9 ボディ Nikon 買取金額 新品同様 ￥324,000 良品 ￥323,000 下取は10%UP 新品同様 ￥356,400 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 356400,
+     "item": "￥356,400",
+     "near_buyback": false
+    },
+    {
+     "price": 355300,
+     "item": "Z9 ボディ Nikon 買取金額 新品同様 ￥324,000 良品 ￥323,000 下取は10%UP 新品同様 ￥356,400 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 355300,
+     "item": "￥355,300",
+     "near_buyback": false
+    },
+    {
+     "price": 355300,
+     "item": "￥355,300",
+     "near_buyback": false
+    },
+    {
+     "price": 355300,
+     "item": "￥355,300",
+     "near_buyback": false
+    },
+    {
+     "price": 324000,
+     "item": "Z9 ボディ Nikon 買取金額 新品同様 ￥324,000 良品 ￥323,000 下取は10%UP 新品同様 ￥356,400 良品 ",
+     "near_buyback": true
+    },
+    {
+     "price": 324000,
+     "item": "￥324,000",
+     "near_buyback": false
+    },
+    {
+     "price": 324000,
+     "item": "￥324,000",
+     "near_buyback": false
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 356400,
+     "item": "￥356,400",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 356400,
+     "item": "￥356,400",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 356400,
+     "item": "￥356,400",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 355300,
+     "item": "￥355,300",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 355300,
+     "item": "￥355,300",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 355300,
+     "item": "￥355,300",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 324000,
+     "item": "￥324,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    },
+    {
+     "price": 324000,
+     "item": "￥324,000",
+     "near_buyback": false,
+     "rejection_reason": "not_buyback_context"
+    }
+   ],
+   "used_for_save": true
+  },
+  {
+   "product_alias": "q3",
+   "status": "FAILED",
+   "price": 0,
+   "reason": "price_not_found",
+   "all_price_candidates": [
+    {
+     "price": 1112000,
+     "item": "ライカ Q3 43 “Formula 1® Edition 19208 Leica 買取金額 新品同様 ￥1,112,000 良品 ￥1,0",
+     "near_buyback": true
+    },
+    {
+     "price": 1112000,
+     "item": "ライカ Q3 43 “Formula 1® Edition 19208 Leica 買取金額 新品同様 ￥1,112,000 良品 ￥1,0",
+     "near_buyback": true
+    },
+    {
+     "price": 921000,
+     "item": "ライカQ3 43モノクローム 19204 Leica 買取金額 新品同様 ￥921,000 良品 ￥872,000 下取は10%UP 新品同",
+     "near_buyback": true
+    },
+    {
+     "price": 921000,
+     "item": "ライカQ3 43モノクローム 19204 Leica 買取金額 新品同様 ￥921,000 良品 ￥872,000 下取は10%UP 新品同",
+     "near_buyback": true
+    },
+    {
+     "price": 841000,
+     "item": "ライカ Q3 メタルグレーペイント 19211 Leica 買取金額 新品同様 ￥841,000 良品 ￥840,000 下取は10%UP ",
+     "near_buyback": true
+    },
+    {
+     "price": 841000,
+     "item": "ライカ Q3 メタルグレーペイント 19211 Leica 買取金額 新品同様 ￥841,000 良品 ￥840,000 下取は10%UP ",
+     "near_buyback": true
+    },
+    {
+     "price": 812000,
+     "item": "ライカ Q3 モノクローム 19201 Leica 買取金額 新品同様 ￥812,000 良品 ￥811,000 下取は10%UP 新品同様",
+     "near_buyback": true
+    },
+    {
+     "price": 812000,
+     "item": "ライカ Q3 モノクローム 19201 Leica 買取金額 新品同様 ￥812,000 良品 ￥811,000 下取は10%UP 新品同様",
+     "near_buyback": true
+    },
+    {
+     "price": 812000,
+     "item": "Leica Q3モノクローム EU/US/CN バージョン Leica 買取金額 新品同様 ￥812,000 良品 ￥811,000 下取は",
+     "near_buyback": true
+    },
+    {
+     "price": 812000,
+     "item": "Leica Q3モノクローム EU/US/CN バージョン Leica 買取金額 新品同様 ￥812,000 良品 ￥811,000 下取は",
+     "near_buyback": true
+    },
+    {
+     "price": 812000,
+     "item": "Leica Q3モノクローム EU/US/CN バージョン Leica 買取金額 新品同様 ￥812,000 良品 ￥811,000 下取は",
+     "near_buyback": true
+    },
+    {
+     "price": 668000,
+     "item": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥668,000 良品 ￥667,000 下取は10%UP 新品同様 ￥73",
+     "near_buyback": true
+    },
+    {
+     "price": 668000,
+     "item": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥668,000 良品 ￥667,000 下取は10%UP 新品同様 ￥73",
+     "near_buyback": true
+    },
+    {
+     "price": 636000,
+     "item": "Leica Q3 43 EU/US/CN バージョン Leica 買取金額 新品同様 ￥636,000 良品 ￥635,000 下取は10%",
+     "near_buyback": true
+    },
+    {
+     "price": 636000,
+     "item": "Leica Q3 43 EU/US/CN バージョン Leica 買取金額 新品同様 ￥636,000 良品 ￥635,000 下取は10%",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 1112000,
+     "item": "ライカ Q3 43 “Formula 1® Edition 19208 Leica 買取金額 新品同様 ￥1,112,000 良品 ￥1,0",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 1112000,
+     "item": "ライカ Q3 43 “Formula 1® Edition 19208 Leica 買取金額 新品同様 ￥1,112,000 良品 ￥1,0",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 921000,
+     "item": "ライカQ3 43モノクローム 19204 Leica 買取金額 新品同様 ￥921,000 良品 ￥872,000 下取は10%UP 新品同",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 921000,
+     "item": "ライカQ3 43モノクローム 19204 Leica 買取金額 新品同様 ￥921,000 良品 ￥872,000 下取は10%UP 新品同",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 841000,
+     "item": "ライカ Q3 メタルグレーペイント 19211 Leica 買取金額 新品同様 ￥841,000 良品 ￥840,000 下取は10%UP ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 841000,
+     "item": "ライカ Q3 メタルグレーペイント 19211 Leica 買取金額 新品同様 ￥841,000 良品 ￥840,000 下取は10%UP ",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 812000,
+     "item": "ライカ Q3 モノクローム 19201 Leica 買取金額 新品同様 ￥812,000 良品 ￥811,000 下取は10%UP 新品同様",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 812000,
+     "item": "ライカ Q3 モノクローム 19201 Leica 買取金額 新品同様 ￥812,000 良品 ￥811,000 下取は10%UP 新品同様",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 812000,
+     "item": "Leica Q3モノクローム EU/US/CN バージョン Leica 買取金額 新品同様 ￥812,000 良品 ￥811,000 下取は",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 812000,
+     "item": "Leica Q3モノクローム EU/US/CN バージョン Leica 買取金額 新品同様 ￥812,000 良品 ￥811,000 下取は",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 812000,
+     "item": "Leica Q3モノクローム EU/US/CN バージョン Leica 買取金額 新品同様 ￥812,000 良品 ￥811,000 下取は",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 668000,
+     "item": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥668,000 良品 ￥667,000 下取は10%UP 新品同様 ￥73",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 668000,
+     "item": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥668,000 良品 ￥667,000 下取は10%UP 新品同様 ￥73",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 636000,
+     "item": "Leica Q3 43 EU/US/CN バージョン Leica 買取金額 新品同様 ￥636,000 良品 ￥635,000 下取は10%",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 636000,
+     "item": "Leica Q3 43 EU/US/CN バージョン Leica 買取金額 新品同様 ￥636,000 良品 ￥635,000 下取は10%",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": false
+  },
+  {
+   "product_alias": "m11",
+   "status": "FAILED",
+   "price": 0,
+   "reason": "price_not_found",
+   "all_price_candidates": [
+    {
+     "price": 1161000,
+     "item": "ライカM11-P ハンマートーン 20255 Leica 買取金額 新品同様 ￥1,161,000 良品 ￥1,160,000 下取は10%",
+     "near_buyback": true
+    },
+    {
+     "price": 1161000,
+     "item": "ライカM11-P ハンマートーン 20255 Leica 買取金額 新品同様 ￥1,161,000 良品 ￥1,160,000 下取は10%",
+     "near_buyback": true
+    },
+    {
+     "price": 1161000,
+     "item": "ライカ M11-P Safari 20236 Leica 買取金額 新品同様 ￥1,161,000 良品 ￥1,160,000 下取は10%",
+     "near_buyback": true
+    },
+    {
+     "price": 1161000,
+     "item": "ライカ M11-P Safari 20236 Leica 買取金額 新品同様 ￥1,161,000 良品 ￥1,160,000 下取は10%",
+     "near_buyback": true
+    },
+    {
+     "price": 1161000,
+     "item": "ライカM11-P ハンマートーン 20254 EU/US/CN Leica 買取金額 新品同様 ￥1,161,000 良品 ￥1,160,0",
+     "near_buyback": true
+    },
+    {
+     "price": 1161000,
+     "item": "ライカM11-P ハンマートーン 20254 EU/US/CN Leica 買取金額 新品同様 ￥1,161,000 良品 ￥1,160,0",
+     "near_buyback": true
+    },
+    {
+     "price": 1009000,
+     "item": "ライカ M11 グロッシーブラック 20231 Leica 買取金額 新品同様 ￥1,009,000 良品 ￥1,008,000 下取は10",
+     "near_buyback": true
+    },
+    {
+     "price": 1009000,
+     "item": "ライカ M11 グロッシーブラック 20231 Leica 買取金額 新品同様 ￥1,009,000 良品 ￥1,008,000 下取は10",
+     "near_buyback": true
+    },
+    {
+     "price": 986000,
+     "item": "ライカ M11-P シルバー・クローム 20215 Leica 買取金額 新品同様 ￥986,000 良品 ￥985,000 下取は10%U",
+     "near_buyback": true
+    },
+    {
+     "price": 986000,
+     "item": "ライカ M11-P シルバー・クローム 20215 Leica 買取金額 新品同様 ￥986,000 良品 ￥985,000 下取は10%U",
+     "near_buyback": true
+    },
+    {
+     "price": 976000,
+     "item": "ライカ M11-P ブラック・ペイント 20212 Leica 買取金額 新品同様 ￥976,000 良品 ￥975,000 下取は10%U",
+     "near_buyback": true
+    },
+    {
+     "price": 976000,
+     "item": "ライカ M11-P ブラック・ペイント 20212 Leica 買取金額 新品同様 ￥976,000 良品 ￥975,000 下取は10%U",
+     "near_buyback": true
+    },
+    {
+     "price": 965000,
+     "item": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥965,000 良品 ￥964,000 下取は10%UP 新品同様",
+     "near_buyback": true
+    },
+    {
+     "price": 965000,
+     "item": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥965,000 良品 ￥964,000 下取は10%UP 新品同様",
+     "near_buyback": true
+    },
+    {
+     "price": 960000,
+     "item": "ライカ M11-P メタルグレーペイント 20072 Leica 買取金額 新品同様 ￥960,000 良品 ￥959,000 下取は10%",
+     "near_buyback": true
+    }
+   ],
+   "rejected_candidates": [
+    {
+     "price": 1161000,
+     "item": "ライカM11-P ハンマートーン 20255 Leica 買取金額 新品同様 ￥1,161,000 良品 ￥1,160,000 下取は10%",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 1161000,
+     "item": "ライカM11-P ハンマートーン 20255 Leica 買取金額 新品同様 ￥1,161,000 良品 ￥1,160,000 下取は10%",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 1161000,
+     "item": "ライカ M11-P Safari 20236 Leica 買取金額 新品同様 ￥1,161,000 良品 ￥1,160,000 下取は10%",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 1161000,
+     "item": "ライカ M11-P Safari 20236 Leica 買取金額 新品同様 ￥1,161,000 良品 ￥1,160,000 下取は10%",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 1161000,
+     "item": "ライカM11-P ハンマートーン 20254 EU/US/CN Leica 買取金額 新品同様 ￥1,161,000 良品 ￥1,160,0",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 1161000,
+     "item": "ライカM11-P ハンマートーン 20254 EU/US/CN Leica 買取金額 新品同様 ￥1,161,000 良品 ￥1,160,0",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 1009000,
+     "item": "ライカ M11 グロッシーブラック 20231 Leica 買取金額 新品同様 ￥1,009,000 良品 ￥1,008,000 下取は10",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 1009000,
+     "item": "ライカ M11 グロッシーブラック 20231 Leica 買取金額 新品同様 ￥1,009,000 良品 ￥1,008,000 下取は10",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 986000,
+     "item": "ライカ M11-P シルバー・クローム 20215 Leica 買取金額 新品同様 ￥986,000 良品 ￥985,000 下取は10%U",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 986000,
+     "item": "ライカ M11-P シルバー・クローム 20215 Leica 買取金額 新品同様 ￥986,000 良品 ￥985,000 下取は10%U",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 976000,
+     "item": "ライカ M11-P ブラック・ペイント 20212 Leica 買取金額 新品同様 ￥976,000 良品 ￥975,000 下取は10%U",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 976000,
+     "item": "ライカ M11-P ブラック・ペイント 20212 Leica 買取金額 新品同様 ￥976,000 良品 ￥975,000 下取は10%U",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 965000,
+     "item": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥965,000 良品 ￥964,000 下取は10%UP 新品同様",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 965000,
+     "item": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥965,000 良品 ￥964,000 下取は10%UP 新品同様",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    },
+    {
+     "price": 960000,
+     "item": "ライカ M11-P メタルグレーペイント 20072 Leica 買取金額 新品同様 ￥960,000 良品 ￥959,000 下取は10%",
+     "near_buyback": true,
+     "rejection_reason": "model_mismatch"
+    }
+   ],
+   "used_for_save": false
+  }
+ ]
+}

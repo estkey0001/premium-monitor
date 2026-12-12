@@ -101,31 +101,60 @@ GAME_SPECS = {
     "switch2_mk": {"code": "BEE-S-KB6PA", "forbid": ()},
     "ps5_pro":    {"code": "CFI-7100B01", "forbid": ("CFI-7000",)},
 }
-_GAME_ROW = re.compile(r"^(?P<name>.+?)\s*未使用品買取価格\s*(?P<new>[\d,]+)円")
+_GAME_NEW = re.compile(r"未使用品買取価格\s*(?P<new>[\d,]+)円")
+_GAME_NAME_END = re.compile(r"未使用品買取価格|中古買取価格|申込み")
+
+# 取得失敗の理由（ゲーム機）:
+#   product_not_listed … 対象型番の適格な商品行が無い（旧型番しか無い場合・別の商品の行しか無い場合を含む）
+#   price_not_found    … 対象型番は掲載されているが、未使用品の価格が読めない（価格欄の欠落・解析不能・中古だけ・金額の矛盾）
+GAME_NOT_LISTED = "product_not_listed"
+GAME_PRICE_UNREADABLE = "price_not_found"
 
 
 def parse_game_rows(html: str) -> list[dict]:
-    """ゲーム機の一覧の <tr> から「未使用品買取価格 N円」のある行だけを読む（中古価格だけの行は読まない）。"""
+    """ゲーム機の一覧の <tr> を読む。new は「未使用品買取価格 N円」（無ければ None。中古価格は new にしない）。"""
     from bs4 import BeautifulSoup
     out = []
     for tr in BeautifulSoup(html, "html.parser").find_all("tr"):
         text = " ".join(tr.get_text(" ", strip=True).split())
-        m = _GAME_ROW.match(text)
-        if m:
-            out.append({"name": m.group("name"), "new_unopened": int(m.group("new").replace(",", "")), "text": text})
+        m = _GAME_NEW.search(text)
+        end = _GAME_NAME_END.search(text)
+        out.append({"name": text[:end.start()].strip() if end else text, "new_unopened": int(m.group("new").replace(",", "")) if m else None,
+                    "has_used": "中古買取価格" in text, "text": text})
     return out
 
 
-def select_game_price(rows: list[dict], alias: str) -> Optional[dict]:
+def _code_re(code: str):
+    return re.compile(r"(?<![A-Za-z0-9-])" + re.escape(code) + r"(?![A-Za-z0-9])")
+
+
+def select_game_price(html_or_rows, alias: str) -> tuple[Optional[dict], str]:
+    """(採用する行 or None, 理由)。理由は "ok" / GAME_NOT_LISTED / GAME_PRICE_UNREADABLE。
+
+    対象型番の適格な行（型番があり、別の商品の印・付属品の語が無い行）の未使用品買取価格だけを採用する。中古価格しかない行・
+    価格欄が無い行・金額が範囲外の行からは採らず、適格な行どうしで価格が食い違うときも採らない。
+    """
     spec = GAME_SPECS.get(alias)
     if not spec:
-        return None
-    code = re.compile(r"(?<![A-Za-z0-9-])" + re.escape(spec["code"]) + r"(?![A-Za-z0-9])")
-    ok = [r for r in rows if code.search(r["name"]) and not any(f in r["name"] for f in spec["forbid"])
-          and not any(w in r["name"] for w in NOT_NEW_UNOPENED) and 10000 <= r["new_unopened"] <= 5_000_000]
-    if not ok or len({r["new_unopened"] for r in ok}) > 1:
-        return None
-    return ok[0]
+        return None, GAME_NOT_LISTED
+    code = _code_re(spec["code"])
+    rows = html_or_rows if isinstance(html_or_rows, list) else parse_game_rows(html_or_rows)
+    eligible = [r for r in rows if code.search(r["name"]) and not any(f in r["name"] for f in spec["forbid"])
+                and not any(w in r["name"] for w in NOT_NEW_UNOPENED)]
+    if not eligible:
+        if not isinstance(html_or_rows, list):
+            # 行の構造が無いページ（平文）に対象型番が書かれているときは、掲載はあるが読めない（掲載なしではない）
+            from bs4 import BeautifulSoup
+            soup = BeautifulSoup(html_or_rows, "html.parser")
+            for tr in soup.find_all("tr"):
+                tr.decompose()
+            if code.search(" ".join(soup.get_text(" ", strip=True).split())):
+                return None, GAME_PRICE_UNREADABLE
+        return None, GAME_NOT_LISTED
+    prices = [r["new_unopened"] for r in eligible]
+    if any(p is None or not (10000 <= p <= 5_000_000) for p in prices) or len(set(prices)) > 1:
+        return None, GAME_PRICE_UNREADABLE          # 価格欄の欠落・中古だけ・範囲外・矛盾
+    return eligible[0], "ok"
 
 
 class IosysCsvCollector(BaseCsvBuybackCollector):
@@ -147,10 +176,10 @@ class IosysCsvCollector(BaseCsvBuybackCollector):
             self.last_confidence = "high" if row["corroborated"] else "mid"   # 異なる版が2つ以上同額なら high、1つの版だけなら mid
             return row["new_unopened"]
         if product_alias in GAME_SPECS:
-            row = select_game_price(parse_game_rows(html), product_alias)
+            row, why = select_game_price(html, product_alias)
             if row:
                 self.last_confidence = "high"
                 return row["new_unopened"]
-            self.last_failure_reason = "product_not_listed"          # 型番と未使用品買取価格を確認できる行が無い
+            self.last_failure_reason = why            # product_not_listed（掲載なし）か price_not_found（掲載はあるが価格が読めない）
             return None
         return None  # URLスラッグ推測禁止のため汎用extract_priceも使わない

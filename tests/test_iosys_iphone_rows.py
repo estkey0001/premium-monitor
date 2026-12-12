@@ -166,7 +166,7 @@ def test_game_rows_adopted_only_with_model_code_and_new_unopened_price():
 def test_used_price_only_row_is_not_adopted():
     used_only = ("Nintendo Switch 2 日本語・国内専用 BEE-S-KB6CA", "中古買取価格 38,000円 ～ 27,000円")
     c = IosysCsvCollector()
-    assert c._parse_price(_tbl(used_only), "switch2", "") is None and c.last_failure_reason == "product_not_listed"
+    assert c._parse_price(_tbl(used_only), "switch2", "") is None and c.last_failure_reason == "price_not_found"
     # 未使用品の価格が別の商品の行にしか無いときも、中古だけの本体の行から価格を取らない
     assert c._parse_price(_tbl(used_only, NEW_SET), "switch2", "") is None
 
@@ -218,3 +218,60 @@ def test_conflicting_eligible_prices_are_not_adopted_including_same_variant_dupl
     # 採用対象でない版（SoftBank版・海外版）は、同額でも「複数の版が一致」に数えない
     got = select_iphone_price([_r("国内版", 166000), _r("SoftBank版", 166000), _r("海外版", 166000)], "PRO", "256GB")
     assert got["corroborated"] is False and got["variants_agreeing"] == ["国内版"]
+
+
+# ── ゲーム機の失敗理由: 掲載なし（product_not_listed）と、掲載はあるが価格が読めない（price_not_found）──────────
+
+def _fetch(monkeypatch, html, alias):
+    """通常の取得（fetch）を通して、返る価格と失敗理由を見る。通信はしない（取得済みの HTML を渡す）。"""
+    c = IosysCsvCollector()
+    monkeypatch.setattr(c, "_polite_fetch", lambda url: html)
+    got = c.fetch(alias, "x")
+    return (got or {}).get("buyback_price"), c.last_failure_reason
+
+
+OLD_PS5 = ("SONY PlayStation5 Pro 本体 CFI-7000B01 2TB", "未使用品買取価格 115,000円 中古買取価格 100,000円 ～ 70,000円")
+
+
+def test_failure_reasons_are_distinguished_and_no_wrong_price_is_returned(monkeypatch):
+    # 1) 旧型番しか無い: 現行型番の行が無い → 掲載なし
+    assert _fetch(monkeypatch, _tbl(OLD_PS5), "ps5_pro") == (None, "product_not_listed")
+    # 2) 現行型番の行はあるが、未使用品価格欄が読めない（欠落・解析不能）→ 価格取得失敗
+    missing = (NEW_PS5[0], "中古買取価格 100,000円 ～ 70,000円")                      # 未使用品の欄が無い
+    garbled = (NEW_PS5[0], "未使用品買取価格 お問い合わせ 中古買取価格 100,000円")        # 金額が読めない
+    empty = (NEW_PS5[0], "")                                                         # 価格欄が空
+    for row in (missing, garbled, empty):
+        assert _fetch(monkeypatch, _tbl(row), "ps5_pro") == (None, "price_not_found")
+    # 同じ型番の行で金額が矛盾する、価格欄のある行と無い行が混ざる → 価格取得失敗（どれも採らない）
+    assert _fetch(monkeypatch, _tbl(NEW_PS5, (NEW_PS5[0], "未使用品買取価格 118,000円")), "ps5_pro") == (None, "price_not_found")
+    assert _fetch(monkeypatch, _tbl(NEW_PS5, missing), "ps5_pro") == (None, "price_not_found")
+    # 3) 中古価格だけの行からは採用しない（中古の価格を未使用品の価格として返さない）
+    used_only = (NEW_BODY[0], "中古買取価格 38,000円 ～ 27,000円")
+    assert _fetch(monkeypatch, _tbl(used_only), "switch2") == (None, "price_not_found")
+    # 4) 対象でない商品の行しか無い（別の商品の価格が近くにある）→ 掲載なし。隣の価格は採らない
+    assert _fetch(monkeypatch, _tbl(NEW_SET), "switch2") == (None, "product_not_listed")
+    assert _fetch(monkeypatch, _tbl(NEW_BODY), "switch2_mk") == (None, "product_not_listed")
+    # 平文に型番だけがあるページ（行の構造なし）は、掲載なしではなく価格取得失敗
+    flat = "<p>PlayStation5 Pro CFI-7100B01 未使用品買取価格 120,000円</p>"
+    assert _fetch(monkeypatch, flat, "ps5_pro") == (None, "price_not_found")
+
+
+def test_normal_switch2_body_and_mario_kart_set_are_adopted_separately_through_fetch(monkeypatch):
+    both = _tbl(NEW_BODY, NEW_SET)
+    assert _fetch(monkeypatch, both, "switch2") == (41000, None)
+    assert _fetch(monkeypatch, both, "switch2_mk") == (43000, None)
+    assert _fetch(monkeypatch, _tbl(NEW_SET, NEW_BODY), "switch2") == (41000, None)     # 行の順が逆でも
+    assert _fetch(monkeypatch, GAME, "switch2") == (41000, None)                          # 実データの抜粋
+    assert _fetch(monkeypatch, GAME, "switch2_mk") == (43000, None)
+    assert _fetch(monkeypatch, GAME, "ps5_pro") == (None, "product_not_listed")           # 実データには旧型番だけ
+
+
+def test_not_listed_does_not_stop_following_products_but_unreadable_price_counts_as_a_failure():
+    from src.collectors import polite
+    cut = polite.ShopCutoff()
+    for _ in range(5):
+        cut.record("iosys", False, "product_not_listed")
+    assert not cut.is_cut("iosys")                              # 掲載なしは打ち切りに数えない
+    for _ in range(2):
+        cut.record("iosys", False, "price_not_found")
+    assert cut.is_cut("iosys") and cut.cut["iosys"]["reason"] == "price_not_found"   # 価格が読めない失敗は数える

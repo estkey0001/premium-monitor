@@ -356,6 +356,22 @@ def _select_camera_buyback(candidates: list, alias: str) -> dict:
                    matched_item=item_text[:140], used_for_save=True, condition=_cond)
     return out
 
+def _all_candidates_are_other_models(sel: dict) -> bool:
+    """買取の価格の候補が1つ以上あり、そのすべてが別の機種・版（model_mismatch）として退けられたか。
+
+    検索結果に「GR III HDF」「Q3 43」のような別の版しか無いとき、価格は読めている（読み取りの失敗ではない）。
+    探している機種は店に掲載が無い（product_not_listed）。price_not_found と混ぜると、店ごとの打ち切りの数に入り、
+    ほかの機種の取得まで止めてしまう。採用できた価格が無く、買取の文脈の候補が全部別の機種のときだけ True。
+    """
+    if not sel or sel.get("used_for_save"):
+        return False
+    near = [c for c in sel.get("all_price_candidates") or [] if c.get("near_buyback")]
+    if not near:
+        return False
+    rej = [c for c in sel.get("rejected_candidates") or [] if c.get("near_buyback")]
+    return len(rej) >= len(near) and all(c.get("rejection_reason") == "model_mismatch" for c in rej)
+
+
 # 対象買取店（shop_id, 表示名, 買取検索URLテンプレート {kw}=URLエンコード済キーワード）
 CAMERA_SHOPS = [
     # マップカメラ 買取検索（新品/新品同様の買取価格が掲載される検索ページ）
@@ -997,6 +1013,8 @@ def main() -> int:
                     _r = "site_blocked"
                 elif 0 < _size < 3000:
                     _r = "js_required" if _js else "empty_html"
+                elif _all_candidates_are_other_models(_sel):
+                    _r = "product_not_listed"      # 別の版しか載っていない（読み取りの失敗ではない）
                 else:
                     _r = "price_not_found"
                 results.append(_diag(alias, shop_id, "FAILED", 0, _r,

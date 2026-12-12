@@ -5667,12 +5667,18 @@ def _check_phase28_registration(root: Path | None = None) -> list[dict]:
         # dry-run は書かない（書く処理は「見込みだけ」で戻った後）・commit / push しない・CI から登録しない
         cli = (root / "src" / "cli.py").read_text(encoding="utf-8")
         for cmd, writer in (("register-product-candidate", "_rg.write_product("),
-                            ("register-event-candidate", "_rg.write_event(")):
+                            ("register-event-candidate", "_rg.write_events(")):
             i = cli.index(f'@cli.command("{cmd}")')
             j = cli.index("\n@cli.command(", i + 1) if "\n@cli.command(" in cli[i + 1:] else len(cli)
             body = cli[i:j]
             if not (0 < body.find("if not write:") < body.find(writer)) or "_registration_in_sync(" not in body:
                 bad.append(f"{cmd} が見込み（dry-run）の前に書く・main との照合なしに書く")
+        # 告知の候補を人が追加する CLI（add-event-candidate）も、dry-run のうちは台帳に書かない（書く処理は「見込みだけ」で戻った後）
+        i = cli.index('@cli.command("add-event-candidate")')
+        j = cli.index("\n@cli.command(", i + 1) if "\n@cli.command(" in cli[i + 1:] else len(cli)
+        body = cli[i:j]
+        if not (0 < body.find("if not write:") < body.find("_rg.write_announcement(")):
+            bad.append("add-event-candidate が見込み（dry-run）の前に台帳へ書く")
         reg = (root / "src" / "discovery" / "register.py").read_text(encoding="utf-8")
         k = cli.index('@cli.command("register-product-candidate")')
         for src_ in (reg, cli[k:cli.index("def _print_registration_followup", k)]):
@@ -5709,10 +5715,16 @@ def _check_phase28_registration(root: Path | None = None) -> list[dict]:
         ec = st.load(led / st.EVENT_FILE)["candidates"] if (led / st.EVENT_FILE).exists() else {}
         csvp = root / "data" / "tcg_verified_lotteries.csv"
         rows = list(_csv28.DictReader(csvp.open(encoding="utf-8"))) if csvp.exists() else []
-        keys = {f"{r.get('retailer')}|{r.get('source_url')}" for r in rows}
+        from src.discovery import register as _rg28
         for cid, r in ec.items():
-            if r.get("status") == st.REGISTERED and "|".join(str(r.get("registered_id") or "").split("|")[:2]) not in keys:
+            if r.get("status") != st.REGISTERED:
+                continue
+            ids28 = _rg28.registered_event_ids(r)
+            missing28 = [i for i in ids28 if not _rg28.registered_event_id_present(i, rows)]
+            if not ids28 or len(missing28) == len(ids28):
                 warn.append(f"登録済みの告知が手で確認した抽選に無い: {cid}")
+            elif missing28:
+                warn.append(f"登録済みの告知の商品の一部が手で確認した抽選に無い: {cid}（{len(missing28)}件）")
     except (OSError, ValueError) as exc:
         warn.append(f"正本・台帳を読めない: {exc}")
     return [{"level": "ok" if not bad else "error", "check": "discovery_registration",

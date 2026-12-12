@@ -38,11 +38,24 @@ PRODUCT_EVIDENCE = ("official_url", "part_numbers", "capacity", "official_price"
 # 手で確認した抽選の CSV に入れられる種類（先着・再販は CSV の種類に無いので登録しない）
 EVENT_KINDS = {"LOTTERY": "LOTTERY", "PREORDER": "PREORDER"}
 VERIFIED_BY = "operator（register-event-candidate。公式ページを人が確認）"
+# 人が手で追加できる告知: PCO の個別告知だけ（add-event-candidate）。ID は日付 8 桁（同じ日に複数あれば _2 など）
+PCO_SOURCE = "POKEMON_CENTER_ONLINE"
+PCO_NEWS_URL = re.compile(r"^https://www\.pokemoncenter-online\.com/news/\?id=\d{8}(?:_\d{1,2})?$")
+# 登録案で担当者が渡せる CSV の列（--spec のファイル）。渡さない列は空のまま（公式で確かめられない値を推測で入れない）
+SPEC_REQUIRED = ("product", "start", "end")
+SPEC_TIME_COLUMNS = ("winner_announcement_at", "purchase_start", "purchase_end")
+SPEC_BOOL_COLUMNS = ("membership_required", "app_required", "identity_verification_required",
+                     "purchase_history_required")
+SPEC_TEXT_COLUMNS = ("shipping_period", "retail_price", "eligibility", "payment_method_requirement", "entry_url",
+                     "retailer_name")
+SPEC_KEYS = frozenset(SPEC_REQUIRED + SPEC_TIME_COLUMNS + SPEC_BOOL_COLUMNS + SPEC_TEXT_COLUMNS)
+_TZ = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?\+09:00$")
 
 
 # 手元の承認で変わる項目（これ以外は対象の候補でも main と同じことを要求する。価格・部品番号が main で変わっていれば
 # 承認し直す）
-DECISION_FIELDS = ("status", "review", "decisions", "reviewed_at", "updated_at", "approved_product_id")
+DECISION_FIELDS = ("status", "review", "decisions", "reviewed_at", "updated_at", "approved_product_id",
+                   "registered_at", "registered_to", "registered_id", "registered_ids")
 
 
 def ledgers_match_except(main: dict, local: dict, candidate_id: str) -> bool:
@@ -250,13 +263,53 @@ def monitoring_impact(entry: dict) -> list[str]:
 
 # ---- イベント（TCG の告知 → 手で確認した抽選の CSV）----
 
+def check_spec_extra(extra: dict | None) -> tuple[dict, list[str]]:
+    """登録案の任意の列（結果発表・購入期間・応募枠・支払い条件など）を確かめる。渡された値だけを通し、推測で補わない。"""
+    from src.tcg.models import parse_dt
+    from src.tcg.lottery import manual
+    out: dict = {}
+    errs: list[str] = []
+    for k, v in (extra or {}).items():
+        if k in SPEC_REQUIRED:
+            continue
+        if k not in SPEC_KEYS:
+            errs.append(f"unknown_field:{k}")
+            continue
+        if not isinstance(v, str):
+            errs.append(f"not_text:{k}")
+            continue
+        v = v.strip()
+        if not v:
+            continue                                                # 空は空のまま（値が確かめられなかった）
+        if k in SPEC_TIME_COLUMNS and (not _TZ.match(v) or parse_dt(v) is None):
+            errs.append(f"time_required_iso8601_jst:{k}")
+        elif k in SPEC_BOOL_COLUMNS and v not in ("true", "false"):
+            errs.append(f"bool_required_true_false:{k}")
+        elif k == "retail_price" and not v.replace(",", "").isdigit():
+            errs.append("retail_price_not_number")
+        elif k == "entry_url" and not manual.is_official_url(v):
+            errs.append("entry_url_not_official")
+        elif "\n" in v or "\r" in v:
+            errs.append(f"single_line_required:{k}")
+        else:
+            out[k] = v
+    if out.get("purchase_start") and out.get("purchase_end") and parse_dt(out["purchase_end"]) < parse_dt(out["purchase_start"]):
+        errs.append("purchase_end_before_purchase_start")
+    return out, errs
+
+
 def plan_event(rec: dict, csv_text: str, *, product: str, start: str, end: str, official_page_checked: bool,
-               now: datetime, existing_events=()) -> dict:
-    """承認済みの告知の候補から、運営者が確かめた日程で CSV に足す1行を作る（書かない）。"""
+               now: datetime, existing_events=(), extra: dict | None = None) -> dict:
+    """承認済みの告知の候補から、運営者が確かめた日程で CSV に足す1行を作る（書かない）。
+
+    同じ告知から別の商品を足すとき（候補が REGISTERED のまま・登録先が手動の CSV）も、承認の記録が残っていれば受け付ける。
+    extra は応募枠・支払い条件・購入期間などの任意の列（渡された値だけ。check_spec_extra で確かめる）。
+    """
     from src.tcg.lottery import manual
     from src.tcg.models import TCG_TYPES, parse_dt
     errors: list[str] = []
-    if rec.get("status") != st.APPROVED:
+    further = rec.get("status") == st.REGISTERED and rec.get("registered_to") == EVENT_TARGET   # 同じ告知の2商品目以降
+    if rec.get("status") != st.APPROVED and not further:
         errors.append(f"not_approved:{rec.get('status')}")
     elif not (_approval_ok(rec, "schedule") and _approval_ok(rec, "official_url")):
         errors.append("approval_without_schedule_check")          # 日程と公式の URL を確かめた記録が要る
@@ -291,20 +344,24 @@ def plan_event(rec: dict, csv_text: str, *, product: str, start: str, end: str, 
     header = next(csv.reader(io.StringIO(csv_text)), None) or list(manual.CSV_COLUMNS)
     retailer = str(rec.get("source") or "").upper()
     row = {c: "" for c in header}
+    extra_clean, extra_errs = check_spec_extra(extra)
+    errors.extend(extra_errs)
+    row.update({k: v for k, v in extra_clean.items() if k in row})
     row.update({"tcg": tcg, "product": str(product or "").strip(), "retailer": retailer, "event_type": kind or "",
                 "store_specific": "false", "application_start": start or "", "application_end": end or "",
                 "human_confirmed": "true", "source_url": url, "verified_at": now.isoformat(timespec="seconds"),
                 "verified_by": VERIFIED_BY,
                 "notes": f"発見の候補 {rec.get('candidate_id')} から登録。日程は運営者が公式ページで確かめた値"})
-    # 同じ抽選: 同じ店・同じ開始（分まで）で、同じ告知の URL か、正規化した商品名が同じ（表記の揺れで重ねない）。
+    # 同じ抽選: 同じ店・同じ商品（正規化した商品名）で、同じ告知の URL か同じ開始（分まで）。表記の揺れで重ねない。
+    # 同じ告知・同じ開始でも商品が違えば別の抽選（1つの告知に複数の商品が載る）。
     # 自動で集めた抽選（exports/tcg/lotteries.json の items）とも比べる
     from src.tcg.lottery.schema import product_key
     pk, s16 = product_key(row["product"]), row["application_start"][:16]
     for r in list(rows) + [{"retailer": e.get("retailer"), "source_url": e.get("source_url"),
                              "product": e.get("product_name"), "application_start": e.get("application_start")}
                             for e in existing_events or () if isinstance(e, dict)]:
-        if str(r.get("retailer") or "").upper() == retailer and str(r.get("application_start") or "")[:16] == s16 \
-                and (r.get("source_url") == url or product_key(str(r.get("product") or "")) == pk):
+        if str(r.get("retailer") or "").upper() == retailer and product_key(str(r.get("product") or "")) == pk \
+                and (r.get("source_url") == url or str(r.get("application_start") or "")[:16] == s16):
             errors.append("duplicate_event")
             break
     if not errors:
@@ -321,7 +378,7 @@ def plan_event(rec: dict, csv_text: str, *, product: str, start: str, end: str, 
         base = hb.getvalue()
     new_text = base + buf.getvalue()
     return {"candidate_id": rec.get("candidate_id"), "row": row, "errors": errors, "target": EVENT_TARGET,
-            "registered_id": f"{retailer}|{url}|{row['application_start']}",
+            "registered_id": f"{retailer}|{url}|{row['application_start']}|{pk}",
             "new_text": "" if errors else new_text,
             "diff": "" if errors else "".join(difflib.unified_diff(
                 csv_text.splitlines(keepends=True), new_text.splitlines(keepends=True),
@@ -341,3 +398,219 @@ def write_event(path: Path, old_text: str, plan: dict) -> None:
     if (Path(path).read_text(encoding="utf-8") if Path(path).exists() else "") != old_text:
         raise ValueError("csv_changed_since_plan")
     write_text_atomic(path, plan["new_text"])
+
+
+# ---- 告知の候補を人が手で追加する（add-event-candidate）----
+
+def plan_announcement(url: str, title: str, store: dict, *, now: datetime, kind: str = "LOTTERY") -> dict:
+    """PCO の公式の個別告知を、告知の候補（ANNOUNCEMENT_REVIEW_REQUIRED）として台帳に足す見込みを作る（書かない）。
+
+    - 対象は https://www.pokemoncenter-online.com/news/?id=<ID> だけ。日程・商品は入れない（承認・登録は既存の手順）
+    - ID は発見エンジンと同じ式（同じ告知は同じ ID）。台帳に既にあれば何も変えない（承認・却下・登録の状態を上書きしない）
+    """
+    from .tcg import announcement_candidate_id
+    errors: list[str] = []
+    url = str(url or "").strip()
+    title = " ".join(str(title or "").split())
+    if not PCO_NEWS_URL.match(url):
+        errors.append("url_not_pco_news")                          # クエリ・フラグメント・別のホストは受け付けない
+    if not title:
+        errors.append("title_required")
+    elif len(title) > 200:
+        errors.append("title_too_long")
+    if kind not in EVENT_KINDS:
+        errors.append(f"unsupported_event_kind:{kind}")
+    cid = announcement_candidate_id(PCO_SOURCE, url, kind) if not errors else ""
+    existing = (store.get("candidates") or {}).get(cid) if cid else None
+    if cid and existing is None:
+        # 同じ公式の告知 URL は種類（LOTTERY / PREORDER）が違っても同じ告知。既存の候補があればそれを返す（増やさない）
+        same = find_announcement_by_url(store, url)
+        if same:
+            cid, existing = same
+    record = None
+    if not errors and existing is None:
+        record = {"source": PCO_SOURCE, "kind": kind, "tcg": "POKEMON", "title": title, "official_url": url,
+                  "published_at": "", "product_code": "", "product_mapping": "unmapped",
+                  "application_start": None, "application_end": None, "event_status": "",
+                  "missing_fields": ["application_start", "application_end"], "candidate_id": cid,
+                  "status": st.ANNOUNCEMENT_REVIEW_REQUIRED, "reasons": ["added_by_operator"],
+                  "discovered_via": "operator_add", "discovered_at": now.isoformat(timespec="seconds"),
+                  "last_seen_on": now.strftime("%Y-%m-%d"), "updated_at": now.isoformat(timespec="seconds")}
+    return {"candidate_id": cid, "errors": errors, "record": record,
+            "action": "exists" if existing is not None else ("add" if record else "none"),
+            "existing_status": (existing or {}).get("status")}
+
+
+def find_announcement_by_url(store: dict, url: str) -> tuple[str, dict] | None:
+    """台帳に、同じ PCO の個別告知 URL を持つ候補があれば (ID, 候補)。種類は問わない（自動発見と同じ判定）。"""
+    from .tcg import find_pco_announcement
+    return find_pco_announcement(store.get("candidates") or {}, PCO_SOURCE, url)
+
+
+def write_announcement(path: Path, plan: dict) -> bool:
+    """台帳に告知の候補を足す。既にあれば何もしない（False）。足したら True。台帳はファイル経由で置き換える。"""
+    if plan["errors"] or plan["record"] is None:
+        return False
+    store = st.load(path)
+    if plan["candidate_id"] in store["candidates"] or find_announcement_by_url(store, plan["record"]["official_url"]):
+        return False                                              # 計画の後に別で入った（種類違いも）: 上書きしない
+    store["candidates"][plan["candidate_id"]] = plan["record"]
+    st.save(path, store)
+    return True
+
+
+# ---- 同じ告知の複数の商品をまとめて登録する ----
+
+def plan_events(rec: dict, csv_text: str, items: list[dict], *, official_page_checked: bool, now: datetime,
+                existing_events=()) -> dict:
+    """同じ告知の複数の商品の登録案を作る（書かない）。全件を検証し、1件でも誤りがあれば何も確定できない。
+
+    items は {product, start, end, <任意の列>...}。前の商品の行を足した CSV に次の商品を重ねて検証するので、
+    同じ依頼の中の同一商品の重複も止まる。errors は「商品名: 理由」。
+    """
+    errors: list[str] = []
+    if not items:
+        errors.append("no_items")
+    plans: list[dict] = []
+    text = csv_text
+    seen: set[str] = set()
+    from src.tcg.lottery.schema import product_key
+    for i, it in enumerate(items or [], start=1):
+        if not isinstance(it, dict):                                   # 商品名を参照する前に型を確かめる
+            errors.append(f"{i}件目: item_not_object")
+            continue
+        label = f"{i}件目 {str(it.get('product') or '').strip() or '（商品名なし）'}"
+        missing = [k for k in SPEC_REQUIRED if not str(it.get(k) or "").strip()]
+        if missing:
+            errors.append(f"{label}: missing_field:{','.join(missing)}")
+            continue
+        extra = {k: v for k, v in it.items() if k not in SPEC_REQUIRED}
+        pl = plan_event(rec, text, product=it["product"], start=it["start"], end=it["end"],
+                        official_page_checked=official_page_checked, now=now, existing_events=existing_events,
+                        extra=extra)
+        if pl["errors"]:
+            errors.extend(f"{label}: {e}" for e in pl["errors"])
+            continue
+        if pl["registered_id"] in seen:
+            errors.append(f"{label}: duplicate_in_request")
+            continue
+        seen.add(pl["registered_id"])
+        plans.append(pl)
+        text = pl["new_text"]
+    new_text = "" if errors else text
+    return {"candidate_id": rec.get("candidate_id"), "plans": plans if not errors else [], "errors": errors,
+            "target": EVENT_TARGET, "registered_ids": [] if errors else [p["registered_id"] for p in plans],
+            "new_text": new_text,
+            "diff": "" if errors else "".join(difflib.unified_diff(
+                csv_text.splitlines(keepends=True), new_text.splitlines(keepends=True),
+                fromfile=f"a/{EVENT_TARGET}", tofile=f"b/{EVENT_TARGET}"))}
+
+
+def write_events(path: Path, old_text: str, plan: dict) -> None:
+    """複数の商品を1回の置き換えで書く（全部書けるか、何も書かないか）。既存の行は変えない。"""
+    from src.tcg.lottery import manual
+    from src.utils.atomic_write import write_text_atomic
+    if plan["errors"] or not plan["new_text"]:
+        raise ValueError("plan_has_errors")
+    n = len(plan["registered_ids"])
+    new = list(csv.DictReader(io.StringIO(plan["new_text"])))
+    old = list(csv.DictReader(io.StringIO(old_text)))
+    if n < 1 or len(new) != len(old) + n or new[:-n] != old:
+        raise ValueError("existing_rows_changed")
+    for r in new[-n:]:
+        _ev, err = manual._row_to_event(r)
+        if err:
+            raise ValueError(f"row_invalid:{err}")
+    if (Path(path).read_text(encoding="utf-8") if Path(path).exists() else "") != old_text:
+        raise ValueError("csv_changed_since_plan")
+    write_text_atomic(path, plan["new_text"])
+
+
+# ---- 登録した告知と手で確認した抽選の CSV の照らし合わせ（商品ごと）----
+
+def registered_event_id_present(registered_id: str, rows: list[dict]) -> bool:
+    """登録 ID（店|URL|開始|商品キー）に対応する行が CSV にあるか。
+
+    商品キーのある新しい形は「店・URL・商品」で照らす（開始日時の訂正で外れない）。商品キーの無い従来の形
+    （店|URL|開始）は、従来どおり「店|URL」だけで照らす。
+    """
+    from src.tcg.lottery.schema import product_key
+    parts = str(registered_id or "").split("|")
+    key = "|".join(parts[:2])
+    if len(parts) >= 4 and parts[3]:
+        return any(f"{r.get('retailer')}|{r.get('source_url')}" == key and product_key(str(r.get("product") or "")) == parts[3]
+                   for r in rows)
+    return any(f"{r.get('retailer')}|{r.get('source_url')}" == key for r in rows)
+
+
+def read_manual_rows(path: Path) -> tuple[list[dict] | None, str]:
+    """手で確認した抽選の CSV を、台帳の照合用に読む。(行, 状態) を返す。
+
+    状態: ok（正常。ヘッダだけの0件も ok で行は []）／missing（ファイルが無い）／unreadable（読めない・文字コード不正）／
+    invalid（必須の列が無い・列数が合わない行がある）。ok 以外は行を None にし、照合で登録状態を変えない。
+    """
+    from src.tcg.lottery import manual
+    path = Path(path)
+    if not path.exists():
+        return None, "missing"
+    try:
+        with path.open(encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f, strict=True)         # 引用符が閉じていない行は csv.Error にする
+            fields = reader.fieldnames
+            rows = list(reader)
+    except (OSError, UnicodeError, csv.Error):
+        return None, "unreadable"
+    if not fields or any(c not in fields for c in manual.REQUIRED_COLUMNS):
+        return None, "invalid"
+    if any(None in r or any(v is None for v in r.values()) for r in rows):
+        return None, "invalid"                                    # 列が多い・少ない行
+    return rows, "ok"
+
+
+def registered_event_ids(rec: dict) -> list[str]:
+    return list(rec.get("registered_ids") or ([rec["registered_id"]] if rec.get("registered_id") else []))
+
+
+def reconcile_event_registrations(store: dict, rows: list[dict] | None, *, now: datetime, reopen_status: str) -> dict:
+    """登録済み（REGISTERED）の告知を CSV と商品ごとに照らし合わせる。
+
+    - 登録した商品が1つでも CSV に残る: 登録済みのまま。外れた商品の登録 ID だけを取り除く（残りの商品はそのまま。
+      取り除いた商品は、あとで同じ候補から登録し直せる）
+    - 登録した商品がすべて CSV から無くなった: 確認待ち（reopen_status）に戻し、登録の記録を消す（承認し直しが要る）
+    rows は read_manual_rows が ok のときの行（正常に読めたヘッダだけの CSV は [] で、すべて外れた扱い）。
+    CSV が無い・読めない・形式不正のとき（rows が None）は何もしない。戻した件数・取り除いた件数を返す。
+    """
+    out = {"reopened": 0, "pruned": 0}
+    if rows is None:
+        return out
+    at = now.isoformat(timespec="seconds")
+    for rec in store["candidates"].values():
+        if rec.get("status") != st.REGISTERED:
+            continue
+        ids = registered_event_ids(rec)
+        keep = [i for i in ids if registered_event_id_present(i, rows)]
+        gone = [i for i in ids if i not in keep]
+        if not gone and keep:
+            continue
+        if not keep:
+            rec["status"] = reopen_status
+            for k in ("registered_id", "registered_ids", "registered_at", "registered_to"):
+                rec.pop(k, None)
+            rec["reasons"] = sorted(set(rec.get("reasons") or []) | {"registered_not_in_canonical"})
+            rec.setdefault("decisions", []).append({"at": at, "decision": reopen_status, "reason": "",
+                                                    "evidence_checked": [], "note": "registered_not_in_canonical",
+                                                    "removed": gone})
+            rec["updated_at"] = at
+            out["reopened"] += 1
+        else:
+            rec["registered_id"] = keep[0]
+            if len(keep) > 1:
+                rec["registered_ids"] = keep
+            else:
+                rec.pop("registered_ids", None)
+            rec.setdefault("decisions", []).append({"at": at, "decision": st.REGISTERED, "reason": "",
+                                                    "evidence_checked": [], "note": "registered_product_removed",
+                                                    "removed": gone})
+            rec["updated_at"] = at
+            out["pruned"] += 1
+    return out

@@ -963,26 +963,103 @@ def register_product_candidate(candidate_id, dry_run, confirm):
     _print_registration_followup([_rg.PRODUCT_TARGET, f"exports/discovery/{_st.PRODUCT_FILE}"], plan["product_id"])
 
 
+def _event_now():
+    """告知の候補の追加・登録の「今」（JST）。テストで固定できるようにここに集める。"""
+    from datetime import datetime as _dt
+    from src.tcg.models import JST as _JST
+    return _dt.now(tz=_JST)
+
+
+@cli.command("add-event-candidate")
+@click.option("--url", required=True, help="ポケモンセンターオンラインの公式の個別告知 URL（https://www.pokemoncenter-online.com/news/?id=<ID>）")
+@click.option("--title", required=True, help="告知のタイトル（公式ページに書かれたとおり）")
+@click.option("--kind", default="LOTTERY", type=click.Choice(("LOTTERY", "PREORDER")), show_default=True)
+@click.option("--dry-run", "dry_run", is_flag=True, help="見込みだけ表示する（既定）")
+@click.option("--confirm", is_flag=True, help="告知の候補の台帳（exports/discovery/event_candidates.json）に書く。commit / push はしない")
+def add_event_candidate(url, title, kind, dry_run, confirm):
+    """PCO の公式の告知を、人が告知の候補の台帳に追加する（発見エンジンが見つけられなかった告知のため）。
+
+    入れるのは URL とタイトルだけ（確認待ち）。日程・商品は入れず、承認（approve-event-candidate）と登録
+    （register-event-candidate）は既存の手順で行う。台帳にある告知は何も変えない。既定は dry-run。
+    """
+    from src.discovery import register as _rg
+    from src.discovery import store as _st
+    write = _registration_mode(dry_run, confirm)
+    now = _event_now()
+    led = _discovery_dir() / _st.EVENT_FILE
+    plan = _rg.plan_announcement(url, title, _st.load(led), now=now, kind=kind)
+    if plan["errors"]:
+        click.echo(f"  中止: {','.join(plan['errors'])}（台帳は変えていません）", err=True)
+        raise SystemExit(1)
+    cid = plan["candidate_id"]
+    if plan["action"] == "exists":
+        click.echo(f"  この告知はすでに台帳にあります: {cid}（状態 {plan['existing_status']}）。何も変えていません。")
+        return
+    click.echo(f"  追加する候補: {cid}  {title}")
+    click.echo(f"    {url}（{plan['record']['status']}。日程・商品は未入力。受付中には数えません）")
+    if not write:
+        click.echo("  （見込みだけ表示しました。台帳に書くときは --confirm を付けて再実行してください）")
+        return
+    try:
+        added = _rg.write_announcement(led, plan)
+    except (OSError, ValueError, TypeError) as e:
+        click.echo(f"  中止: {e}（台帳は元のままです）", err=True)
+        raise SystemExit(1)
+    if not added:
+        click.echo("  すでに台帳にあるため何も変えていません。")
+        return
+    click.echo("  台帳に追加しました（commit / push はしていません）。次の手順:")
+    click.echo("    1. 公式ページで日程・商品を確かめる")
+    click.echo(f"    2. python -m src.cli approve-event-candidate --candidate-id {cid} --checked schedule --checked official_url")
+    click.echo(f"    3. python -m src.cli register-event-candidate --candidate-id {cid} --spec <登録案.json> --official-page-checked"
+               "（まず dry-run。確定は --confirm）")
+
+
+def _load_event_spec(path: str) -> list[dict]:
+    """--spec の JSON（{"items": [...]} または配列）を読む。読めなければ止める。"""
+    import json as _json
+    try:
+        data = _json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        click.echo(f"  中止: --spec を読めません（{e}）", err=True)
+        raise SystemExit(1)
+    items = data.get("items") if isinstance(data, dict) else data
+    if not isinstance(items, list):
+        click.echo("  中止: --spec は {\"items\": [...]} か配列の JSON にしてください", err=True)
+        raise SystemExit(1)
+    return items
+
+
 @cli.command("register-event-candidate")
 @click.option("--candidate-id", required=True)
-@click.option("--product", required=True, help="公式ページに書かれた商品名（運営者が確かめた値）")
-@click.option("--start", "start", required=True, help="受付開始（公式ページで確かめた値。ISO8601・時差つき）")
-@click.option("--end", "end", required=True, help="受付終了（公式ページで確かめた値。ISO8601・時差つき）")
+@click.option("--product", default=None, help="公式ページに書かれた商品名（運営者が確かめた値）。1商品だけを登録するとき")
+@click.option("--start", "start", default=None, help="受付開始（公式ページで確かめた値。ISO8601・時差つき）")
+@click.option("--end", "end", default=None, help="受付終了（公式ページで確かめた値。ISO8601・時差つき）")
+@click.option("--spec", "spec", default=None, type=click.Path(dir_okay=False),
+              help="同じ告知の複数の商品の登録案（JSON）。全件を検証してから1回で書く。--product / --start / --end とは併用しない")
 @click.option("--official-page-checked", is_flag=True, help="公式ページで日程を人が確かめた（無ければ登録しない）")
 @click.option("--dry-run", "dry_run", is_flag=True, help="見込みだけ表示する（既定）")
 @click.option("--confirm", is_flag=True, help="手で確認した抽選の CSV に書く。commit / push はしない")
-def register_event_candidate(candidate_id, product, start, end, official_page_checked, dry_run, confirm):
+def register_event_candidate(candidate_id, product, start, end, spec, official_page_checked, dry_run, confirm):
     """承認済みの TCG の告知を、運営者が確かめた日程で手で確認した抽選（data/tcg_verified_lotteries.csv）に登録する。
 
-    日程は推測しない（渡された値だけ）。先着・再販は CSV の種類に無いので登録しない。既定は dry-run。
+    1商品は --product / --start / --end、同じ告知の複数の商品は --spec（JSON）。日程は推測しない（渡された値だけ）。
+    先着・再販は CSV の種類に無いので登録しない。複数の商品は全件を検証してから1回で書く（一部だけ書かない）。
+    既定は dry-run。
     """
-    from datetime import datetime as _dt
     from src.discovery import register as _rg
     from src.discovery import store as _st
     from src.tcg.lottery import manual as _manual
-    from src.tcg.models import JST as _JST
     write = _registration_mode(dry_run, confirm)
-    now = _dt.now(tz=_JST)
+    single = [product, start, end]
+    if spec and any(v is not None for v in single):
+        click.echo("  中止: --spec と --product / --start / --end は同時に使えません", err=True)
+        raise SystemExit(1)
+    if not spec and any(v is None for v in single):
+        click.echo("  中止: --product・--start・--end をそろえるか、--spec を指定してください", err=True)
+        raise SystemExit(1)
+    items = _load_event_spec(spec) if spec else [{"product": product, "start": start, "end": end}]
+    now = _event_now()
     led = _discovery_dir() / _st.EVENT_FILE
     store = _st.load(led)
     rec = store["candidates"].get(candidate_id)
@@ -997,16 +1074,18 @@ def register_event_candidate(candidate_id, product, start, end, official_page_ch
         collected = collected.get("items") or []
     except (OSError, ValueError, AttributeError):
         collected = []
-    plan = _rg.plan_event(rec, old, product=product, start=start, end=end,
-                          official_page_checked=official_page_checked, now=now, existing_events=collected)
-    click.echo(f"  候補: {candidate_id} {rec.get('title')}（{rec.get('status')}）")
+    plan = _rg.plan_events(rec, old, items, official_page_checked=official_page_checked, now=now,
+                           existing_events=collected)
+    click.echo(f"  候補: {candidate_id} {rec.get('title')}（{rec.get('status')}）  登録案: {len(items)}件")
     if plan["errors"]:
-        click.echo(f"  中止: {','.join(plan['errors'])}（CSV・台帳とも変えていません）", err=True)
+        for e in plan["errors"]:
+            click.echo(f"  中止: {e}", err=True)
+        click.echo("  （CSV・台帳とも変えていません。1件でも誤りがあるので、どの商品も登録していません）", err=True)
         raise SystemExit(1)
     click.echo("  CSV の差分:")
     click.echo(plan["diff"])
     from src.tcg.models import parse_dt as _pdt
-    if (_pdt(start) or now) <= now:
+    if any((_pdt(i["start"]) or now) <= now for i in items):
         click.echo("  注意: 受付はもう始まっています。登録すると直後から受付中・公式確認済みとして LP に出ます"
                    "（日程を公式ページでもう一度確かめてから --confirm）。")
     click.echo("  受付中かどうかは、この日程と今の時刻から決まります（登録で受付中にはしません）。外部には送信しません"
@@ -1019,13 +1098,15 @@ def register_event_candidate(candidate_id, product, start, end, official_page_ch
         click.echo(f"  中止: {why}", err=True)
         raise SystemExit(1)
     try:
-        _rg.write_event(path, old, plan)
+        _rg.write_events(path, old, plan)
     except (OSError, ValueError) as e:
         click.echo(f"  中止: {e}（CSV は元のままです）", err=True)
         raise SystemExit(1)
-    _st.mark_registered(store, candidate_id, now=now, target=_rg.EVENT_TARGET, registered_id=plan["registered_id"])
+    for rid in plan["registered_ids"]:
+        _st.mark_registered(store, candidate_id, now=now, target=_rg.EVENT_TARGET, registered_id=rid)
     _save_ledger_or_restore(led, store, path, old)
-    _print_registration_followup([_rg.EVENT_TARGET, f"exports/discovery/{_st.EVENT_FILE}"], plan["registered_id"])
+    _print_registration_followup([_rg.EVENT_TARGET, f"exports/discovery/{_st.EVENT_FILE}"],
+                                 " / ".join(plan["registered_ids"]))
 
 
 def _save_ledger_or_restore(led, store, target, old_text) -> None:
@@ -1246,17 +1327,20 @@ def _reconcile_registered(out: Path, pcs: dict, evs: dict, now) -> dict:
     from src.discovery import store as _st
     from src.tcg.lottery import manual as _manual
     ids = {str(p.get("id")) for p in (_load_yaml("products.yaml") or {}).get("products") or [] if isinstance(p, dict)}
-    rows = list(_csv.DictReader(_manual.MANUAL_CSV.open(encoding="utf-8"))) if _manual.MANUAL_CSV.exists() else []
-    # 告知は店と URL で照らし合わせる（延期で CSV の開始日時を直しても確認待ちに戻さない）
-    keys = {f"{r.get('retailer')}|{r.get('source_url')}" for r in rows}
+    from src.discovery import register as _rg0
+    # 無い・読めない・形式不正の CSV は rows=None（登録状態を変えない）。正常なヘッダだけの CSV は []（全部外れた）
+    rows, _csv_state = _rg0.read_manual_rows(_manual.MANUAL_CSV)
+    # 告知は店・URL・商品で照らし合わせる（延期で CSV の開始日時を直しても確認待ちに戻さない。同じ告知の商品が一部だけ
+    # 外れたら、残りの商品は登録済みのまま。すべて外れたら確認待ちに戻す）
+    from src.discovery import register as _rg
     n_p = _st.reconcile_registered(pcs, ids, now=now, reopen_status=_st.PENDING_REVIEW)
-    n_e = _st.reconcile_registered(evs, keys, now=now, reopen_status=_st.ANNOUNCEMENT_REVIEW_REQUIRED,
-                                   key=lambda r: "|".join(str(r.get("registered_id") or "").split("|")[:2])) if rows else 0
+    ev = _rg.reconcile_event_registrations(evs, rows, now=now, reopen_status=_st.ANNOUNCEMENT_REVIEW_REQUIRED)
+    n_e = ev["reopened"]
     if n_p:
         _st.save(out / _st.PRODUCT_FILE, pcs)
-    if n_e:
+    if n_e or ev["pruned"]:
         _st.save(out / _st.EVENT_FILE, evs)
-    return {"products": n_p, "events": n_e}
+    return {"products": n_p, "events": n_e, "events_pruned": ev["pruned"]}
 
 
 # ---- Phase 5: 自動巡回 ----

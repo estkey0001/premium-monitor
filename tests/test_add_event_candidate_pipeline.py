@@ -364,3 +364,28 @@ def test_reconcile_function_distinguishes_none_from_empty_list():
     assert rg.reconcile_event_registrations(s, [], now=now, reopen_status=st.ANNOUNCEMENT_REVIEW_REQUIRED) \
         == {"reopened": 1, "pruned": 0}                                   # []: 正常な0件。戻す
     assert s["candidates"]["tcg-ann-x"]["status"] == st.ANNOUNCEMENT_REVIEW_REQUIRED
+
+
+def test_unclosed_quote_csv_is_an_error_and_keeps_registration(env):
+    """途中の行の引用符が閉じておらず、後ろの商品行が巻き込まれる CSV は読み取り失敗にし、台帳を変えない。"""
+    cli, led, csvp, spec, _clock = env
+    cid = register_one_product_only_in_csv(cli, led, csvp, spec)
+    good = csvp.read_text(encoding="utf-8")
+    header, row = good.split("\n", 1)
+    broken = header + '\n' + 'POKEMON,別の商品,OTHER,,,,,,,,,,,,,,"引用符が閉じていないメモ,,,,,,,,,,,,\n' + row
+    csvp.write_text(broken, encoding="utf-8")
+    # 従来の緩い読み方だと、登録した商品行は前の行の一部に巻き込まれて消える（= 誤って確認待ちに戻る）
+    loose = list(csv.DictReader(io.StringIO(broken)))
+    assert not any(r.get("product") == BOX for r in loose)
+    rows, state = rg.read_manual_rows(csvp)
+    assert rows is None and state == "unreadable"
+    before = (led / st.EVENT_FILE).read_bytes()
+    assert reconcile(cli, led) == {"products": 0, "events": 0, "events_pruned": 0}
+    assert (led / st.EVENT_FILE).read_bytes() == before                  # 登録ID・状態・履歴とも無変更
+    rec = reload_and_save(led)[cid]
+    assert rec["status"] == st.REGISTERED and rec["registered_id"] and not any(
+        d.get("note") == "registered_not_in_canonical" for d in rec["decisions"])
+    # 正常なヘッダだけの CSV では、確認待ちに戻る（読み取り失敗との区別）
+    csvp.write_text(HEADER, encoding="utf-8")
+    assert reconcile(cli, led)["events"] == 1
+    assert reload_and_save(led)[cid]["status"] == st.ANNOUNCEMENT_REVIEW_REQUIRED

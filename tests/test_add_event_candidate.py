@@ -518,3 +518,67 @@ def test_non_object_spec_item_is_rejected_with_its_number_and_nothing_changes(en
     # dry-run でも同じ番号で止まる
     r = register(cli, cid, p)
     assert r.exit_code == 1 and "2件目" in r.output and "item_not_object" in r.output
+
+
+# ── 監査の指摘（PR #6 2回目）: 手動追加と自動発見で、PCO の同じ個別告知を1候補にする ──────────────
+
+def _auto_world(tmp_path, kind="LOTTERY"):
+    """自動発見の入力（PCO の個別告知。日程は本文に無い）。"""
+    from tests.test_phase27_discovery import NOW as AUTO_NOW, tcg_world
+    an = {"title": TITLE, "retailer": "POKEMON_CENTER_ONLINE", "source_url": URL, "tcg": "POKEMON",
+          "published_at": "2026-11-27T00:00:00+09:00"}
+    return tcg_world(tmp_path, announcements=[an]), AUTO_NOW
+
+
+def test_manual_preorder_then_auto_lottery_stays_one_candidate(env, tmp_path):
+    from src.discovery import tcg
+    cli, led, _csvp, _spec, _clock = env
+    assert run_cli(cli, "add-event-candidate", "--url", URL, "--title", TITLE, "--kind", "PREORDER",
+                   "--confirm").exit_code == 0
+    cid = next(iter(ledger(led)))
+    assert run_cli(cli, "approve-event-candidate", "--candidate-id", cid, "--checked", "schedule",
+                   "--checked", "official_url").exit_code == 0
+    before = copy.deepcopy(ledger(led)[cid])
+    d, now = _auto_world(tmp_path)
+    rep = tcg.run(d, led.parent, now=now)                                # 自動発見は LOTTERY として見つける
+    cands = ledger(led)
+    assert list(cands) == [cid]                                           # 候補は1つのまま
+    got = cands[cid]
+    assert got["kind"] == "PREORDER" and got["status"] == st.APPROVED     # 既存の種類・状態を変えない
+    assert got["decisions"] == before["decisions"] and got["title"] == before["title"]
+    assert got["candidate_id"] == cid and got["discovered_at"] == before["discovered_at"]
+    assert rep["review_required"] == 0                                    # 新しい確認待ちとして数えない
+
+
+def test_auto_lottery_then_manual_preorder_stays_one_candidate(env, tmp_path):
+    from src.discovery import tcg
+    cli, led, _csvp, _spec, _clock = env
+    d, now = _auto_world(tmp_path)
+    tcg.run(d, led.parent, now=now)
+    (cid,) = ledger(led)
+    assert ledger(led)[cid]["kind"] == "LOTTERY"
+    before = led.read_bytes()
+    r = run_cli(cli, "add-event-candidate", "--url", URL, "--title", TITLE, "--kind", "PREORDER", "--confirm")
+    assert r.exit_code == 0 and "すでに台帳にあります" in r.output and cid in r.output
+    assert led.read_bytes() == before and list(ledger(led)) == [cid]
+    # もう一度自動発見しても増えない
+    tcg.run(d, led.parent, now=now)
+    assert list(ledger(led)) == [cid]
+
+
+def test_non_pco_candidates_keep_current_behavior(env, tmp_path):
+    """PCO 以外は、同じ URL でも種類が違えば従来どおり別の候補（ID の式だけで決まる）。"""
+    from src.discovery import tcg
+    _cli, led, *_ = env
+    other = "https://www.example-store.co.jp/news/?id=20261127"
+    assert tcg.find_pco_announcement({}, "BICCAMERA", other) is None
+    s = st.empty()
+    a = tcg.announcement_candidate_id("BICCAMERA", other, "LOTTERY")
+    b = tcg.announcement_candidate_id("BICCAMERA", other, "PREORDER")
+    assert a != b
+    st.upsert(s, a, {"source": "BICCAMERA", "kind": "LOTTERY", "official_url": other}, status=st.ANNOUNCEMENT_REVIEW_REQUIRED,
+              now=NOW_DURING)
+    assert tcg.find_pco_announcement(s["candidates"], "BICCAMERA", other) is None
+    # PCO でも個別告知でない URL（トップなど）は対象外
+    assert not tcg.is_pco_news_url("https://www.pokemoncenter-online.com/")
+    assert tcg.is_pco_news_url(URL)

@@ -442,14 +442,9 @@ def plan_announcement(url: str, title: str, store: dict, *, now: datetime, kind:
 
 
 def find_announcement_by_url(store: dict, url: str) -> tuple[str, dict] | None:
-    """台帳に、同じ PCO の公式の告知 URL（正規化して比べる）を持つ候補があれば (ID, 候補)。種類は問わない。"""
-    from .tcg import _norm_url
-    want = _norm_url(url)
-    for cid, rec in (store.get("candidates") or {}).items():
-        if isinstance(rec, dict) and str(rec.get("source") or "") == PCO_SOURCE \
-                and str(cid).startswith("tcg-ann-") and _norm_url(str(rec.get("official_url") or "")) == want:
-            return cid, rec
-    return None
+    """台帳に、同じ PCO の個別告知 URL を持つ候補があれば (ID, 候補)。種類は問わない（自動発見と同じ判定）。"""
+    from .tcg import find_pco_announcement
+    return find_pco_announcement(store.get("candidates") or {}, PCO_SOURCE, url)
 
 
 def write_announcement(path: Path, plan: dict) -> bool:
@@ -560,7 +555,7 @@ def read_manual_rows(path: Path) -> tuple[list[dict] | None, str]:
         return None, "missing"
     try:
         with path.open(encoding="utf-8", newline="") as f:
-            reader = csv.DictReader(f)
+            reader = csv.DictReader(f, strict=True)         # 引用符が閉じていない行は csv.Error にする
             fields = reader.fieldnames
             rows = list(reader)
     except (OSError, UnicodeError, csv.Error):

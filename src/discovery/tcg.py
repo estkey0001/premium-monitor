@@ -37,6 +37,30 @@ def _norm_url(url: str) -> str:
     return normalize_url(url or "")
 
 
+PCO_SOURCE = "POKEMON_CENTER_ONLINE"
+_PCO_NEWS = re.compile(r"^https://www\.pokemoncenter-online\.com/news/?\?id=\d{8}(?:_\d{1,2})?$")
+
+
+def is_pco_news_url(url: str) -> bool:
+    """PCO の個別の告知ページ（/news/?id=<ID>）か。正規化した URL で見る。"""
+    return bool(_PCO_NEWS.match(_norm_url(str(url or "").strip())))
+
+
+def find_pco_announcement(candidates: dict, source: str, url: str) -> tuple[str, dict] | None:
+    """台帳に、同じ PCO の個別告知 URL を持つ告知の候補があれば (ID, 候補)。種類（LOTTERY / PREORDER）は問わない。
+
+    PCO 以外の取得元・URL では常に None（従来どおり ID の式だけで同じ告知を決める）。手動追加と自動発見が共有する。
+    """
+    if source != PCO_SOURCE or not is_pco_news_url(url):
+        return None
+    want = _norm_url(url)
+    for cid, rec in (candidates or {}).items():
+        if isinstance(rec, dict) and str(cid).startswith("tcg-ann-") and str(rec.get("source") or "") == PCO_SOURCE \
+                and _norm_url(str(rec.get("official_url") or "")) == want:
+            return cid, rec
+    return None
+
+
 def announcement_candidate_id(source: str, url: str, kind: str) -> str:
     """告知の候補の ID（発見元・正規化した URL・種類から決まる）。発見エンジンと、人が手で追加する
     add-event-candidate が同じ式を使う（同じ告知を二重の候補にしない）。"""
@@ -144,6 +168,14 @@ def run(tcg_dir: Path, out_dir: Path, *, now: datetime) -> dict:
         cid = announcement_candidate_id(source, url, kind)
         if _norm_url(url) in dated_urls:
             return                                        # 同じ告知が日程つきの正式なイベントになっている
+        if cid not in evs["candidates"]:
+            same = find_pco_announcement(evs["candidates"], source, url)
+            if same:
+                # PCO の同じ個別告知が、手動追加などで別の種類の候補として既にある: 候補を増やさず、既存の ID・種類・
+                # 状態・履歴は変えない（見つけ直したことだけ記録し、古い候補として落とされないようにする）
+                seen.add(same[0])
+                same[1]["last_seen_on"] = now.strftime("%Y-%m-%d")
+                return
         code, how = map_product(title, codes)
         first_time = cid not in seen                         # 同じ告知が2つの経路から来ても1回だけ数える（レビュー L-4）
         st.upsert(evs, cid, {"source": source, "kind": kind, "tcg": tcg, "title": title, "official_url": url,

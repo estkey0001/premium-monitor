@@ -81,7 +81,17 @@ IPHONE_VARIANT_PRIORITY = ("国内版", "docomo版", "au版", "Rakuten版")
 NOT_NEW_UNOPENED = ("付属品", "箱のみ", "ジャンク", "ケース", "フィルム", "中古品のみ", "本体のみ")
 _IPHONE_ROW = re.compile(
     r"^(?P<variant>[^\s]+?版)\s*SIMフリー\s*iPhone\s*17\s*(?P<model>Pro\s*MAX|Pro)\s*(?P<cap>\d+\s*(?:GB|TB))\s*"
-    r"未使用品買取価格\s*(?P<new>[\d,]+)円", re.IGNORECASE)
+    r"未使用品買取価格\s*(?P<new>[\d,]+)円(?:\s*中古買取価格\s*(?P<used_hi>[\d,]+)円(?:\s*～\s*(?P<used_lo>[\d,]+)円)?)?",
+    re.IGNORECASE)
+
+# 根拠の記録（2026-12-12 に取得した現行ページの全72組で確認）:
+#  - 国内版・docomo版・au版・Rakuten版の未使用品買取価格は、同じ機種・容量で同額（42組）
+#  - SoftBank版は、全72組で国内版のちょうど 80%（未使用品も中古も）。変更前後の差がちょうど25%（166,000 / 132,800 = 1.25）
+#    になるのはこのため。ページには理由の説明（「上限」「最大」「条件」などの記載）が無く、版ごとに固定の率で掲示される価格に見える。
+#    理由が取れないので、SoftBank版の価格は採用しない（利益計算に入れない）
+#  - 価格欄は「未使用品買取価格 N円」の1つの金額（点の値）で、「上限」の表記は無い。中古は「N円 ～ N円」の範囲
+#  - ページの注意書きに、故障・不具合は買取不可または大幅減額とある（査定前の掲示価格）。買い替えキャンペーン（2000円アップ）は
+#    別のリンクで、価格欄には含まれていない
 
 
 def parse_iphone_rows(html: str) -> list[dict]:
@@ -97,16 +107,25 @@ def parse_iphone_rows(html: str) -> list[dict]:
                     "model": re.sub(r"\s+", "", m.group("model")).upper(),
                     "capacity": re.sub(r"\s+", "", m.group("cap")).upper(),
                     "new_unopened": int(m.group("new").replace(",", "")),
+                    "used_high": int(m.group("used_hi").replace(",", "")) if m.group("used_hi") else None,
+                    "used_low": int(m.group("used_lo").replace(",", "")) if m.group("used_lo") else None,
                     "excluded": [w for w in NOT_NEW_UNOPENED if w in text], "text": text})
     return out
 
 
 def select_iphone_price(rows: list[dict], model: str, capacity: str) -> Optional[dict]:
-    """機種（Pro / Pro Max）・容量が一致し、国内の SIM フリーの版で、付属品などでない行の未使用品買取価格を選ぶ。"""
+    """機種（Pro / Pro Max）・容量が一致し、国内の SIM フリーの版で、付属品などでない行の未使用品買取価格を選ぶ。
+
+    国内の SIM フリーの版（国内版・docomo版・au版・Rakuten版）は同額のはず。版どうしで金額が食い違うときは、どれが正しいか
+    根拠が取れないので採用しない（None）。1つの版しか読めないときは採用するが、裏付けが無いので "corroborated" は False
+    （信頼度を mid にして、確認済みの価格としては扱わない）。
+    """
     ok = [r for r in rows if r["model"] == model and r["capacity"] == capacity and not r["excluded"]
           and r["variant"] in IPHONE_VARIANT_PRIORITY and 10000 <= r["new_unopened"] <= 5_000_000]
+    if not ok or len({r["new_unopened"] for r in ok}) > 1:
+        return None
     ok.sort(key=lambda r: IPHONE_VARIANT_PRIORITY.index(r["variant"]))
-    return ok[0] if ok else None
+    return {**ok[0], "corroborated": len(ok) >= 2, "variants_agreeing": [r["variant"] for r in ok]}
 
 
 class IosysCsvCollector(BaseCsvBuybackCollector):
@@ -123,7 +142,10 @@ class IosysCsvCollector(BaseCsvBuybackCollector):
             # iPhone は構造を読んだ行だけから選ぶ（ゆるいテキスト検索には戻らない。Pro / Pro Max・容量・版の取り違えを防ぐ）
             model, cap = IPHONE_SPECS[product_alias]
             row = select_iphone_price(parse_iphone_rows(html), model, cap)
-            return row["new_unopened"] if row else None
+            if not row:
+                return None
+            self.last_confidence = "high" if row["corroborated"] else "mid"   # 複数の版が同額なら high、1つだけなら mid
+            return row["new_unopened"]
         from bs4 import BeautifulSoup
         soup = BeautifulSoup(html, "html.parser")
         cap = CAPACITY_KEYWORDS.get(product_alias, "")

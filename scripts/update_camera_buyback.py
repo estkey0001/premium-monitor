@@ -372,6 +372,15 @@ def _all_candidates_are_other_models(sel: dict) -> bool:
     return len(rej) >= len(near) and all(c.get("rejection_reason") == "model_mismatch" for c in rej)
 
 
+def _pw_success_other_models(pw: dict, sel: dict) -> bool:
+    """Playwright の取得に成功（レンダリング済みの html があり、理由が空）し、候補が全部別の機種・版か。
+
+    遮断・429・robots（pw の reason が入る）と、販売価格だけのページ（買取の文脈なし）は呼び出し側で先に分類済み。
+    ここでは「取れているのに探している機種が無い」だけを True にする。
+    """
+    return bool(pw and pw.get("html") and not pw.get("reason") and _all_candidates_are_other_models(sel))
+
+
 # 対象買取店（shop_id, 表示名, 買取検索URLテンプレート {kw}=URLエンコード済キーワード）
 CAMERA_SHOPS = [
     # マップカメラ 買取検索（新品/新品同様の買取価格が掲載される検索ページ）
@@ -1007,14 +1016,17 @@ def main() -> int:
                 elif _pw and _pw.get("sales_price_sample") and not _pw.get("has_buyback_context"):
                     # 検索結果に価格はあるが「買取」文脈でない＝販売価格カタログ
                     _r = "sales_catalog_no_buyback"
+                elif _pw_success_other_models(_pw, _sel):
+                    # Playwright で買取ページを取れていて、買取の候補が全部別の機種・版（model_mismatch）。
+                    # Playwright で取る店は requests を使わず html が None なので、html の判定より先に見る。
+                    # 別の版しか載っていない＝その機種は掲載なし（読み取りの失敗ではない）。打ち切りの数に入れない
+                    _r = "product_not_listed"
                 elif html is None:
                     _r = reason or "price_not_found"
                 elif _cf:
                     _r = "site_blocked"
                 elif 0 < _size < 3000:
                     _r = "js_required" if _js else "empty_html"
-                elif _all_candidates_are_other_models(_sel):
-                    _r = "product_not_listed"      # 別の版しか載っていない（読み取りの失敗ではない）
                 else:
                     _r = "price_not_found"
                 results.append(_diag(alias, shop_id, "FAILED", 0, _r,

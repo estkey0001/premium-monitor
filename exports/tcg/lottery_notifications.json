@@ -69,44 +69,21 @@
     "lot-b867627fd64e:lottery_open": "2026-12-12T05:56:09.803056+09:00",
     "lot-f72d75ae6b1f:deadline_24h": "2026-12-13T04:34:03.584049+09:00",
     "lot-f25e0b5541a5:deadline_24h": "2026-12-13T04:34:03.584049+09:00",
-    "lot-3ef727444a49:deadline_24h": "2026-12-13T04:34:03.584049+09:00"
+    "lot-3ef727444a49:deadline_24h": "2026-12-13T04:34:03.584049+09:00",
+    "lot-c8dda63f68f3:lottery_open": "2026-12-14T04:02:20.090955+09:00"
   },
   "candidates": [
     {
-      "lottery_id": "lot-f72d75ae6b1f",
-      "milestone": "deadline_24h",
-      "label": "締切24時間前",
-      "fires_at": "2026-12-12T23:59:00+09:00",
+      "lottery_id": "lot-c8dda63f68f3",
+      "milestone": "lottery_open",
+      "label": "抽選開始",
+      "fires_at": "2026-12-14T00:00:00+09:00",
       "tcg": "POKEMON",
-      "product_name": "【ポケモンカードゲーム】「拡張パック 30th CELEBRATION",
-      "retailer": "カードラボ",
+      "product_name": "再販商品のポケモンカードゲームMEGA 拡張パック各種",
+      "retailer": "CARD BOX（加盟店）",
       "entry_url": null,
-      "source_url": "https://www.c-labo.jp/shop/mito/blog/628863/",
-      "message": "【ポケモンカードゲーム】「拡張パック 30th CELEBRATION（カードラボ・カードラボ水戸店） 締切24時間前"
-    },
-    {
-      "lottery_id": "lot-f25e0b5541a5",
-      "milestone": "deadline_24h",
-      "label": "締切24時間前",
-      "fires_at": "2026-12-12T23:59:00+09:00",
-      "tcg": "ONE_PIECE",
-      "product_name": "バロックワークス",
-      "retailer": "ONE PIECE 麦わらストア",
-      "entry_url": null,
-      "source_url": "https://www.mugiwara-store.com/news/3231/",
-      "message": "バロックワークス（ONE PIECE 麦わらストア） 締切24時間前"
-    },
-    {
-      "lottery_id": "lot-3ef727444a49",
-      "milestone": "deadline_24h",
-      "label": "締切24時間前",
-      "fires_at": "2026-12-12T23:59:00+09:00",
-      "tcg": "ONE_PIECE",
-      "product_name": "エクストラブースター ONE PIECE Heroines Edition vol.2【EB-05】",
-      "retailer": "ONE PIECEカードゲーム公式ショップ",
-      "entry_url": null,
-      "source_url": "https://bandainamco-am.co.jp/official_shop/onepiece-cardgame/news/important/20261208.html",
-      "message": "エクストラブースター ONE PIECE Heroines Edition vol.2【EB-05】（ONE PIECEカードゲーム公式ショップ） 締切24時間前"
+      "source_url": "https://cardbox.online/news/detail/?id=1907",
+      "message": "再販商品のポケモンカードゲームMEGA 拡張パック各種（CARD BOX（加盟店）・北国書林辰口店） 抽選開始"
     }
   ]
 }

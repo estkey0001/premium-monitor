@@ -1,6 +1,6 @@
 # Collector Quality Report
 
-生成日時: 2026-12-13 03:09:16 UTC+09:00
+生成日時: 2026-12-14 02:37:39 UTC+09:00
 
 ## サマリ
 
@@ -139,12 +139,11 @@
 | product_not_listed | 8 |
 | rate_limited_429 | 6 |
 | robots_unreachable | 4 |
+| price_not_found | 4 |
 | http_404 | 4 |
 | not_supported | 4 |
-| price_not_found | 3 |
 | service_unavailable | 2 |
 | site_blocked | 2 |
-| connection_error | 1 |
 | suspicious_rejected | 1 |
 
 ## 取得失敗一覧 (47件)
@@ -156,7 +155,7 @@
 | iphone17pro256 | iosys | FAILED | http_403 |
 | iphone17pro256 | geo_mobile | FAILED | robots_unreachable |
 | iphone17pro256 | 2ndstreet | FAILED | http_403 |
-| iphone17pro256 | netoff | FAILED | connection_error |
+| iphone17pro256 | netoff | FAILED | price_not_found |
 | iphone17pro512 | mobile_ichiban | FAILED | product_not_listed |
 | iphone17pro512 | janpara | FAILED | rate_limited_429 |
 | iphone17pro512 | iosys | FAILED | http_403 |
@@ -199,16 +198,12 @@
 | ps5_pro | tsutaya | SKIP | not_supported |
 | iphone16pro256 | kaitori_shouten | FAILED | product_not_listed |
 
-## 価格変動一覧 (3件)
+## 価格変動一覧 (0件)
 
-| 商品 | 店舗 | 前回 | 今回 | 変化率 |
-|------|------|------|------|--------|
-| iphone17pro256 | kaitori_itchome | ¥182,200 | ¥178,000 | ↓2.3% |
-| iphone17pm256 | kaitori_itchome | ¥194,000 | ¥196,500 | ↑1.3% |
-| iphoneduo_256 | kaitori_shouten | ¥348,000 | ¥347,000 | ↓0.3% |
+（前回との変動なし）
 
 ## ⚠️ suspicious_price 一覧 (1件)
 
 | 商品 | 店舗 | 価格 | 理由 | 詳細 |
 |------|------|------|------|------|
-| ps5_pro | kaitori_shouten | ¥248,200 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥248,200。他店の裏付けなし・要確認） |
+| ps5_pro | kaitori_shouten | ¥249,700 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥249,700。他店の裏付けなし・要確認） |

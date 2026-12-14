@@ -127,6 +127,10 @@ CUTOFF_IMMEDIATE = frozenset({"http_403", "http_401", "site_blocked", "rate_limi
                               "robots_unreachable",
                               "blocked_cloud_ip", "cloudflare_blocked", "access_denied",
                               "html_scraping_disabled"})
+# 店の共通の検索ルート自体が存在しない（設定の URL の誤り・サイトの作り替え）→ 即打ち切る。ブロックではない（遮断として読まない。
+# 別の定数にしてあるのは、CUTOFF_IMMEDIATE を遮断の語彙として読む側 = 公式の再確認の分類に混ぜないため）。
+# どの機種でも同じ URL の形なので、続けても無駄に取りに行くだけ。機種ごとの「検索結果0件」は product_not_listed（数えない）
+CUTOFF_ROUTE_MISSING = frozenset({"search_route_not_found"})
 # 一時的な失敗・ページの形の不一致（パーサーの不一致）→ 同じ取得元で2回続いたら打ち切る
 CUTOFF_AFTER = 2
 CUTOFF_COUNTED = frozenset({"price_not_found", "http_404", "service_unavailable", "timeout", "connection_error",
@@ -160,7 +164,7 @@ class ShopCutoff:
         r = str(reason or "")
         if r in CUTOFF_IGNORED or source in self.cut:
             return
-        if r in CUTOFF_IMMEDIATE:
+        if r in CUTOFF_IMMEDIATE or r in CUTOFF_ROUTE_MISSING:
             self.cut[source] = {"reason": r, "after_attempts": self.consecutive.get(source, 0) + 1, "skipped": []}
             logger.warning("[%s] %s のため、この実行では以後の取得をやめる", source, r)
             return

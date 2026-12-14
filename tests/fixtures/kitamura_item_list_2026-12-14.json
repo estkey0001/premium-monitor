@@ -1,0 +1,76 @@
+{
+ "source": "2026-12-14 に https://www.net-chuko.com/ec/sell/item-list?query=... を通常のブラウザで開いて読んだ描画済みの一覧（.product-info）。価格は「買取り最高値」の表記（下取りの+10%は別の表示で金額に含まれない）",
+ "x100vi": {
+  "url": "https://www.net-chuko.com/ec/sell/item-list?query=X100VI",
+  "state": "results",
+  "total_text": "5件中1-5の結果",
+  "items": [
+   {
+    "name": "フジフイルム X100VI JP ブラック",
+    "category": "商品種類：コンパクトデジタルカメラ",
+    "price_text": "【 買取り最高値 】197,000円"
+   },
+   {
+    "name": "フジフイルム X100VI ブラック",
+    "category": "商品種類：コンパクトデジタルカメラ",
+    "price_text": "【 買取り最高値 】197,000円"
+   },
+   {
+    "name": "フジフイルム X100VI シルバー",
+    "category": "商品種類：コンパクトデジタルカメラ",
+    "price_text": "【 買取り最高値 】203,790円"
+   },
+   {
+    "name": "フジフイルム X100VI JP シルバー",
+    "category": "商品種類：コンパクトデジタルカメラ",
+    "price_text": "【 買取り最高値 】215,000円"
+   },
+   {
+    "name": "フジフイルム X100VI 90周年 Limited Edition",
+    "category": "商品種類：コンパクトデジタルカメラ",
+    "price_text": "【 買取り最高値 】279,990円"
+   }
+  ]
+ },
+ "gr3x": {
+  "url": "https://www.net-chuko.com/ec/sell/item-list?query=GR%20IIIx",
+  "state": "results",
+  "total_text": "4件中1-4の結果",
+  "items": [
+   {
+    "name": "リコー GR IIIx",
+    "category": "商品種類：コンパクトデジタルカメラ",
+    "price_text": "【 買取り最高値 】108,990円"
+   },
+   {
+    "name": "リコー GR IIIx Urban Edition",
+    "category": "商品種類：コンパクトデジタルカメラ",
+    "price_text": "【 買取り最高値 】129,990円"
+   },
+   {
+    "name": "リコー GR IIIx HDF",
+    "category": "商品種類：デジタル一眼レフ",
+    "price_text": "【 買取り最高値 】138,990円"
+   },
+   {
+    "name": "リコー GR IIIx Urban Edition Special Limited Kit",
+    "category": "商品種類：コンパクトデジタルカメラ",
+    "price_text": "【 買取り最高値 】123,000円"
+   }
+  ]
+ },
+ "no_results": {
+  "url": "https://www.net-chuko.com/ec/sell/item-list?query=ZZQXNOEXIST",
+  "state": "no_results",
+  "total_text": "",
+  "items": [],
+  "note": "画面の表示は「条件に該当する商品は見つかりませんでした。」"
+ },
+ "page_not_found": {
+  "url": "https://www.net-chuko.com/ec/sell/category/itemList?keyword=X100VI",
+  "state": "page_not_found",
+  "total_text": "",
+  "items": [],
+  "note": "Run 49141473128 の旧URLの結果。画面の表示は「指定されたページが見つかりませんでした」（HTTP は 200。SPA）"
+ }
+}

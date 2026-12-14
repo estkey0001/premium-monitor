@@ -381,6 +381,123 @@ def _pw_success_other_models(pw: dict, sel: dict) -> bool:
     return bool(pw and pw.get("html") and not pw.get("reason") and _all_candidates_are_other_models(sel))
 
 
+# ── カメラのキタムラ（ネット中古の「買取り価格相場」）──────────────────────────────
+# 表示は「買取り最高値」（上限の目安・状態ランクの指定なし・「正式な査定は状態確認後」）。通常の買取価格ではないので、
+# 保存（DB）・利益計算・ランキング・通知には使わず、取得ログ（detail の reference_price）に参考値として残すだけ。
+KITAMURA_PRICE_KIND = "buyback_max_reference"
+KITAMURA_PRICE_NOTE = ("買取り最高値（上限の目安・状態ランク未指定）。通常の買取価格として保存せず、利益計算・ランキング・通知に使わない。"
+                       "下取りの加算・キャンペーン額は含まない")
+_KITAMURA_BRANDS = ("RICOH", "FUJIFILM", "CANON", "NIKON", "SONY", "LEICA", "PANASONIC", "OM SYSTEM")
+_KITAMURA_PRICE_RE = re.compile(r"買取り最高値\s*】?\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)\s*円")
+KITAMURA_NOT_FOUND_TEXT = "指定されたページが見つかりませんでした"
+KITAMURA_NO_RESULTS_TEXT = "条件に該当する商品は見つかりませんでした"
+# ページを読む JS（描画済みの DOM から、結果の一覧と画面の状態だけを取り出す）
+_KITAMURA_PROBE_JS = r"""
+() => {
+  const txt = (document.body && document.body.innerText) || "";
+  const items = [...document.querySelectorAll('.product-info')].map(el => ({
+    name: ((el.querySelector('.product-name') || {}).innerText || "").trim(),
+    category: ((el.querySelector('.product-category') || {}).innerText || "").trim(),
+    price_text: ((el.querySelector('.product-price') || {}).innerText || "").trim(),
+  }));
+  let state = 'unknown';
+  if (txt.includes('%(nf)s')) state = 'page_not_found';
+  else if (items.length) state = 'results';
+  else if (txt.includes('%(nr)s')) state = 'no_results';
+  const m = txt.match(/[0-9]+件中[^\n]*/);
+  return {state, items, total_text: m ? m[0] : "", url: location.href};
+}
+""" % {"nf": KITAMURA_NOT_FOUND_TEXT, "nr": KITAMURA_NO_RESULTS_TEXT}
+
+
+def _kitamura_query(alias: str) -> str:
+    """キタムラの検索語。キタムラの商品名はブランド名がカタカナ（リコー GR IIIx）なので、先頭の英字のブランド名を外す。"""
+    q = CAMERA_MODEL_KW.get(alias, CAMERA_KEYWORDS.get(alias, alias))
+    for b in _KITAMURA_BRANDS:
+        if q.upper().startswith(b + " ") and len(q) > len(b) + 1:
+            return q[len(b) + 1:]
+    return q
+
+
+def _kitamura_parse_items(items: list) -> list:
+    """描画済みの一覧の行 → [{name, amount}]。金額は「買取り最高値」の表記だけ読む（下取りの加算・販売価格は読まない）。"""
+    out = []
+    for it in items or []:
+        if not isinstance(it, dict):
+            continue
+        m = _KITAMURA_PRICE_RE.search(str(it.get("price_text") or ""))
+        if not m:
+            continue
+        try:
+            amount = int(m.group(1).replace(",", ""))
+        except ValueError:
+            continue
+        if 10_000 <= amount <= 1_500_000 and str(it.get("name") or "").strip():
+            out.append({"name": str(it["name"]).strip(), "amount": amount})
+    return out
+
+
+def _kitamura_classify(items: list, alias: str) -> dict:
+    """結果の一覧から、この機種の参考値を決める。戻り値 {"kind": reference|not_listed|ambiguous|unreadable, ...}。
+
+    - 機種が厳密に一致する行（限定版・キット・HDF など別の版は _strict_model_match が除外）だけを候補にする
+    - 候補が無い → not_listed（別の版しか載っていない）。打ち切りに数えない
+    - 候補の金額が2つ以上に分かれる（色・版を区別できない）→ ambiguous。最高値を機械的に採らない
+    - 金額が1つに決まるときだけ reference（同じ金額の重複行は1つ）
+    """
+    rows = _kitamura_parse_items(items)
+    if not rows:
+        return {"kind": "unreadable", "matched": []}
+    matched = [r for r in rows if _strict_model_match(r["name"], alias)]
+    if not matched:
+        return {"kind": "not_listed", "matched": [], "listed_names": [r["name"] for r in rows]}
+    amounts = sorted({r["amount"] for r in matched})
+    if len(amounts) > 1:
+        return {"kind": "ambiguous", "matched": matched, "amounts": amounts}
+    return {"kind": "reference", "matched": matched, "amount": amounts[0], "item": matched[0]["name"]}
+
+
+def _kitamura_state_reason(kit: dict) -> str:
+    """描画済みのページの状態 → 失敗の理由（空なら結果あり）。ページ不存在は共通の検索ルートの不存在（打ち切り）、
+    検索結果0件は機種ごとの事情（product_not_listed。後続は止めない）、どれでもない表示は価格の読み取りの失敗。"""
+    state = (kit or {}).get("state")
+    if state == "page_not_found":
+        return "search_route_not_found"
+    if state == "no_results":
+        return "product_not_listed"
+    if state == "results":
+        return ""
+    return "price_not_found"
+
+
+def _summarize_results(results: list) -> dict:
+    """取得結果の集計。失敗の理由は「実際に取りに行った行」だけ数える（打ち切りで取りに行かなかった行は別に数える）。
+
+    skipped_by_cutoff の行の reason には打ち切りの理由が入る。これを理由別に数えると、取得を試みていない18件が
+    price_not_found の20件に混ざる（Run 49141473128 の実例: 試行2件・未試行18件）。
+    """
+    from collections import Counter
+    reasons: Counter = Counter()
+    skipped_total = 0
+    skipped_by_shop: dict = {}
+    attempted_by_shop: dict = {}
+    for r in results:
+        sid = r.get("shop_id")
+        if r.get("skipped_by_cutoff"):
+            skipped_total += 1
+            skipped_by_shop[sid] = skipped_by_shop.get(sid, 0) + 1
+            continue
+        if r.get("status") == "SKIP" or r.get("reason") == "not_supported":
+            continue
+        attempted_by_shop[sid] = attempted_by_shop.get(sid, 0) + 1
+        if r.get("status") == "FAILED" and r.get("reason"):
+            reasons[r["reason"]] += 1
+    return {"reasons": reasons, "skipped_by_cutoff": skipped_total,
+            "skipped_by_shop": skipped_by_shop, "attempted_by_shop": attempted_by_shop,
+            "attempted": sum(attempted_by_shop.values())}
+
+
+
 # 対象買取店（shop_id, 表示名, 買取検索URLテンプレート {kw}=URLエンコード済キーワード）
 CAMERA_SHOPS = [
     # マップカメラ 買取検索（新品/新品同様の買取価格が掲載される検索ページ）
@@ -389,9 +506,10 @@ CAMERA_SHOPS = [
     # フジヤカメラ 買取（ネット販売・買取の検索）
     ("src_fujiya", "フジヤカメラ",
      "https://www.fujiya-camera.co.jp/shop/goods/search.aspx?search.x=0&keyword={kw}"),
-    # カメラのキタムラ ネットワンプライス買取（新品/未使用買取参考）
+    # カメラのキタムラ ネット中古の「買取り価格相場」（公式オンライン見積りの検索結果ページ。JS で描画される）。
+    # 表示は「買取り最高値」（上限の目安）で、通常の買取価格ではない。取得ログの参考値としてだけ残す
     ("src_kitamura", "カメラのキタムラ",
-     "https://www.net-chuko.com/sell/search-list.do?goodsname={kw}"),
+     "https://www.net-chuko.com/ec/sell/item-list?query={kw}"),
     # 以下は補助（フォーム/JS のため取得困難・失敗理由を記録）
     ("src_sofmap", "ソフマップ", "https://www.sofmap.com/"),
     ("src_janpara", "じゃんぱら", "https://www.janpara.co.jp/sell/"),
@@ -530,10 +648,12 @@ _PW_SHOP_CONFIG = {
         "strategy": "fujiya_buyback",
     },
     "src_kitamura": {
-        # net-chuko 買取検索（UA/viewport調整で bot 回避を試行）。site_blocked 継続なら manual fallback。
-        "search_url": "https://www.net-chuko.com/ec/sell/category/itemList?keyword={mkw}",
-        "search_input": "input[type='search'], input[name*='keyword']",
-        "result_wait": "[class*='price'], .itemList, .goodsList, .product",
+        # 公式オンライン見積りの検索結果ページ（2026-12-14 に確認。旧 /ec/sell/category/itemList は存在しないページだった）。
+        # {mkw} はキタムラ用の検索語（_kitamura_query。ブランド名を外す）。結果（.product-info）か、明示的な表示
+        # （検索結果0件・ページ不存在）が出るまで待つ。非公開の API は呼ばない（ページが描画した結果だけを読む）
+        "search_url": "https://www.net-chuko.com/ec/sell/item-list?query={mkw}",
+        "result_wait": (".product-info, :text(\"条件に該当する商品は見つかりませんでした\"), "
+                        ":text(\"指定されたページが見つかりませんでした\")"),
         "strategy": "kitamura_render",
     },
     "src_mapcamera": {
@@ -717,6 +837,12 @@ def _fetch_with_playwright(url: str, shop_id: str, alias: str, dbg_dir, shot_dir
                 out["reason"] = "site_blocked" if _status in (401, 403) else "rate_limited_429"
                 browser.close()
                 return out
+            out["http_status"] = _status
+            if _status == 404 and cfg.get("strategy") == "kitamura_render":
+                # 共通の検索ルート（機種によらず同じ URL の形）が HTTP 404。価格の読み取りの失敗ではない
+                out["reason"] = "search_route_not_found"
+                browser.close()
+                return out
             try:
                 _head = (page.title() or "").lower() + " " + (page.inner_text("body") or "")[:400].lower()
             except Exception:  # noqa: BLE001
@@ -757,6 +883,17 @@ def _fetch_with_playwright(url: str, shop_id: str, alias: str, dbg_dir, shot_dir
                     out["extracted_price"] = int(_bp)
             except Exception:
                 pass
+            if cfg.get("strategy") == "kitamura_render":
+                # 描画済みの結果の一覧と画面の状態を読む。画面にページ不存在の案内が出ていれば（HTTP は 200 のまま。SPA）、
+                # 共通の検索ルートの不存在として記録する（価格の解析失敗と区別する）
+                try:
+                    _kit = page.evaluate(_KITAMURA_PROBE_JS)
+                    out["kitamura"] = _kit
+                    out["final_url"] = _kit.get("url") or page.url
+                    if _kit.get("state") == "page_not_found":
+                        out["reason"] = "search_route_not_found"
+                except Exception:  # noqa: BLE001
+                    out["kitamura"] = {"state": "unknown", "items": []}
             # debug: rendered HTML 保存 + スクリーンショット保存（別ディレクトリ）
             try:
                 if dbg_dir is not None:
@@ -856,7 +993,9 @@ def main() -> int:
              "buyback_page_html_size": 0, "buyback_page_text_preview": "",
              "buyback_price_candidates": [], "buyback_extracted_price": None,
              "confidence": None, "matched_item": "",
-             "all_price_candidates": [], "rejected_candidates": [], "used_for_save": False}
+             "all_price_candidates": [], "rejected_candidates": [], "used_for_save": False,
+             # 参考値（キタムラの「買取り最高値」など）。通常の買取価格ではなく、保存・利益計算・ランキング・通知に使わない
+             "reference_price": None}
         d.update(kw)
         return d
 
@@ -868,6 +1007,7 @@ def main() -> int:
         kw = CAMERA_KEYWORDS.get(alias, alias)
         kw_enc = _up.quote(kw)
         mkw_enc = _up.quote(CAMERA_MODEL_KW.get(alias, kw))
+        kita_mkw_enc = _up.quote(_kitamura_query(alias))      # キタムラは商品名がカタカナのブランド名なので、検索語から外す
         for shop_id, shop_name, url_tmpl in CAMERA_SHOPS:
             if args.priority_only and shop_id not in PRIORITY_SHOPS:
                 continue
@@ -957,9 +1097,10 @@ def main() -> int:
                             _size = _pw.get("rendered_html_size", _size)
                             _strategy = _pw.get("strategy", "playwright")
                 else:
-                    _pw_url = _cfg.get("search_url", url).format(kw=kw_enc, mkw=mkw_enc)
+                    _pw_url = _cfg.get("search_url", url).format(
+                        kw=kw_enc, mkw=kita_mkw_enc if shop_id == "src_kitamura" else mkw_enc)
                     _pw = _fetch_with_playwright(_pw_url, shop_id, alias, _dbg, shot_dir=_shot)
-                    if _pw.get("html"):
+                    if _pw.get("html") and shop_id != "src_kitamura":   # キタムラは参考値のみ（下の専用の分岐）。価格を採用しない
                         _sel = _select_camera_buyback(_pw.get("selector_candidates", []), alias)
                         if _sel.get("price"):
                             price = _sel["price"]; _confidence = _sel.get("confidence") or "high"
@@ -1008,6 +1149,47 @@ def main() -> int:
                           all_price_candidates=_sel.get("all_price_candidates", []),
                           rejected_candidates=_sel.get("rejected_candidates", []),
                           used_for_save=bool(_sel.get("used_for_save", False)))
+
+            if shop_id == "src_kitamura" and _pw and _pw.get("html") and not _pw.get("reason"):
+                # キタムラは「買取り最高値」（上限の目安）しか出ない。参考値として取得ログに残すだけで、価格として採用・保存しない
+                # （DB・利益計算・ランキング・通知に渡さない）。遮断・429・robots・共通の検索ルートの不存在は _pw["reason"] に入り、
+                # 下の共通の分岐が従来どおり扱う
+                _kit = _pw.get("kitamura") or {}
+                _kr = _kitamura_state_reason(_kit)
+                _kw = dict(_pw_kw)
+                _kcls = {}
+                if not _kr:
+                    _kcls = _kitamura_classify(_kit.get("items"), alias)
+                    _krows = _kitamura_parse_items(_kit.get("items"))
+                    _matched_names = {m["name"] for m in _kcls.get("matched", [])}
+                    _kw["all_price_candidates"] = [{"price": r["amount"], "item": r["name"][:70], "near_buyback": True}
+                                                   for r in _krows]
+                    # 別の版は model_mismatch。機種が一致しても金額が競合して採れない行は ambiguous_rows
+                    _kw["rejected_candidates"] = [
+                        {"price": r["amount"], "item": r["name"][:70], "near_buyback": True,
+                         "rejection_reason": "model_mismatch" if r["name"] not in _matched_names else "ambiguous_rows"}
+                        for r in _krows
+                        if r["name"] not in _matched_names or _kcls["kind"] == "ambiguous"]
+                    if _kcls["kind"] == "reference":
+                        _kw["matched_item"] = _kcls["item"][:140]
+                        _kw["reference_price"] = {
+                            "amount": _kcls["amount"], "price_kind": KITAMURA_PRICE_KIND,
+                            "source_url": _pw.get("final_url") or url,
+                            "observed_at": now.isoformat(timespec="seconds"),
+                            "item": _kcls["item"], "matched_items": [m["name"] for m in _kcls["matched"]],
+                            "condition": None, "note": KITAMURA_PRICE_NOTE}
+                        results.append(_diag(alias, shop_id, "REFERENCE", 0, "", html_saved=_saved, html_size=_size,
+                                             cloudflare_detected=_cf, js_required=_js, selector_found=True,
+                                             extracted_price=None, **_kw))
+                        cutoff.record(shop_id, True)
+                        continue
+                    _kr = {"not_listed": "product_not_listed", "ambiguous": "ambiguous_rows"}.get(
+                        _kcls["kind"], "price_not_found")
+                results.append(_diag(alias, shop_id, "FAILED", 0, _kr, html_saved=_saved, html_size=_size,
+                                     cloudflare_detected=_cf, js_required=_js, selector_found=False,
+                                     extracted_price=None, **_kw))
+                cutoff.record(shop_id, False, _kr)
+                continue
 
             if not price or price <= 0:
                 # 失敗理由の決定（requests 失敗理由 / Playwright 理由 / 抽出不可）
@@ -1068,14 +1250,15 @@ def main() -> int:
     failed = sum(1 for r in results if r["status"] == "FAILED")
     skip = sum(1 for r in results if r["status"] == "SKIP")
     total = len(results)
-    from collections import Counter
-    reasons = Counter(r["reason"] for r in results if r["status"] == "FAILED" and r["reason"])
+    summ = _summarize_results(results)
+    reasons = summ["reasons"]          # 実際に取りに行った行だけ（打ち切りで未試行の行は skipped_by_cutoff で別に数える）
+    reference = sum(1 for r in results if r["status"] == "REFERENCE")
 
     # 店舗別の診断サマリ（原因分類）
     shop_diag = {}
     for r in results:
         sid = r["shop_id"]
-        d = shop_diag.setdefault(sid, {"jobs": 0, "ok": 0, "html_saved": 0,
+        d = shop_diag.setdefault(sid, {"jobs": 0, "ok": 0, "attempted": 0, "skipped_by_cutoff": 0, "html_saved": 0,
                                        "cloudflare": 0, "js_required": 0,
                                        "playwright_attempted": 0, "playwright_success": 0,
                                        "screenshot_saved": 0, "top_reason": {}})
@@ -1094,17 +1277,26 @@ def main() -> int:
             d["playwright_success"] += 1
         if r.get("screenshot_saved"):
             d["screenshot_saved"] += 1
-        if r["status"] == "FAILED" and r["reason"]:
-            d["top_reason"][r["reason"]] = d["top_reason"].get(r["reason"], 0) + 1
+        if r.get("skipped_by_cutoff"):
+            d["skipped_by_cutoff"] += 1        # 打ち切りで取りに行っていない（理由別の集計に入れない）
+        elif r["status"] != "SKIP" and r.get("reason") != "not_supported":
+            d["attempted"] += 1
+            if r["status"] == "REFERENCE":
+                d["reference"] = d.get("reference", 0) + 1
+            if r["status"] == "FAILED" and r["reason"]:
+                d["top_reason"][r["reason"]] = d["top_reason"].get(r["reason"], 0) + 1
     for sid, d in shop_diag.items():
         d["diagnosis"] = (max(d["top_reason"], key=d["top_reason"].get) if d["top_reason"]
-                          else ("ok" if d["ok"] else "unknown"))
+                          else ("ok" if d["ok"] else ("reference" if d.get("reference") else "unknown")))
 
     status = {
         "generated_at": now.isoformat(timespec="seconds"),
         "summary": {"total": total, "ok": ok, "failed": failed, "skip": skip,
                     "success_rate_pct": round(100.0 * ok / total, 1) if total else 0.0,
-                    "saved_to_db": saved},
+                    "saved_to_db": saved,
+                    # failed には打ち切りで取りに行っていない行も含む（従来どおり）。実際に試した件数は attempted
+                    "attempted": summ["attempted"], "skipped_by_cutoff": summ["skipped_by_cutoff"],
+                    "reference": reference},
         "failure_reasons": [{"reason": k, "count": v} for k, v in reasons.most_common()],
         # この実行で打ち切った取得元（理由・何回目の失敗か・取りに行かなかった機種）。Phase 12
         "shop_cutoffs": cutoff.cut,

@@ -35,7 +35,7 @@ def _kit_response(key: str, **over) -> dict:
             "dom_ready_state": "complete", "hit_count": None, "has_buyback_context": False, "sales_price_sample": None,
             "buyback_link_candidates": [], "buyback_page_url": None, "kitamura": kit, "final_url": page["url"]}
     if page["state"] == "page_not_found":
-        base["reason"] = "search_route_not_found"          # _fetch_with_playwright が画面の表示から付ける理由
+        base["reason"] = "page_not_found"                  # _fetch_with_playwright が画面の表示から付ける理由（この検索1件）
     base.update(over)
     return base
 
@@ -73,7 +73,14 @@ def _run(monkeypatch, tmp_path, aliases, responder, shops=("src_kitamura",)):
 
 
 def _by_alias(page_by_alias):
-    return lambda shop, alias: _kit_response(page_by_alias[alias])
+    """機種ごとの描画済みの表示を返す。ルート確認の対照の検索（alias=route_control）は既定で「検索結果0件」の表示（= ルートは存在する）。"""
+    return lambda shop, alias: _kit_response(page_by_alias.get(alias, "no_results") if alias == "route_control"
+                                             else page_by_alias[alias])
+
+
+def _custom_page(items, state="results"):
+    """フィクスチャに無い表示（価格欄だけ読めない行など）を作る。"""
+    return _kit_response("gr3x", kitamura={"state": state, "items": items, "total_text": "", "url": "u"})
 
 
 # ── 価格取得（参考値）────────────────────────────────────────────────────────
@@ -153,20 +160,88 @@ def test_no_results_and_conflicts_are_model_specific_and_do_not_stop_the_followi
     assert [c[1] for c in calls] == ["x100vi", "xt5", "gfx100rf", "gr3x"] and status["shop_cutoffs"] == {}
 
 
-def test_page_not_found_on_the_common_search_route_cuts_off_the_rest_without_counting_unattempted_rows(monkeypatch, tmp_path):
-    """旧URL（Run 49141473128）の再現: 共通の検索ルートの不存在 → 1回で打ち切り。未試行の行は理由別の集計に入れない。"""
+def test_one_page_not_found_is_not_a_route_failure_and_the_next_model_is_still_fetched(monkeypatch, tmp_path):
+    """1機種がページ不存在でも店全体を止めない。次の機種は取得され、参考値は DB に保存されない。"""
+    pages = {"xt5": "page_not_found", "gr3x": "gr3x", "x100vi": "x100vi"}
+    rows, status, calls = _run(monkeypatch, tmp_path, ["xt5", "gr3x", "x100vi"], _by_alias(pages))
+    assert [c[1] for c in calls] == ["xt5", "route_control", "gr3x", "x100vi"]       # 対照の検索は1回だけ。続きも取る
+    r = rows[("src_kitamura", "xt5")]
+    assert r["reason"] == "page_not_found" and r["status"] == "FAILED" and r["reason"] != "price_not_found"
+    assert r["route_check"]["verdict"] == "exists"                                   # 対照の検索ではルートが存在した
+    assert rows[("src_kitamura", "gr3x")]["status"] == "REFERENCE"
+    assert rows[("src_kitamura", "gr3x")]["reference_price"]["amount"] == 108990
+    assert rows[("src_kitamura", "x100vi")]["reason"] == "ambiguous_rows"
+    assert status["shop_cutoffs"] == {}
+    assert FakeRepo.inserted == []                                                    # 参考値は DB に保存されない
+    assert {x["reason"]: x["count"] for x in status["failure_reasons"]} == {"page_not_found": 1, "ambiguous_rows": 1}
+
+
+def test_page_not_found_does_not_count_toward_the_cutoff_however_many_models_it_hits(monkeypatch, tmp_path):
+    pages = {a: "page_not_found" for a in ("xt5", "gfx100rf", "z9", "gr3x")}
+    pages["gr3x"] = "gr3x"
+    rows, status, calls = _run(monkeypatch, tmp_path, ["xt5", "gfx100rf", "z9", "gr3x"], _by_alias(pages))
+    assert [c[1] for c in calls].count("route_control") == 1                          # 対照の検索は実行の中で1回だけ
+    assert status["shop_cutoffs"] == {} and rows[("src_kitamura", "gr3x")]["status"] == "REFERENCE"
+
+
+def test_route_is_cut_off_only_when_the_control_search_also_shows_page_not_found(monkeypatch, tmp_path):
+    """旧URL（Run 49141473128）の再現: 対照の検索でもページ不存在 → 共通の検索ルートの不存在として1回で打ち切る。"""
     pages = {a: "page_not_found" for a in ("x100vi", "gr3x", "xt5")}
+    pages["route_control"] = "page_not_found"
     rows, status, calls = _run(monkeypatch, tmp_path, ["x100vi", "gr3x", "xt5"], _by_alias(pages))
-    assert [c[1] for c in calls] == ["x100vi"]
+    assert [c[1] for c in calls] == ["x100vi", "route_control"]
     assert rows[("src_kitamura", "x100vi")]["reason"] == "search_route_not_found"
+    assert rows[("src_kitamura", "x100vi")]["route_check"]["verdict"] == "missing"
     assert status["shop_cutoffs"]["src_kitamura"] == {"reason": "search_route_not_found", "after_attempts": 1,
                                                        "skipped": ["gr3x", "xt5"]}
     assert rows[("src_kitamura", "gr3x")]["skipped_by_cutoff"] and rows[("src_kitamura", "xt5")]["skipped_by_cutoff"]
     assert {x["reason"]: x["count"] for x in status["failure_reasons"]} == {"search_route_not_found": 1}   # 未試行は数えない
     d = status["shop_diagnostics"]["src_kitamura"]
     assert (d["jobs"], d["attempted"], d["skipped_by_cutoff"]) == (3, 1, 2)
-    assert d["top_reason"] == {"search_route_not_found": 1}
     assert (status["summary"]["attempted"], status["summary"]["skipped_by_cutoff"]) == (1, 2)
+
+
+def test_route_is_not_cut_off_when_the_control_search_cannot_confirm_it(monkeypatch, tmp_path):
+    """対照の検索が遮断・失敗で確かめられない → 店全体を止める根拠が無いので、1件のページ不存在のまま続ける。"""
+    pages = {"xt5": "page_not_found", "gr3x": "gr3x"}
+
+    def responder(shop, alias):
+        if alias == "route_control":
+            return _kit_response("no_results", reason="timeout", html=None, kitamura=None)
+        return _kit_response(pages[alias])
+
+    rows, status, calls = _run(monkeypatch, tmp_path, ["xt5", "gr3x"], responder)
+    assert rows[("src_kitamura", "xt5")]["reason"] == "page_not_found"
+    assert rows[("src_kitamura", "xt5")]["route_check"]["verdict"] == "unknown"
+    assert status["shop_cutoffs"] == {} and rows[("src_kitamura", "gr3x")]["status"] == "REFERENCE"
+
+
+def test_target_model_listed_but_price_unreadable_is_price_not_found_even_if_other_models_are_readable(monkeypatch, tmp_path):
+    """対象機種（GR IIIx）の行はあるが価格欄だけ読めない。別機種の価格は読める → 未掲載ではなく price_not_found。"""
+    page = _custom_page([
+        {"name": "リコー GR IIIx", "category": "コンパクトデジタルカメラ", "price_text": "お見積り"},
+        {"name": "リコー GR III", "category": "コンパクトデジタルカメラ", "price_text": "【 買取り最高値 】80,000円"},
+    ])
+    rows, status, _ = _run(monkeypatch, tmp_path, ["gr3x"], lambda s, a: page)
+    r = rows[("src_kitamura", "gr3x")]
+    assert r["status"] == "FAILED" and r["reason"] == "price_not_found" and r["reference_price"] is None
+    assert FakeRepo.inserted == []
+
+
+def test_target_rows_with_one_readable_and_one_unreadable_are_not_treated_as_matched(monkeypatch, tmp_path):
+    page = _custom_page([
+        {"name": "リコー GR IIIx", "category": "c", "price_text": "【 買取り最高値 】108,990円"},
+        {"name": "リコー GR IIIx ブラック", "category": "c", "price_text": "金額は店頭でご確認ください"},
+    ])
+    rows, _, _ = _run(monkeypatch, tmp_path, ["gr3x"], lambda s, a: page)
+    r = rows[("src_kitamura", "gr3x")]
+    assert r["reason"] == "price_not_found" and r["status"] == "FAILED" and r["reference_price"] is None
+
+
+def test_other_models_only_with_readable_prices_is_not_listed_not_price_not_found(monkeypatch, tmp_path):
+    page = _custom_page([{"name": "キヤノン EOS R6 Mark II", "category": "c", "price_text": "【 買取り最高値 】200,000円"}])
+    rows, _, _ = _run(monkeypatch, tmp_path, ["gr3x"], lambda s, a: page)
+    assert rows[("src_kitamura", "gr3x")]["reason"] == "product_not_listed"
 
 
 def test_unreadable_page_is_price_not_found_and_counts_toward_the_cutoff(monkeypatch, tmp_path):
@@ -234,7 +309,7 @@ def test_only_the_buyback_max_amount_is_read_not_trade_in_bonus_or_other_amounts
 
 def test_state_reasons_separate_route_missing_no_results_and_unreadable():
     f = ucb._kitamura_state_reason
-    assert f({"state": "page_not_found"}) == "search_route_not_found"
+    assert f({"state": "page_not_found"}) == "page_not_found"          # この検索1件。ルート全体の不存在とは言わない
     assert f({"state": "no_results"}) == "product_not_listed"
     assert f({"state": "results"}) == ""
     assert f({"state": "unknown"}) == "price_not_found" and f({}) == "price_not_found"
@@ -243,3 +318,24 @@ def test_state_reasons_separate_route_missing_no_results_and_unreadable():
 def test_kitamura_reference_constants_state_that_it_is_not_a_normal_buyback_price():
     assert ucb.KITAMURA_PRICE_KIND == "buyback_max_reference"
     assert "利益計算" in ucb.KITAMURA_PRICE_NOTE and "通常の買取価格として保存せず" in ucb.KITAMURA_PRICE_NOTE
+
+
+def test_classify_matches_the_product_name_first_then_looks_at_amounts():
+    c = ucb._kitamura_classify
+    gr = {"name": "リコー GR IIIx", "price_text": "【 買取り最高値 】108,990円"}
+    assert c([gr], "gr3x")["kind"] == "reference"
+    assert c([{"name": "リコー GR IIIx", "price_text": "お見積り"}], "gr3x")["kind"] == "target_unreadable"
+    assert c([{"name": "リコー GR IIIx", "price_text": "お見積り"}, {"name": "リコー GR III", "price_text": "【 買取り最高値 】80,000円"}],
+             "gr3x")["kind"] == "target_unreadable"
+    assert c([gr, {"name": "リコー GR IIIx", "price_text": "お見積り"}], "gr3x")["kind"] == "target_unreadable"
+    assert c([{"name": "リコー GR III", "price_text": "お見積り"}], "gr3x")["kind"] == "not_listed"    # 他機種の読めない行は対象ではない
+    assert c([], "gr3x")["kind"] == "unreadable"
+
+
+def test_route_verdict_needs_the_control_search_to_show_the_same_page_not_found():
+    v = ucb._kitamura_route_verdict
+    assert v({"reason": "page_not_found"}) == "missing"
+    assert v({"reason": "", "kitamura": {"state": "results"}}) == "exists"
+    assert v({"reason": "", "kitamura": {"state": "no_results"}}) == "exists"
+    assert v({"reason": "site_blocked"}) == "unknown" and v({"reason": "", "kitamura": {"state": "unknown"}}) == "unknown"
+    assert v({}) == "unknown"

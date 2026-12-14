@@ -131,13 +131,16 @@ CUTOFF_IMMEDIATE = frozenset({"http_403", "http_401", "site_blocked", "rate_limi
 # 別の定数にしてあるのは、CUTOFF_IMMEDIATE を遮断の語彙として読む側 = 公式の再確認の分類に混ぜないため）。
 # どの機種でも同じ URL の形なので、続けても無駄に取りに行くだけ。機種ごとの「検索結果0件」は product_not_listed（数えない）
 CUTOFF_ROUTE_MISSING = frozenset({"search_route_not_found"})
+# 1回の検索がページ不存在（HTTP 404・画面の「ページが見つかりません」）だっただけでは、共通の検索ルートの不存在とは言えない
+# （その検索語・その機種だけの事情かもしれない）。価格の解析失敗とも区別して記録し、数えず、後続を止めない。
+# ルート自体の不存在は、別の検索（対照）でも同じ表示になることを確かめたときだけ search_route_not_found にする
 # 一時的な失敗・ページの形の不一致（パーサーの不一致）→ 同じ取得元で2回続いたら打ち切る
 CUTOFF_AFTER = 2
 CUTOFF_COUNTED = frozenset({"price_not_found", "http_404", "service_unavailable", "timeout", "connection_error",
                             "ssl_error", "playwright_error", "empty_html", "http_500", "http_502", "http_503",
                             "http_504", "html_failed", "no_data"})
 # 打ち切りに数えない（商品ごとの事情: 未掲載・URL 未定義・取得しない設定）
-CUTOFF_IGNORED = frozenset({"product_not_listed", "no_url", "not_supported", "model_mismatch",
+CUTOFF_IGNORED = frozenset({"product_not_listed", "page_not_found", "no_url", "not_supported", "model_mismatch",
                             "not_buyback_context", "trade_in_or_conditional_only",
                             # 商品ごとの事情（その商品の価格が範囲外・検索結果が販売の一覧だった。Phase 12 再レビュー N-M1）
                             "price_out_of_range", "sales_catalog_no_buyback",

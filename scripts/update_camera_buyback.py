@@ -419,50 +419,86 @@ def _kitamura_query(alias: str) -> str:
     return q
 
 
-def _kitamura_parse_items(items: list) -> list:
-    """描画済みの一覧の行 → [{name, amount}]。金額は「買取り最高値」の表記だけ読む（下取りの加算・販売価格は読まない）。"""
+def _kitamura_amount(price_text) -> Optional[int]:
+    """価格欄の文字列 → 「買取り最高値」の金額。読めない（表記が違う・範囲外）ときは None。下取りの加算・販売価格は読まない。"""
+    m = _KITAMURA_PRICE_RE.search(str(price_text or ""))
+    if not m:
+        return None
+    try:
+        amount = int(m.group(1).replace(",", ""))
+    except ValueError:
+        return None
+    return amount if 10_000 <= amount <= 1_500_000 else None
+
+
+def _kitamura_rows(items: list) -> list:
+    """描画済みの一覧の行 → [{name, amount}]。商品名がある行は全部残し、金額を読めない行は amount=None
+    （金額を読めた行だけに絞ると、対象機種が載っているのに価格欄だけ読めないのを「未掲載」と取り違える）。"""
     out = []
     for it in items or []:
         if not isinstance(it, dict):
             continue
-        m = _KITAMURA_PRICE_RE.search(str(it.get("price_text") or ""))
-        if not m:
-            continue
-        try:
-            amount = int(m.group(1).replace(",", ""))
-        except ValueError:
-            continue
-        if 10_000 <= amount <= 1_500_000 and str(it.get("name") or "").strip():
-            out.append({"name": str(it["name"]).strip(), "amount": amount})
+        name = str(it.get("name") or "").strip()
+        if name:
+            out.append({"name": name, "amount": _kitamura_amount(it.get("price_text"))})
     return out
 
 
-def _kitamura_classify(items: list, alias: str) -> dict:
-    """結果の一覧から、この機種の参考値を決める。戻り値 {"kind": reference|not_listed|ambiguous|unreadable, ...}。
+def _kitamura_parse_items(items: list) -> list:
+    """金額を読めた行だけ [{name, amount}]（候補の記録用。機種の掲載有無の判断には使わない）。"""
+    return [r for r in _kitamura_rows(items) if r["amount"] is not None]
 
-    - 機種が厳密に一致する行（限定版・キット・HDF など別の版は _strict_model_match が除外）だけを候補にする
-    - 候補が無い → not_listed（別の版しか載っていない）。打ち切りに数えない
-    - 候補の金額が2つ以上に分かれる（色・版を区別できない）→ ambiguous。最高値を機械的に採らない
+
+def _kitamura_classify(items: list, alias: str) -> dict:
+    """結果の一覧から、この機種の参考値を決める。先に商品名で対象行を照合し、そのあとで金額を見る。
+    戻り値 {"kind": reference|not_listed|ambiguous|target_unreadable|unreadable, ...}。
+
+    - 対象行 = 機種が厳密に一致する行（限定版・キット・HDF など別の版は _strict_model_match が除外）。金額の読める・読めないは問わない
+    - 行が1つも無い → unreadable（一覧の形が読めない）
+    - 対象行が無い（他の機種・別の版しか載っていない）→ not_listed。打ち切りに数えない
+    - 対象行はあるが、価格欄が読めない行が1つでもある → target_unreadable（price_not_found）。他機種の価格が読めても、
+      読めた1件だけで金額が一致した扱いにしない
+    - 対象行がすべて読めて、金額が2つ以上に分かれる（色・版を区別できない）→ ambiguous。最高値を機械的に採らない
     - 金額が1つに決まるときだけ reference（同じ金額の重複行は1つ）
     """
-    rows = _kitamura_parse_items(items)
+    rows = _kitamura_rows(items)
     if not rows:
         return {"kind": "unreadable", "matched": []}
     matched = [r for r in rows if _strict_model_match(r["name"], alias)]
     if not matched:
         return {"kind": "not_listed", "matched": [], "listed_names": [r["name"] for r in rows]}
+    if any(r["amount"] is None for r in matched):
+        return {"kind": "target_unreadable", "matched": matched,
+                "unreadable_names": [r["name"] for r in matched if r["amount"] is None]}
     amounts = sorted({r["amount"] for r in matched})
     if len(amounts) > 1:
         return {"kind": "ambiguous", "matched": matched, "amounts": amounts}
     return {"kind": "reference", "matched": matched, "amount": amounts[0], "item": matched[0]["name"]}
 
 
+# 共通の検索ルートの存在を確かめる対照の検索語（どの機種でもない一般の語。結果一覧か「検索結果0件」が出ればルートは存在する）
+KITAMURA_ROUTE_CONTROL_QUERY = "カメラ"
+
+
+def _kitamura_route_verdict(control: dict) -> str:
+    """対照の検索の結果 → ルートの判定。missing = 対照の検索でもページ不存在（共通のルートが存在しない）／exists = 結果一覧か
+    検索結果0件が表示された／unknown = 遮断・失敗などで確かめられなかった（店全体を止める根拠にしない）。"""
+    control = control or {}
+    if control.get("reason") == "page_not_found":
+        return "missing"
+    state = (control.get("kitamura") or {}).get("state")
+    if not control.get("reason") and state in ("results", "no_results"):
+        return "exists"
+    return "unknown"
+
+
 def _kitamura_state_reason(kit: dict) -> str:
-    """描画済みのページの状態 → 失敗の理由（空なら結果あり）。ページ不存在は共通の検索ルートの不存在（打ち切り）、
-    検索結果0件は機種ごとの事情（product_not_listed。後続は止めない）、どれでもない表示は価格の読み取りの失敗。"""
+    """描画済みのページの状態 → 失敗の理由（空なら結果あり）。ページ不存在はこの検索1件の事情（page_not_found。数えず、
+    後続は止めない。ルート全体の不存在かは別の検索で確かめる）、検索結果0件は機種ごとの事情（product_not_listed。
+    後続は止めない）、どれでもない表示は価格の読み取りの失敗。"""
     state = (kit or {}).get("state")
     if state == "page_not_found":
-        return "search_route_not_found"
+        return "page_not_found"
     if state == "no_results":
         return "product_not_listed"
     if state == "results":
@@ -839,8 +875,9 @@ def _fetch_with_playwright(url: str, shop_id: str, alias: str, dbg_dir, shot_dir
                 return out
             out["http_status"] = _status
             if _status == 404 and cfg.get("strategy") == "kitamura_render":
-                # 共通の検索ルート（機種によらず同じ URL の形）が HTTP 404。価格の読み取りの失敗ではない
-                out["reason"] = "search_route_not_found"
+                # この検索が HTTP 404。価格の読み取りの失敗ではないが、これだけでは共通の検索ルートの不存在とも言えない
+                # （main が別の検索で確かめる）。この1件の「ページ不存在」として記録する
+                out["reason"] = "page_not_found"
                 browser.close()
                 return out
             try:
@@ -891,7 +928,7 @@ def _fetch_with_playwright(url: str, shop_id: str, alias: str, dbg_dir, shot_dir
                     out["kitamura"] = _kit
                     out["final_url"] = _kit.get("url") or page.url
                     if _kit.get("state") == "page_not_found":
-                        out["reason"] = "search_route_not_found"
+                        out["reason"] = "page_not_found"
                 except Exception:  # noqa: BLE001
                     out["kitamura"] = {"state": "unknown", "items": []}
             # debug: rendered HTML 保存 + スクリーンショット保存（別ディレクトリ）
@@ -995,13 +1032,14 @@ def main() -> int:
              "confidence": None, "matched_item": "",
              "all_price_candidates": [], "rejected_candidates": [], "used_for_save": False,
              # 参考値（キタムラの「買取り最高値」など）。通常の買取価格ではなく、保存・利益計算・ランキング・通知に使わない
-             "reference_price": None}
+             "reference_price": None, "route_check": None}
         d.update(kw)
         return d
 
     # 取得元ごとの打ち切り（ブロックは即、一時的な失敗・形の不一致は2回続いたら。この実行の中だけ。Phase 12）
     from src.collectors.polite import ShopCutoff
     cutoff = ShopCutoff()
+    _kita_route: dict = {}   # キタムラの共通の検索ルートの確認（実行の中で1回だけ。page_not_found が出たときに対照の検索で確かめる）
     _fujiya_pages: list = []   # この実行で取得したフジヤの買取検索のページ（検索語, 取得結果）。使い回す（Phase 13）
     for alias in CAMERA_ALIASES:
         kw = CAMERA_KEYWORDS.get(alias, alias)
@@ -1119,6 +1157,7 @@ def main() -> int:
             _pw_attempted = bool(_pw)
             _pw_success = bool(_pw.get("html")) if _pw else False
             _pw_kw = dict(requests_raw_price=_requests_raw_price,  # 参考のみ（採用しない）
+                          route_check=_pw.get("route_check") if _pw else None,
                           playwright_attempted=_pw_attempted,
                           playwright_success=_pw_success,
                           screenshot_saved=_pw.get("screenshot_saved", False) if _pw else False,
@@ -1149,6 +1188,24 @@ def main() -> int:
                           all_price_candidates=_sel.get("all_price_candidates", []),
                           rejected_candidates=_sel.get("rejected_candidates", []),
                           used_for_save=bool(_sel.get("used_for_save", False)))
+
+            if shop_id == "src_kitamura" and _pw and _pw.get("reason") == "page_not_found":
+                # この検索1件のページ不存在。これだけでは共通の検索ルートの不存在とは言えないので、まず1件の
+                # 「ページ不存在」として記録する（数えない・後続を止めない）。ルート自体の存在を、実行の中で1回だけ
+                # 別の検索（対照）で確かめる。対照でもページ不存在のときだけ search_route_not_found にして打ち切る。
+                # 確かめられない（遮断・失敗）ときは、店全体を止める根拠にしない
+                if "verdict" not in _kita_route:
+                    _ctl = _fetch_with_playwright(
+                        _PW_SHOP_CONFIG["src_kitamura"]["search_url"].format(
+                            mkw=_up.quote(KITAMURA_ROUTE_CONTROL_QUERY)),
+                        shop_id, "route_control", _dbg, shot_dir=_shot)
+                    _kita_route["verdict"] = _kitamura_route_verdict(_ctl)
+                    _kita_route["control_reason"] = _ctl.get("reason") or ""
+                    _kita_route["checked_at"] = now.isoformat(timespec="seconds")
+                if _kita_route["verdict"] == "missing":
+                    _pw["reason"] = "search_route_not_found"
+                _pw["route_check"] = dict(_kita_route)
+                _pw_kw["route_check"] = dict(_kita_route)
 
             if shop_id == "src_kitamura" and _pw and _pw.get("html") and not _pw.get("reason"):
                 # キタムラは「買取り最高値」（上限の目安）しか出ない。参考値として取得ログに残すだけで、価格として採用・保存しない

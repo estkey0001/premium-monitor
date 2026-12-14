@@ -1,25 +1,24 @@
 {
-  "generated_at": "2026-12-14T02:51:17+09:00",
+  "generated_at": "2026-12-15T04:24:41+09:00",
   "summary": {
     "total": 60,
     "ok": 16,
     "failed": 44,
     "skip": 0,
     "success_rate_pct": 26.7,
-    "saved_to_db": 16
+    "saved_to_db": 16,
+    "attempted": 22,
+    "skipped_by_cutoff": 38,
+    "reference": 0
   },
   "failure_reasons": [
     {
-      "reason": "site_blocked",
-      "count": 20
-    },
-    {
-      "reason": "price_not_found",
-      "count": 20
-    },
-    {
       "reason": "product_not_listed",
       "count": 4
+    },
+    {
+      "reason": "site_blocked",
+      "count": 2
     }
   ],
   "shop_cutoffs": {
@@ -49,9 +48,10 @@
       ]
     },
     "src_kitamura": {
-      "reason": "price_not_found",
-      "after_attempts": 2,
+      "reason": "site_blocked",
+      "after_attempts": 1,
       "skipped": [
+        "gfx100rf",
         "xt5",
         "gr3",
         "gr3x",
@@ -77,6 +77,8 @@
     "src_mapcamera": {
       "jobs": 20,
       "ok": 0,
+      "attempted": 1,
+      "skipped_by_cutoff": 19,
       "html_saved": 0,
       "cloudflare": 0,
       "js_required": 0,
@@ -84,13 +86,15 @@
       "playwright_success": 0,
       "screenshot_saved": 0,
       "top_reason": {
-        "site_blocked": 20
+        "site_blocked": 1
       },
       "diagnosis": "site_blocked"
     },
     "src_fujiya": {
       "jobs": 20,
       "ok": 16,
+      "attempted": 20,
+      "skipped_by_cutoff": 0,
       "html_saved": 0,
       "cloudflare": 0,
       "js_required": 0,
@@ -105,16 +109,18 @@
     "src_kitamura": {
       "jobs": 20,
       "ok": 0,
+      "attempted": 1,
+      "skipped_by_cutoff": 19,
       "html_saved": 0,
       "cloudflare": 0,
       "js_required": 0,
-      "playwright_attempted": 2,
-      "playwright_success": 2,
-      "screenshot_saved": 2,
+      "playwright_attempted": 1,
+      "playwright_success": 0,
+      "screenshot_saved": 0,
       "top_reason": {
-        "price_not_found": 20
+        "site_blocked": 1
       },
-      "diagnosis": "price_not_found"
+      "diagnosis": "site_blocked"
     }
   },
   "detail": [
@@ -159,6 +165,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -170,7 +178,7 @@
       "price": 213000,
       "reason": "",
       "html_saved": false,
-      "html_size": 357910,
+      "html_size": 358117,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -178,7 +186,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 357910,
+      "rendered_html_size": 358117,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -430,7 +438,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=X100VI&search=検索",
-      "buyback_page_html_size": 357910,
+      "buyback_page_html_size": 358117,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -670,6 +678,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -679,7 +689,7 @@
       "status": "FAILED",
       "brand": "FUJIFILM",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -687,67 +697,26 @@
       "selector_found": false,
       "extracted_price": null,
       "playwright_attempted": true,
-      "playwright_success": true,
-      "screenshot_saved": true,
-      "rendered_html_size": 554790,
+      "playwright_success": false,
+      "screenshot_saved": false,
+      "rendered_html_size": 0,
       "selector_waited": false,
       "extraction_strategy": "requests",
-      "body_text_preview": "トクトク買取なら｢Bランク｣以上で上限価格買取り\n買取り\n全てのカテゴリから\nログイン\n見積一覧\nTOP\n店舗買取\n宅配買取\n出張買取\n新品・中古購入\nネット中古TOP\n指定されたページが見つかりませんでした\n指定されたページが見つかりませんでした\nカメラのキタムラWEBサイトをご利用いただきありがとうございます。10秒後にサイトトップへ遷移します。\n\nカメラのキタムラ\n安心サービス\n\n全国の店舗で\n受け取り可能!\n購入30日以内なら\n買い取り10%UP\nカメラのキタムラ\n最大60回無金利\n利用するほどお得な\n会員プログラム\nカメラ専門店の\n買取・下取サービス\n中古カメラは\n安心のプロメンテ\n\nご購入について\n\nご利用案内\nお支払い方法\n送料・手数料\n商品お届け・納期\n返品・交換について\nセール・特集一覧\n\n各種サービス\n\n5年間保証\nプロメンテ\n買取り・下取り\nなんでも下取り\nあとから下取\nトクトク買取\nトクトク交換\nトクトク据置\n\nヘルプ\n\nお問い合わせ\nよくある質問\nセキュリティ/プライバシー\n弊社を装った悪質サイトにご注意ください\n特定商取引法に基づく表示クレジットカード認証サ",
+      "body_text_preview": "",
       "matched_selectors": [],
       "selector_candidates": [],
-      "iframe_count": 3,
+      "iframe_count": 0,
       "shadow_dom_detected": false,
-      "dom_ready_state": "complete",
+      "dom_ready_state": "",
       "hit_count": null,
       "keyword_hit_counts": {},
       "best_keyword": null,
       "has_buyback_context": false,
       "sales_price_sample": null,
-      "buyback_link_candidates": [
-        {
-          "text": "トクトク買取なら｢Bランク｣以上で上限価格買取り",
-          "href": "/ec/page/service/tokutoku-kaitori"
-        },
-        {
-          "text": "見積一覧",
-          "href": "/ec/sell/item-price"
-        },
-        {
-          "text": "店舗買取",
-          "href": "/#selling-store-link"
-        },
-        {
-          "text": "宅配買取",
-          "href": "/ec/page/service/tyokusou-kaitori"
-        },
-        {
-          "text": "出張買取",
-          "href": "/ec/page/service/syuttyou-kaitori"
-        },
-        {
-          "text": "",
-          "href": "/ec/page/service/sell-guide"
-        },
-        {
-          "text": "買取り・下取り",
-          "href": "/static/contents/page/sell-guide.html"
-        },
-        {
-          "text": "なんでも下取り",
-          "href": "https://shop.kitamura.jp/ec/guide/shitadori"
-        },
-        {
-          "text": "あとから下取",
-          "href": "https://www.net-chuko.com/ec/page/service/atokarashitadori"
-        },
-        {
-          "text": "トクトク買取",
-          "href": "/ec/page/service/tokutoku-kaitori"
-        }
-      ],
+      "buyback_link_candidates": [],
       "buyback_page_url": null,
-      "buyback_page_html_size": 554790,
-      "buyback_page_text_preview": "トクトク買取なら｢Bランク｣以上で上限価格買取り\n買取り\n全てのカテゴリから\nログイン\n見積一覧\nTOP\n店舗買取\n宅配買取\n出張買取\n新品・中古購入\nネット中古TOP\n指定されたページが見つかりませんでした\n指定されたページが見つかりませんでした\nカメラのキタムラWEBサイトをご利用いただきありがとうございます。10秒後にサイトトップへ遷移します。\n\nカメラのキタムラ\n安心サービス\n\n全国の店舗で\n受け取り可能!\n購入30日以内なら\n買い取り10%UP\nカメラのキタムラ\n最大60回無金利\n利用するほどお得な\n会員プログラム\nカメラ専門店の\n買取・下取サービス\n中古カメラは\n安心のプロメンテ\n\nご購入について\n\nご利用案内\nお支払い方法\n送料・手数料\n商品お届け・納期\n返品・交換について\nセール・特集一覧\n\n各種サービス\n\n5年間保証\nプロメンテ\n買取り・下取り\nなんでも下取り\nあとから下取\nトクトク買取\nトクトク交換\nトクトク据置\n\nヘルプ\n\nお問い合わせ\nよくある質問\nセキュリティ/プライバシー\n弊社を装った悪質サイトにご注意ください\n特定商取引法に基づく表示クレジットカード認証サ",
+      "buyback_page_html_size": 0,
+      "buyback_page_text_preview": "",
       "buyback_price_candidates": [],
       "buyback_extracted_price": null,
       "confidence": "medium",
@@ -755,6 +724,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -799,6 +770,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -809,7 +782,7 @@
       "price": 474000,
       "reason": "",
       "html_saved": false,
-      "html_size": 343002,
+      "html_size": 345473,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -817,7 +790,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 343002,
+      "rendered_html_size": 345473,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -977,8 +950,8 @@
         }
       ],
       "iframe_count": 1,
-      "shadow_dom_detected": true,
-      "dom_ready_state": "interactive",
+      "shadow_dom_detected": false,
+      "dom_ready_state": "complete",
       "hit_count": 2,
       "keyword_hit_counts": {
         "GFX100RF": 2
@@ -1069,7 +1042,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=GFX100RF&search=検索",
-      "buyback_page_html_size": 343002,
+      "buyback_page_html_size": 345473,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -1273,6 +1246,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -1282,84 +1257,44 @@
       "status": "FAILED",
       "brand": "FUJIFILM",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": false,
       "extracted_price": null,
-      "playwright_attempted": true,
-      "playwright_success": true,
-      "screenshot_saved": true,
-      "rendered_html_size": 554737,
+      "playwright_attempted": false,
+      "playwright_success": false,
+      "screenshot_saved": false,
+      "rendered_html_size": 0,
       "selector_waited": false,
       "extraction_strategy": "requests",
-      "body_text_preview": "トクトク買取なら｢Bランク｣以上で上限価格買取り\n買取り\n全てのカテゴリから\nログイン\n見積一覧\nTOP\n店舗買取\n宅配買取\n出張買取\n新品・中古購入\nネット中古TOP\n指定されたページが見つかりませんでした\n指定されたページが見つかりませんでした\nカメラのキタムラWEBサイトをご利用いただきありがとうございます。10秒後にサイトトップへ遷移します。\n\nカメラのキタムラ\n安心サービス\n\n全国の店舗で\n受け取り可能!\n購入30日以内なら\n買い取り10%UP\nカメラのキタムラ\n最大60回無金利\n利用するほどお得な\n会員プログラム\nカメラ専門店の\n買取・下取サービス\n中古カメラは\n安心のプロメンテ\n\nご購入について\n\nご利用案内\nお支払い方法\n送料・手数料\n商品お届け・納期\n返品・交換について\nセール・特集一覧\n\n各種サービス\n\n5年間保証\nプロメンテ\n買取り・下取り\nなんでも下取り\nあとから下取\nトクトク買取\nトクトク交換\nトクトク据置\n\nヘルプ\n\nお問い合わせ\nよくある質問\nセキュリティ/プライバシー\n弊社を装った悪質サイトにご注意ください\n特定商取引法に基づく表示クレジットカード認証サ",
+      "body_text_preview": "",
       "matched_selectors": [],
       "selector_candidates": [],
-      "iframe_count": 3,
+      "iframe_count": 0,
       "shadow_dom_detected": false,
-      "dom_ready_state": "complete",
+      "dom_ready_state": "",
       "hit_count": null,
       "keyword_hit_counts": {},
       "best_keyword": null,
       "has_buyback_context": false,
       "sales_price_sample": null,
-      "buyback_link_candidates": [
-        {
-          "text": "トクトク買取なら｢Bランク｣以上で上限価格買取り",
-          "href": "/ec/page/service/tokutoku-kaitori"
-        },
-        {
-          "text": "見積一覧",
-          "href": "/ec/sell/item-price"
-        },
-        {
-          "text": "店舗買取",
-          "href": "/#selling-store-link"
-        },
-        {
-          "text": "宅配買取",
-          "href": "/ec/page/service/tyokusou-kaitori"
-        },
-        {
-          "text": "出張買取",
-          "href": "/ec/page/service/syuttyou-kaitori"
-        },
-        {
-          "text": "",
-          "href": "/ec/page/service/sell-guide"
-        },
-        {
-          "text": "買取り・下取り",
-          "href": "/static/contents/page/sell-guide.html"
-        },
-        {
-          "text": "なんでも下取り",
-          "href": "https://shop.kitamura.jp/ec/guide/shitadori"
-        },
-        {
-          "text": "あとから下取",
-          "href": "https://www.net-chuko.com/ec/page/service/atokarashitadori"
-        },
-        {
-          "text": "トクトク買取",
-          "href": "/ec/page/service/tokutoku-kaitori"
-        }
-      ],
+      "buyback_link_candidates": [],
       "buyback_page_url": null,
-      "buyback_page_html_size": 554737,
-      "buyback_page_text_preview": "トクトク買取なら｢Bランク｣以上で上限価格買取り\n買取り\n全てのカテゴリから\nログイン\n見積一覧\nTOP\n店舗買取\n宅配買取\n出張買取\n新品・中古購入\nネット中古TOP\n指定されたページが見つかりませんでした\n指定されたページが見つかりませんでした\nカメラのキタムラWEBサイトをご利用いただきありがとうございます。10秒後にサイトトップへ遷移します。\n\nカメラのキタムラ\n安心サービス\n\n全国の店舗で\n受け取り可能!\n購入30日以内なら\n買い取り10%UP\nカメラのキタムラ\n最大60回無金利\n利用するほどお得な\n会員プログラム\nカメラ専門店の\n買取・下取サービス\n中古カメラは\n安心のプロメンテ\n\nご購入について\n\nご利用案内\nお支払い方法\n送料・手数料\n商品お届け・納期\n返品・交換について\nセール・特集一覧\n\n各種サービス\n\n5年間保証\nプロメンテ\n買取り・下取り\nなんでも下取り\nあとから下取\nトクトク買取\nトクトク交換\nトクトク据置\n\nヘルプ\n\nお問い合わせ\nよくある質問\nセキュリティ/プライバシー\n弊社を装った悪質サイトにご注意ください\n特定商取引法に基づく表示クレジットカード認証サ",
+      "buyback_page_html_size": 0,
+      "buyback_page_text_preview": "",
       "buyback_price_candidates": [],
       "buyback_extracted_price": null,
-      "confidence": "medium",
+      "confidence": null,
       "matched_item": "",
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
-      "requests_raw_price": null,
-      "reused_page": false
+      "reference_price": null,
+      "route_check": null,
+      "skipped_by_cutoff": true
     },
     {
       "product_alias": "xt5",
@@ -1402,6 +1337,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -1412,7 +1349,7 @@
       "price": 165000,
       "reason": "",
       "html_saved": false,
-      "html_size": 373768,
+      "html_size": 373683,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -1420,7 +1357,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 373768,
+      "rendered_html_size": 373683,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -1672,7 +1609,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=X-T5&search=検索",
-      "buyback_page_html_size": 373768,
+      "buyback_page_html_size": 373683,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -1948,6 +1885,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -1957,7 +1896,7 @@
       "status": "FAILED",
       "brand": "FUJIFILM",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -1992,6 +1931,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -2035,6 +1976,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -2053,7 +1996,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 370444,
+      "rendered_html_size": 370907,
       "selector_waited": true,
       "extraction_strategy": "requests",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -2306,7 +2249,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=RICOH%20GR%20III&search=検索",
-      "buyback_page_html_size": 370444,
+      "buyback_page_html_size": 370907,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -2618,6 +2561,8 @@
         }
       ],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -2627,7 +2572,7 @@
       "status": "FAILED",
       "brand": "RICOH",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -2662,6 +2607,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -2705,6 +2652,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -2715,7 +2664,7 @@
       "price": 138000,
       "reason": "",
       "html_saved": false,
-      "html_size": 347795,
+      "html_size": 347536,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -2723,7 +2672,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 347795,
+      "rendered_html_size": 347536,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -2975,7 +2924,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=RICOH%20GR%20IIIx&search=検索",
-      "buyback_page_html_size": 347795,
+      "buyback_page_html_size": 347536,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -3242,6 +3191,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -3251,7 +3202,7 @@
       "status": "FAILED",
       "brand": "RICOH",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -3286,6 +3237,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -3329,6 +3282,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -3339,7 +3294,7 @@
       "price": 151000,
       "reason": "",
       "html_saved": false,
-      "html_size": 357820,
+      "html_size": 357979,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -3347,7 +3302,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 357820,
+      "rendered_html_size": 357979,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -3599,7 +3554,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=RICOH%20GR%20IV&search=検索",
-      "buyback_page_html_size": 357820,
+      "buyback_page_html_size": 357979,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -3893,6 +3848,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -3902,7 +3859,7 @@
       "status": "FAILED",
       "brand": "RICOH",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -3937,6 +3894,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -3980,6 +3939,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -3990,7 +3951,7 @@
       "price": 194000,
       "reason": "",
       "html_saved": false,
-      "html_size": 357820,
+      "html_size": 357979,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -3998,7 +3959,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 357820,
+      "rendered_html_size": 357979,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -4250,7 +4211,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=RICOH%20GR%20IV&search=検索",
-      "buyback_page_html_size": 357820,
+      "buyback_page_html_size": 357979,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -4544,6 +4505,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": true
     },
@@ -4553,7 +4516,7 @@
       "status": "FAILED",
       "brand": "RICOH",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -4588,6 +4551,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -4631,6 +4596,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -4641,7 +4608,7 @@
       "price": 194000,
       "reason": "",
       "html_saved": false,
-      "html_size": 357820,
+      "html_size": 357979,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -4649,7 +4616,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 357820,
+      "rendered_html_size": 357979,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -4901,7 +4868,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=RICOH%20GR%20IV&search=検索",
-      "buyback_page_html_size": 357820,
+      "buyback_page_html_size": 357979,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -5195,6 +5162,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": true
     },
@@ -5204,7 +5173,7 @@
       "status": "FAILED",
       "brand": "RICOH",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -5239,6 +5208,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -5282,6 +5253,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -5292,7 +5265,7 @@
       "price": 184000,
       "reason": "",
       "html_saved": false,
-      "html_size": 349522,
+      "html_size": 349677,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -5300,7 +5273,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 349522,
+      "rendered_html_size": 349677,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -5407,29 +5380,29 @@
         {
           "selector": "[class*='assess']",
           "text": "α7R IV ボディ ILCE-7RM4\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t",
-          "price": 100000,
+          "price": 102000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ￥110,000 良品 ￥108,900 買取申し込み 買取検討リストへ"
+          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様 ￥112,200 良品 ￥111,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥100,000\n\t\t\t\t\t\t\n",
-          "price": 100000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥102,000\n\t\t\t\t\t\t\n",
+          "price": 102000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ￥110,000 良品 ￥108,900 買取申し込み 買取検討リストへ"
+          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様 ￥112,200 良品 ￥111,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥100,000\n\t\t\t\t\t\t\n",
-          "price": 100000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥102,000\n\t\t\t\t\t\t\n",
+          "price": 102000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ￥110,000 良品 ￥108,900 買取申し込み 買取検討リストへ"
+          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様 ￥112,200 良品 ￥111,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "table td",
@@ -5552,7 +5525,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=SONY%20%CE%B17R%20V&search=検索",
-      "buyback_page_html_size": 349522,
+      "buyback_page_html_size": 349677,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -5639,29 +5612,29 @@
         {
           "selector": "[class*='assess']",
           "text": "α7R IV ボディ ILCE-7RM4\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t",
-          "price": 100000,
+          "price": 102000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ￥110,000 良品 ￥108,900 買取申し込み 買取検討リストへ"
+          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様 ￥112,200 良品 ￥111,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥100,000\n\t\t\t\t\t\t\n",
-          "price": 100000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥102,000\n\t\t\t\t\t\t\n",
+          "price": 102000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ￥110,000 良品 ￥108,900 買取申し込み 買取検討リストへ"
+          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様 ￥112,200 良品 ￥111,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥100,000\n\t\t\t\t\t\t\n",
-          "price": 100000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥102,000\n\t\t\t\t\t\t\n",
+          "price": 102000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ￥110,000 良品 ￥108,900 買取申し込み 買取検討リストへ"
+          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様 ￥112,200 良品 ￥111,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "table td",
@@ -5723,18 +5696,18 @@
           "near_buyback": true
         },
         {
-          "price": 100000,
-          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ",
+          "price": 102000,
+          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様",
           "near_buyback": true
         },
         {
-          "price": 100000,
-          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ",
+          "price": 102000,
+          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様",
           "near_buyback": true
         },
         {
-          "price": 100000,
-          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ",
+          "price": 102000,
+          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様",
           "near_buyback": true
         },
         {
@@ -5791,20 +5764,20 @@
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 100000,
-          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ",
+          "price": 102000,
+          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 100000,
-          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ",
+          "price": 102000,
+          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 100000,
-          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥100,000 良品 ￥99,000 下取は10%UP 新品同様 ",
+          "price": 102000,
+          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
@@ -5828,6 +5801,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -5837,7 +5812,7 @@
       "status": "FAILED",
       "brand": "SONY",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -5872,6 +5847,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -5915,6 +5892,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -5925,7 +5904,7 @@
       "price": 550000,
       "reason": "",
       "html_saved": false,
-      "html_size": 343011,
+      "html_size": 343308,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -5933,7 +5912,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 343011,
+      "rendered_html_size": 343308,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -6185,7 +6164,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=SONY%20%CE%B11%20II&search=検索",
-      "buyback_page_html_size": 343011,
+      "buyback_page_html_size": 343308,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -6383,6 +6362,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -6392,7 +6373,7 @@
       "status": "FAILED",
       "brand": "SONY",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -6427,6 +6408,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -6470,6 +6453,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -6480,7 +6465,7 @@
       "price": 222000,
       "reason": "",
       "html_saved": false,
-      "html_size": 345616,
+      "html_size": 345447,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -6488,7 +6473,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 345616,
+      "rendered_html_size": 345447,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -6740,7 +6725,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=SONY%20%CE%B17CR&search=検索",
-      "buyback_page_html_size": 345616,
+      "buyback_page_html_size": 345447,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -6947,6 +6932,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -6956,7 +6943,7 @@
       "status": "FAILED",
       "brand": "SONY",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -6991,6 +6978,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -7034,6 +7023,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -7041,18 +7032,18 @@
       "shop_id": "src_fujiya",
       "status": "OK",
       "brand": "SONY",
-      "price": 367000,
+      "price": 354000,
       "reason": "",
       "html_saved": false,
-      "html_size": 357982,
+      "html_size": 359295,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
-      "extracted_price": 367000,
+      "extracted_price": 354000,
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 357982,
+      "rendered_html_size": 359295,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -7078,56 +7069,56 @@
         {
           "selector": "[class*='assess']",
           "text": "FX3A ボディ ILME-FX3A\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t\t\t",
-          "price": 371000,
+          "price": 358000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥408,100 良品 ￥404,800 買取申し込み 買取検討リストへ"
+          "item_text": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥358,000 良品 ￥355,000 下取は10%UP 新品同様 ￥393,800 良品 ￥390,500 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥371,000\n\t\t\t\t\t\t\n",
-          "price": 371000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥358,000\n\t\t\t\t\t\t\n",
+          "price": 358000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥408,100 良品 ￥404,800 買取申し込み 買取検討リストへ"
+          "item_text": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥358,000 良品 ￥355,000 下取は10%UP 新品同様 ￥393,800 良品 ￥390,500 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥371,000\n\t\t\t\t\t\t\n",
-          "price": 371000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥358,000\n\t\t\t\t\t\t\n",
+          "price": 358000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥408,100 良品 ￥404,800 買取申し込み 買取検討リストへ"
+          "item_text": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥358,000 良品 ￥355,000 下取は10%UP 新品同様 ￥393,800 良品 ￥390,500 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
           "text": "FX3 ボディ ILME-FX3\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t\t\t\t\n",
-          "price": 367000,
+          "price": 354000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥403,700 良品 ￥400,400 買取申し込み 買取検討リストへ"
+          "item_text": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥354,000 良品 ￥351,000 下取は10%UP 新品同様 ￥389,400 良品 ￥386,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥367,000\n\t\t\t\t\t\t\n",
-          "price": 367000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥354,000\n\t\t\t\t\t\t\n",
+          "price": 354000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥403,700 良品 ￥400,400 買取申し込み 買取検討リストへ"
+          "item_text": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥354,000 良品 ￥351,000 下取は10%UP 新品同様 ￥389,400 良品 ￥386,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥367,000\n\t\t\t\t\t\t\n",
-          "price": 367000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥354,000\n\t\t\t\t\t\t\n",
+          "price": 354000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥403,700 良品 ￥400,400 買取申し込み 買取検討リストへ"
+          "item_text": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥354,000 良品 ￥351,000 下取は10%UP 新品同様 ￥389,400 良品 ￥386,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
@@ -7220,7 +7211,7 @@
       },
       "best_keyword": "SONY FX3",
       "has_buyback_context": true,
-      "sales_price_sample": 371000,
+      "sales_price_sample": 358000,
       "buyback_link_candidates": [
         {
           "text": "買取金額を調べる",
@@ -7304,62 +7295,62 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=SONY%20FX3&search=検索",
-      "buyback_page_html_size": 357982,
+      "buyback_page_html_size": 359295,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
           "selector": "[class*='assess']",
           "text": "FX3A ボディ ILME-FX3A\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t\t\t",
-          "price": 371000,
+          "price": 358000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥408,100 良品 ￥404,800 買取申し込み 買取検討リストへ"
+          "item_text": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥358,000 良品 ￥355,000 下取は10%UP 新品同様 ￥393,800 良品 ￥390,500 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥371,000\n\t\t\t\t\t\t\n",
-          "price": 371000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥358,000\n\t\t\t\t\t\t\n",
+          "price": 358000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥408,100 良品 ￥404,800 買取申し込み 買取検討リストへ"
+          "item_text": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥358,000 良品 ￥355,000 下取は10%UP 新品同様 ￥393,800 良品 ￥390,500 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥371,000\n\t\t\t\t\t\t\n",
-          "price": 371000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥358,000\n\t\t\t\t\t\t\n",
+          "price": 358000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥408,100 良品 ￥404,800 買取申し込み 買取検討リストへ"
+          "item_text": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥358,000 良品 ￥355,000 下取は10%UP 新品同様 ￥393,800 良品 ￥390,500 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
           "text": "FX3 ボディ ILME-FX3\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t\t\t\t\n",
-          "price": 367000,
+          "price": 354000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥403,700 良品 ￥400,400 買取申し込み 買取検討リストへ"
+          "item_text": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥354,000 良品 ￥351,000 下取は10%UP 新品同様 ￥389,400 良品 ￥386,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥367,000\n\t\t\t\t\t\t\n",
-          "price": 367000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥354,000\n\t\t\t\t\t\t\n",
+          "price": 354000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥403,700 良品 ￥400,400 買取申し込み 買取検討リストへ"
+          "item_text": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥354,000 良品 ￥351,000 下取は10%UP 新品同様 ￥389,400 良品 ￥386,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥367,000\n\t\t\t\t\t\t\n",
-          "price": 367000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥354,000\n\t\t\t\t\t\t\n",
+          "price": 354000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥403,700 良品 ￥400,400 買取申し込み 買取検討リストへ"
+          "item_text": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥354,000 良品 ￥351,000 下取は10%UP 新品同様 ￥389,400 良品 ￥386,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
@@ -7443,38 +7434,38 @@
           "item_text": "XLR-H1 XLRハンドルユニット SONY 買取金額 新品同様 ￥19,000 良品 ￥18,000 下取は10%UP 新品同様 ￥20,900 良品 ￥19,800 買取申し込み 買取検討リストへ"
         }
       ],
-      "buyback_extracted_price": 408100,
+      "buyback_extracted_price": 393800,
       "confidence": "high",
-      "matched_item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥403,700 良品 ￥400,400 買取申し込み 買取検討リストへ",
+      "matched_item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥354,000 良品 ￥351,000 下取は10%UP 新品同様 ￥389,400 良品 ￥386,100 買取申し込み 買取検討リストへ",
       "all_price_candidates": [
         {
-          "price": 371000,
-          "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥",
+          "price": 358000,
+          "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥358,000 良品 ￥355,000 下取は10%UP 新品同様 ￥",
           "near_buyback": true
         },
         {
-          "price": 371000,
-          "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥",
+          "price": 358000,
+          "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥358,000 良品 ￥355,000 下取は10%UP 新品同様 ￥",
           "near_buyback": true
         },
         {
-          "price": 371000,
-          "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥",
+          "price": 358000,
+          "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥358,000 良品 ￥355,000 下取は10%UP 新品同様 ￥",
           "near_buyback": true
         },
         {
-          "price": 367000,
-          "item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥40",
+          "price": 354000,
+          "item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥354,000 良品 ￥351,000 下取は10%UP 新品同様 ￥38",
           "near_buyback": true
         },
         {
-          "price": 367000,
-          "item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥40",
+          "price": 354000,
+          "item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥354,000 良品 ￥351,000 下取は10%UP 新品同様 ￥38",
           "near_buyback": true
         },
         {
-          "price": 367000,
-          "item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥40",
+          "price": 354000,
+          "item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥354,000 良品 ￥351,000 下取は10%UP 新品同様 ￥38",
           "near_buyback": true
         },
         {
@@ -7525,20 +7516,20 @@
       ],
       "rejected_candidates": [
         {
-          "price": 371000,
-          "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥",
+          "price": 358000,
+          "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥358,000 良品 ￥355,000 下取は10%UP 新品同様 ￥",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 371000,
-          "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥",
+          "price": 358000,
+          "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥358,000 良品 ￥355,000 下取は10%UP 新品同様 ￥",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 371000,
-          "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥371,000 良品 ￥368,000 下取は10%UP 新品同様 ￥",
+          "price": 358000,
+          "item": "FX3A ボディ ILME-FX3A SONY 買取金額 新品同様 ￥358,000 良品 ￥355,000 下取は10%UP 新品同様 ￥",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
@@ -7562,6 +7553,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -7571,7 +7564,7 @@
       "status": "FAILED",
       "brand": "SONY",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -7606,6 +7599,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -7649,6 +7644,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -7659,7 +7656,7 @@
       "price": 374000,
       "reason": "",
       "html_saved": false,
-      "html_size": 347506,
+      "html_size": 347641,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -7667,7 +7664,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 347506,
+      "rendered_html_size": 347641,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -7919,7 +7916,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Canon%20EOS%20R5%20Mark%20II&search=検索",
-      "buyback_page_html_size": 347506,
+      "buyback_page_html_size": 347641,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -8186,6 +8183,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -8195,7 +8194,7 @@
       "status": "FAILED",
       "brand": "CANON",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -8230,6 +8229,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -8273,6 +8274,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -8291,7 +8294,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 355962,
+      "rendered_html_size": 356266,
       "selector_waited": true,
       "extraction_strategy": "requests",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -8544,7 +8547,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Canon%20EOS%20R6%20Mark%20II&search=検索",
-      "buyback_page_html_size": 355962,
+      "buyback_page_html_size": 356266,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -8856,6 +8859,8 @@
         }
       ],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -8865,7 +8870,7 @@
       "status": "FAILED",
       "brand": "CANON",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -8900,6 +8905,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -8943,6 +8950,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -8953,7 +8962,7 @@
       "price": 283000,
       "reason": "",
       "html_saved": false,
-      "html_size": 342938,
+      "html_size": 343252,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -8961,7 +8970,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 342938,
+      "rendered_html_size": 343252,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -9213,7 +9222,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Canon%20EOS%20R3&search=検索",
-      "buyback_page_html_size": 342938,
+      "buyback_page_html_size": 343252,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -9411,6 +9420,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -9420,7 +9431,7 @@
       "status": "FAILED",
       "brand": "CANON",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -9455,6 +9466,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -9498,6 +9511,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -9508,7 +9523,7 @@
       "price": 252000,
       "reason": "",
       "html_saved": false,
-      "html_size": 342902,
+      "html_size": 343218,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -9516,7 +9531,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 342902,
+      "rendered_html_size": 343218,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -9768,7 +9783,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Nikon%20Z8&search=検索",
-      "buyback_page_html_size": 342902,
+      "buyback_page_html_size": 343218,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -9966,6 +9981,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -9975,7 +9992,7 @@
       "status": "FAILED",
       "brand": "NIKON",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -10010,6 +10027,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -10053,6 +10072,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -10063,7 +10084,7 @@
       "price": 152000,
       "reason": "",
       "html_saved": false,
-      "html_size": 447977,
+      "html_size": 448152,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -10071,7 +10092,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 447977,
+      "rendered_html_size": 448152,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -10323,7 +10344,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Nikon%20Zf&search=検索",
-      "buyback_page_html_size": 447977,
+      "buyback_page_html_size": 448152,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -10599,6 +10620,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -10608,7 +10631,7 @@
       "status": "FAILED",
       "brand": "NIKON",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -10643,6 +10666,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -10686,6 +10711,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -10696,7 +10723,7 @@
       "price": 324000,
       "reason": "",
       "html_saved": false,
-      "html_size": 345306,
+      "html_size": 345468,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -10704,7 +10731,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 345306,
+      "rendered_html_size": 345468,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -10956,7 +10983,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Nikon%20Z9&search=検索",
-      "buyback_page_html_size": 345306,
+      "buyback_page_html_size": 345468,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -11154,6 +11181,8 @@
         }
       ],
       "used_for_save": true,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -11163,7 +11192,7 @@
       "status": "FAILED",
       "brand": "NIKON",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -11198,6 +11227,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -11241,6 +11272,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -11259,7 +11292,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 368311,
+      "rendered_html_size": 368780,
       "selector_waited": true,
       "extraction_strategy": "requests",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -11512,7 +11545,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Leica%20Q3&search=検索",
-      "buyback_page_html_size": 368311,
+      "buyback_page_html_size": 368780,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -11824,6 +11857,8 @@
         }
       ],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -11833,7 +11868,7 @@
       "status": "FAILED",
       "brand": "LEICA",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -11868,6 +11903,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -11911,6 +11948,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     },
     {
@@ -11929,7 +11968,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 388005,
+      "rendered_html_size": 388315,
       "selector_waited": true,
       "extraction_strategy": "requests",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -12181,7 +12220,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Leica%20M11&search=検索",
-      "buyback_page_html_size": 388005,
+      "buyback_page_html_size": 388315,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -12493,6 +12532,8 @@
         }
       ],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "requests_raw_price": null,
       "reused_page": false
     },
@@ -12502,7 +12543,7 @@
       "status": "FAILED",
       "brand": "LEICA",
       "price": 0,
-      "reason": "price_not_found",
+      "reason": "site_blocked",
       "html_saved": false,
       "html_size": 0,
       "cloudflare_detected": false,
@@ -12537,6 +12578,8 @@
       "all_price_candidates": [],
       "rejected_candidates": [],
       "used_for_save": false,
+      "reference_price": null,
+      "route_check": null,
       "skipped_by_cutoff": true
     }
   ],

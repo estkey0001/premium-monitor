@@ -1,6 +1,6 @@
 # Normalized Price Observations
 
-生成: 2026-12-14 04:24 JST
+生成: 2026-12-15 05:58 JST
 
 全価格（買取/販売/出品/落札/海外/下取/公式）を単一スキーマに正規化。
 `price_role`（buy/sell/official/trade_in）を必ず付与し、
@@ -70,7 +70,7 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 | Apple Watch Ultra 3 | official | official_price | ¥128,800 | medium | 9999.0d | メーカー公式/定価 |
 | AirPods Pro 3 | official | official_price | ¥42,800 | high | 0.2d | メーカー公式/定価 |
 | AirPods Max | official | official_price | ¥84,800 | medium | 9999.0d | メーカー公式/定価 |
-| Nintendo Switch 2 | official | official_price | ¥59,980 | high | 67.2d | メーカー公式/定価 |
+| Nintendo Switch 2 | official | official_price | ¥59,980 | high | 68.2d | メーカー公式/定価 |
 | Nintendo Switch 2 マリオカ | official | official_price | ¥59,980 | medium | 9999.0d | メーカー公式/定価 |
 | PlayStation 5 Pro | official | official_price | ¥137,980 | high | 0.2d | メーカー公式/定価 |
 | PlayStation 5 Digital  | official | official_price | ¥72,980 | medium | 9999.0d | メーカー公式/定価 |
@@ -88,7 +88,7 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 | RICOH GR IIIx | sell | buyback_price | ¥138,000 | used_s | 0.1d | フジヤカメラ |
 | RICOH GR IV | sell | buyback_price | ¥151,000 | used_s | 0.1d | フジヤカメラ |
 | SONY α1 II | sell | buyback_price | ¥550,000 | used_s | 0.1d | フジヤカメラ |
-| SONY FX3 | sell | buyback_price | ¥367,000 | used_s | 0.1d | フジヤカメラ |
+| SONY FX3 | sell | buyback_price | ¥354,000 | used_s | 0.1d | フジヤカメラ |
 | Canon EOS R5 Mark II | sell | buyback_price | ¥374,000 | used_s | 0.1d | フジヤカメラ |
 | Nikon Zf | sell | buyback_price | ¥152,000 | used_s | 0.1d | フジヤカメラ |
 | iPhone 17 Pro 256GB SI | sell | buyback_price | ¥178,000 | new_unopened_simfree | 0.1d | 買取商店 |
@@ -99,10 +99,10 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 | iPhone 17 Pro Max 256G | sell | buyback_price | ¥196,500 | new_unopened_simfree | 0.1d | 買取一丁目 |
 | iPhone 17 Pro Max 512G | sell | buyback_price | ¥220,000 | new_unopened_simfree | 0.1d | 買取一丁目 |
 | Nintendo Switch 2 | sell | buyback_price | ¥54,500 | new_unopened | 0.1d | 買取商店 |
-| iPhone 17 256GB SIMフリー | sell | buyback_price | ¥140,000 | new_unopened_simfree | 0.1d | 買取商店 |
+| iPhone 17 256GB SIMフリー | sell | buyback_price | ¥141,000 | new_unopened_simfree | 0.1d | 買取商店 |
 | AirPods Pro 3 | sell | buyback_price | ¥30,500 | new_unopened | 0.1d | 買取商店 |
 | iPhone Air 256GB SIMフリ | sell | buyback_price | ¥133,000 | new_unopened_simfree | 0.1d | 買取商店 |
-| iPhone Duo 256GB SIMフリ | sell | buyback_price | ¥347,000 | new_unopened_simfree | 0.1d | 買取商店 |
+| iPhone Duo 256GB SIMフリ | sell | buyback_price | ¥346,000 | new_unopened_simfree | 0.1d | 買取商店 |
 | FUJIFILM X100VI | sell | buyback_price | ¥260,000 | new_unopened | 0.1d | 買取商店 |
 | RICOH GR IV | sell | buyback_price | ¥195,000 | new_unopened | 0.1d | 買取商店 |
 | RICOH GR IV HDF | sell | buyback_price | ¥240,000 | new_unopened | 0.1d | 買取商店 |

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14 04:24 JST",
+  "generated_at": "2026-12-15 05:58 JST",
   "route_type_beginner": "primary_to_secondary",
   "top_camera_buyback_opportunities": [
     {
@@ -278,7 +278,7 @@
       "product_id": "prod_fx3",
       "product_name": "SONY FX3",
       "shop_name": "フジヤカメラ",
-      "buyback_price": 367000,
+      "buyback_price": 354000,
       "official_price": 520000,
       "reference_price": 520000,
       "reference_source": "retail_concept",
@@ -286,7 +286,7 @@
       "condition": "used_s",
       "condition_label": "中古S（新品同様）",
       "comparable_to_retail": false,
-      "matched_item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥367,000 良品 ￥364,000 下取は10%UP 新品同様 ￥403,700 良品 ￥400,400 買取申し込み 買取検討リストへ",
+      "matched_item": "FX3 ボディ ILME-FX3 SONY 買取金額 新品同様 ￥354,000 良品 ￥351,000 下取は10%UP 新品同様 ￥389,400 良品 ￥386,100 買取申し込み 買取検討リストへ",
       "confidence": "high",
       "source": "auto_scraped",
       "age_days": 0.1

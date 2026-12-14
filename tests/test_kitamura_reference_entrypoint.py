@@ -216,6 +216,47 @@ def test_route_is_not_cut_off_when_the_control_search_cannot_confirm_it(monkeypa
     assert status["shop_cutoffs"] == {} and rows[("src_kitamura", "gr3x")]["status"] == "REFERENCE"
 
 
+@pytest.mark.parametrize("control_reason", ["site_blocked", "rate_limited_429", "robots_disallowed", "robots_unreachable"])
+def test_control_search_stop_reason_cuts_off_the_rest_and_keeps_verdict_unknown(monkeypatch, tmp_path, control_reason):
+    """最初の個別検索は page_not_found、対照検索が遮断・429・robots の停止 → その理由で後続を打ち切る（後続にリクエストしない）。
+    verdict は unknown のまま。最初の検索が page_not_found だった事実と、対照検索による打ち切りの理由の両方が残る。"""
+    def responder(shop, alias):
+        if alias == "route_control":
+            return _kit_response("no_results", reason=control_reason, html=None, kitamura=None)
+        return _kit_response("page_not_found" if alias == "xt5" else "gr3x")
+
+    rows, status, calls = _run(monkeypatch, tmp_path, ["xt5", "gr3x", "x100vi", "z9"], responder)
+    assert [c[1] for c in calls] == ["xt5", "route_control"]                       # 後続の機種にリクエストしない
+    first = rows[("src_kitamura", "xt5")]
+    assert first["reason"] == "page_not_found" and first["status"] == "FAILED"     # 最初の検索の事実
+    assert first["route_check"]["verdict"] == "unknown"
+    assert first["route_check"]["control_reason"] == control_reason == first["route_check"]["cutoff_reason"]
+    assert status["shop_cutoffs"]["src_kitamura"] == {"reason": control_reason, "after_attempts": 1,
+                                                       "skipped": ["gr3x", "x100vi", "z9"]}
+    for a in ("gr3x", "x100vi", "z9"):
+        assert rows[("src_kitamura", a)]["skipped_by_cutoff"] is True and rows[("src_kitamura", a)]["reason"] == control_reason
+    # 商品ごとの試行件数と未試行の件数（対照検索は商品の試行に数えない）
+    d = status["shop_diagnostics"]["src_kitamura"]
+    assert (d["jobs"], d["attempted"], d["skipped_by_cutoff"]) == (4, 1, 3)
+    assert (status["summary"]["attempted"], status["summary"]["skipped_by_cutoff"]) == (1, 3)
+    assert {x["reason"]: x["count"] for x in status["failure_reasons"]} == {"page_not_found": 1}   # 未試行は理由別に数えない
+    assert FakeRepo.inserted == []
+
+
+def test_control_search_timeout_keeps_processing_the_following_models(monkeypatch, tmp_path):
+    """対照検索のタイムアウトは確かめられなかっただけ。後続は処理する（打ち切らない）。"""
+    def responder(shop, alias):
+        if alias == "route_control":
+            return _kit_response("no_results", reason="timeout", html=None, kitamura=None)
+        return _kit_response("page_not_found" if alias == "xt5" else "gr3x")
+
+    rows, status, calls = _run(monkeypatch, tmp_path, ["xt5", "gr3x"], responder)
+    assert [c[1] for c in calls] == ["xt5", "route_control", "gr3x"]
+    assert rows[("src_kitamura", "xt5")]["route_check"]["verdict"] == "unknown"
+    assert "cutoff_reason" not in rows[("src_kitamura", "xt5")]["route_check"]
+    assert status["shop_cutoffs"] == {} and rows[("src_kitamura", "gr3x")]["status"] == "REFERENCE"
+
+
 def test_target_model_listed_but_price_unreadable_is_price_not_found_even_if_other_models_are_readable(monkeypatch, tmp_path):
     """対象機種（GR IIIx）の行はあるが価格欄だけ読めない。別機種の価格は読める → 未掲載ではなく price_not_found。"""
     page = _custom_page([

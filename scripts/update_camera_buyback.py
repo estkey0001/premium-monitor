@@ -1037,6 +1037,7 @@ def main() -> int:
         return d
 
     # 取得元ごとの打ち切り（ブロックは即、一時的な失敗・形の不一致は2回続いたら。この実行の中だけ。Phase 12）
+    from src.collectors import polite
     from src.collectors.polite import ShopCutoff
     cutoff = ShopCutoff()
     _kita_route: dict = {}   # キタムラの共通の検索ルートの確認（実行の中で1回だけ。page_not_found が出たときに対照の検索で確かめる）
@@ -1204,6 +1205,11 @@ def main() -> int:
                     _kita_route["checked_at"] = now.isoformat(timespec="seconds")
                 if _kita_route["verdict"] == "missing":
                     _pw["reason"] = "search_route_not_found"
+                elif _kita_route.get("control_reason") in polite.CUTOFF_IMMEDIATE and "cutoff_reason" not in _kita_route:
+                    # 対照の検索が遮断・429・robots の停止だった → 既存どおり、その理由で後続を打ち切る。ルートの判定（verdict）は
+                    # unknown のまま。この行は最初の検索の事実どおり page_not_found で残し、打ち切りの理由は route_check と shop_cutoffs に残す
+                    _kita_route["cutoff_reason"] = _kita_route["control_reason"]
+                    cutoff.record(shop_id, False, _kita_route["control_reason"])
                 _pw["route_check"] = dict(_kita_route)
                 _pw_kw["route_check"] = dict(_kita_route)
 

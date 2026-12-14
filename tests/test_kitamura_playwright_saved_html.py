@@ -7,7 +7,9 @@
 - 保存済みの HTML は、描画前は空のシェルで、スクリプトが少し遅れて DOM を作る（SPA の描画を模す）。待機条件が効かないと
   読み取りの時点で何も無く、「unknown」になって失敗する
 - DOM の構造（.product-info / .product-name / .product-category / .product-price）と文言は、2026-12-14 に実際に読んだ表示のもの
-- Playwright またはブラウザが無い環境では skip する（PM_CHROMIUM_EXECUTABLE でブラウザの実行ファイルを指定できる）
+- skip は事前確認（tests/_kitamura_browser.py）で、Playwright のパッケージ・ブラウザの実行ファイル・ブラウザ本体の起動が
+  使えないと分かったときだけ。使えると分かったあとの例外・取得結果が空・DOM 解析の失敗は skip せず失敗にする
+  （PM_CHROMIUM_EXECUTABLE でブラウザの実行ファイルを指定できる）
 """
 from __future__ import annotations
 
@@ -20,6 +22,11 @@ from pathlib import Path
 
 import pytest
 
+from tests._kitamura_browser import assert_fetch_ran, browser_skip_reason
+
+_SKIP = browser_skip_reason(exe=os.environ.get("PM_CHROMIUM_EXECUTABLE"))     # 事前確認（ここで使えないと分かったときだけ skip）
+if _SKIP:
+    pytest.skip(_SKIP, allow_module_level=True)
 sync_api = pytest.importorskip("playwright.sync_api")
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,9 +95,7 @@ def fetch(monkeypatch, tmp_path, server):
     def _go(query):
         url = _go.base + "/ec/sell/item-list?query=" + query
         out = ucb._fetch_with_playwright(url, "src_kitamura", query, tmp_path, shot_dir=tmp_path)
-        # ブラウザを起動できない（Playwright はあるがブラウザ本体が無い等。reason は playwright_error_<例外名>）→ skip
-        if str(out.get("reason", "")).startswith("playwright_") or not (out.get("html") or out.get("reason")):
-            pytest.skip(f"ブラウザを起動できない: {out.get('reason')}")
+        assert_fetch_ran(out)      # ブラウザは使えると確認済み。例外・空の結果を skip で隠さない
         return out
 
     _go.base = server

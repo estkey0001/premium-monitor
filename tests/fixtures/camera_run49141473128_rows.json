@@ -1,0 +1,445 @@
+{
+ "source": "Daily LP Update Run 49141473128（コミット 4ab161b2）の exports/camera_buyback_status.json の detail の最小の項目",
+ "shop_cutoffs": {
+  "src_mapcamera": {
+   "reason": "site_blocked",
+   "after_attempts": 1,
+   "skipped_count": 19
+  },
+  "src_kitamura": {
+   "reason": "price_not_found",
+   "after_attempts": 2,
+   "skipped_count": 18
+  }
+ },
+ "summary": {
+  "total": 60,
+  "ok": 16,
+  "failed": 44,
+  "skip": 0,
+  "success_rate_pct": 26.7,
+  "saved_to_db": 16
+ },
+ "rows": [
+  {
+   "product_alias": "x100vi",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "x100vi",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "x100vi",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "gfx100rf",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "gfx100rf",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "gfx100rf",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "xt5",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "xt5",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "xt5",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "gr3",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "gr3",
+   "shop_id": "src_fujiya",
+   "status": "FAILED",
+   "reason": "product_not_listed",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "gr3",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "gr3x",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "gr3x",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "gr3x",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "gr4",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "gr4",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "gr4",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "gr4_hdf",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "gr4_hdf",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "gr4_hdf",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "gr4_mono",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "gr4_mono",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "gr4_mono",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "a7rv",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "a7rv",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "a7rv",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "a1ii",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "a1ii",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "a1ii",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "a7cr",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "a7cr",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "a7cr",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "fx3",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "fx3",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "fx3",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "r5ii",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "r5ii",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "r5ii",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "r6ii",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "r6ii",
+   "shop_id": "src_fujiya",
+   "status": "FAILED",
+   "reason": "product_not_listed",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "r6ii",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "r3",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "r3",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "r3",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "z8",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "z8",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "z8",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "zf",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "zf",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "zf",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "z9",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "z9",
+   "shop_id": "src_fujiya",
+   "status": "OK",
+   "reason": "",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "z9",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "q3",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "q3",
+   "shop_id": "src_fujiya",
+   "status": "FAILED",
+   "reason": "product_not_listed",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "q3",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "m11",
+   "shop_id": "src_mapcamera",
+   "status": "FAILED",
+   "reason": "site_blocked",
+   "skipped_by_cutoff": true
+  },
+  {
+   "product_alias": "m11",
+   "shop_id": "src_fujiya",
+   "status": "FAILED",
+   "reason": "product_not_listed",
+   "skipped_by_cutoff": null
+  },
+  {
+   "product_alias": "m11",
+   "shop_id": "src_kitamura",
+   "status": "FAILED",
+   "reason": "price_not_found",
+   "skipped_by_cutoff": true
+  }
+ ]
+}

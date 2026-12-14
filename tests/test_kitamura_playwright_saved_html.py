@@ -88,7 +88,8 @@ def fetch(monkeypatch, tmp_path, server):
     def _go(query):
         url = _go.base + "/ec/sell/item-list?query=" + query
         out = ucb._fetch_with_playwright(url, "src_kitamura", query, tmp_path, shot_dir=tmp_path)
-        if out.get("reason") in ("playwright_error", "playwright_not_installed") or not (out.get("html") or out.get("reason")):
+        # ブラウザを起動できない（Playwright はあるがブラウザ本体が無い等。reason は playwright_error_<例外名>）→ skip
+        if str(out.get("reason", "")).startswith("playwright_") or not (out.get("html") or out.get("reason")):
             pytest.skip(f"ブラウザを起動できない: {out.get('reason')}")
         return out
 

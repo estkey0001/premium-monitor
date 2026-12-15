@@ -244,7 +244,7 @@ def test_config_price_drift_is_read_only_and_needs_review():
     rows = reg.config_price_drift(yaml.safe_load(path.read_text(encoding="utf-8"))["products"])
     assert path.read_bytes() == before                                         # 正本を書き換えない
     ids = {r["product_id"]: r for r in rows}
-    # 商品マスターは現在の公式価格に直した（旧値は launch_msrp に残した）ので、直した商品は差分に出ない。
+    # 商品マスターは現在の公式価格に直した（旧値は previous_registered_price に残した）ので、直した商品は差分に出ない。
     # 検出の動作は、旧マスターの値を渡して確かめる
     assert not {"prod_x100vi", "prod_iphone17_256", "prod_gr4_hdf"} & set(ids)
     old = {r["product_id"] for r in reg.config_price_drift([{"id": "prod_x100vi", "retail_price": 269500},

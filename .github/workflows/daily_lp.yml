@@ -169,6 +169,14 @@ jobs:
         env:
           PYTHONPATH: .
 
+      # 販売店別の購入側の観測（税込価格・在庫・商品の識別）。config/retail_store_catalog.yaml の商品×店だけを polite 経由で取る
+      # （403・429・robots 禁止は回避せず行を作らない。在庫が不明の観測は履歴に入れない）。失敗しても LP の更新は止めない
+      - name: Retail store observations
+        run: python scripts/collect_retail_stock.py
+        continue-on-error: true
+        env:
+          PYTHONPATH: .
+
       # 3.6 公式ソース登録・検証監査（検証済みURL登録・sanity/confidence・レポート生成）
       - name: Official source audit
         run: python scripts/audit_official_sources.py
@@ -729,6 +737,7 @@ jobs:
                   exports/profit_routes/ \
                   exports/opportunity_diagnostics/ \
                   exports/stock_history/ \
+                  exports/retail_observations/ \
                   exports/price_history/ \
                   exports/flea_sold_prices/ \
                   exports/ai_opportunities/ \

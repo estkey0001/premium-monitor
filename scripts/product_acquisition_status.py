@@ -191,7 +191,8 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
         res = pc.classify(buy_row=buy_row, buy_now=buy_now, sell_row=sell_row, sell_fresh=sell_fresh,
                           availability=availability, retail_ended=retail_ended,
                           costs=costs, now=now, hours=fresh_hours, theory=None,
-                          condition_registry=cond_registry, closed_domains=closed_domains)
+                          condition_registry=cond_registry, closed_domains=closed_domains,
+                          product={"product_id": pid, "category": p.get("category")})
         if theory:
             tn = pc.compute_net(theory["buy_price"], theory_sell.get("price"), theory["costs"])
             res["theoretical"] = {"net_profit": tn, "state": pc.net_state(tn), "buy_price": theory["buy_price"],

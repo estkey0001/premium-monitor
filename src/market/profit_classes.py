@@ -165,13 +165,79 @@ def channel_id(row) -> str:
     return key.split(":")[-1] if key.count(":") >= 2 else ""
 
 
-def resolve_buy_condition(row, registry: dict | None) -> tuple[str, str]:
+# --- 販売経路の状態の登録の検証 ---------------------------------------------------
+REGISTRY_MAX_AGE_DAYS = 90          # 確認日からの既定の有効期限（登録側の valid_days がこれより短ければそちら）
+CONFIRM_METHODS = ("human", "program_primary_source")
+
+
+def _parse_dt(v):
+    from datetime import timezone as _tz
+    if not v:
+        return None
+    try:
+        d = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=_tz(timedelta(hours=9)))
+
+
+def _domain_ok(host: str, domains) -> bool:
+    return bool(host) and any(host == d or host.endswith("." + d) for d in (str(x).lower().lstrip(".") for x in domains or []))
+
+
+def validate_registry_entry(e, row, now: datetime | None, product: dict | None = None) -> tuple[bool, str]:
+    """販売経路の状態の登録を採用してよいか。(可否, 不採用の理由)。
+
+    確認日が読めて未来でなく期限内／承認済み／確認方法が人 or 一次情報のプログラム確認（AI の調査を human_confirmed にしない）／
+    根拠URLが https で公式ドメイン／行の販売経路が公式ドメイン／対象商品または対象カテゴリが範囲内／
+    同じ販売店の中古・整備済み品を含まない（new_only）。
+    """
+    from urllib.parse import urlparse
+    if not isinstance(e, dict):
+        return False, "no_entry"
+    if str(e.get("status") or "") != "approved":
+        return False, "not_approved"
+    conf = e.get("confirmation") if isinstance(e.get("confirmation"), dict) else {}
+    method = conf.get("method")
+    if method not in CONFIRM_METHODS:
+        return False, "confirmation_method_unknown"
+    if bool(conf.get("human_confirmed")) != (method == "human"):
+        return False, "human_confirmed_inconsistent"       # プログラム・AI の確認を人の確認として記録しない
+    verified = _parse_dt(e.get("verified_at"))
+    if verified is None:
+        return False, "verified_at_unparseable"
+    now = now or datetime.now(verified.tzinfo)
+    if verified > now + timedelta(minutes=5):
+        return False, "verified_at_in_future"
+    try:
+        age_limit = min(float(e.get("valid_days") or REGISTRY_MAX_AGE_DAYS), REGISTRY_MAX_AGE_DAYS)
+    except (TypeError, ValueError):
+        return False, "valid_days_invalid"
+    if now - verified > timedelta(days=age_limit):
+        return False, "verification_expired"
+    domains = e.get("domains") or []
+    ev = urlparse(str(e.get("evidence_url") or ""))
+    if ev.scheme != "https" or not _domain_ok((ev.hostname or "").lower(), domains):
+        return False, "evidence_url_invalid"
+    if not _domain_ok(row_domain(row), domains):
+        return False, "channel_domain_mismatch"
+    scope = e.get("scope") if isinstance(e.get("scope"), dict) else {}
+    pid, cat = (product or {}).get("product_id") or (row or {}).get("product_id"), (product or {}).get("category")
+    in_scope = (pid and pid in (scope.get("product_ids") or [])) or (cat and cat in (scope.get("categories") or []))
+    if not in_scope:
+        return False, "out_of_scope"
+    if e.get("new_only") is not True:
+        return False, "may_include_used_or_refurbished"
+    return True, ""
+
+
+def resolve_buy_condition(row, registry: dict | None, now: datetime | None = None, product: dict | None = None) -> tuple[str, str]:
     """購入側の状態と、その根拠。(状態, 根拠)。
 
     1. 行そのものに状態が書かれていればそれ（根拠 row）
-    2. 無ければ、状態を確認済みの販売経路の登録（根拠 URL つき）に載っているときだけ、その状態
-    3. どちらも無ければ unknown。新品未開封を補完しない
-    registry: {channel_id: {"condition", "evidence_url", "verified_at"}}
+    2. 無ければ、validate_registry_entry を通った販売経路の登録だけ（根拠 URL つき）
+    3. どちらも無ければ unknown。新品未開封を補完しない。登録を採用しなかった理由は根拠欄に "registry_rejected:<理由>"
+    registry: {channel_id: エントリ}。factory_sealed が True の登録は新品未開封として返す。
     """
     if not isinstance(row, dict):
         return COND_UNKNOWN, ""
@@ -179,11 +245,32 @@ def resolve_buy_condition(row, registry: dict | None) -> tuple[str, str]:
     if c != COND_UNKNOWN:
         return c, "row"
     e = (registry or {}).get(channel_id(row))
-    if isinstance(e, dict) and e.get("evidence_url") and e.get("verified_at"):
-        rc = normalize_condition(e.get("condition"))
-        if rc != COND_UNKNOWN:
-            return rc, f"channel_registry:{e['evidence_url']}"
-    return COND_UNKNOWN, ""
+    if e is None:
+        return COND_UNKNOWN, ""
+    ok, why = validate_registry_entry(e, row, now, product)
+    if not ok:
+        return COND_UNKNOWN, f"registry_rejected:{why}"
+    rc = normalize_condition(e.get("condition"))
+    if rc == COND_UNKNOWN:
+        return COND_UNKNOWN, "registry_rejected:condition_unreadable"
+    if rc == NEW and e.get("factory_sealed") is True:
+        rc = NEW_UNOPENED
+    by = (e.get("confirmation") or {}).get("method")
+    return rc, f"channel_registry:{by}:{e['evidence_url']}"
+
+
+def buyback_condition_ok(cond: str, sell_row) -> tuple[bool, str]:
+    """購入側の状態が、買取側の条件と照合できるか。(可否, 理由)。
+    買取の条件が「新品未開封」（または不明）なら、購入側も未開封と確認できた状態だけ。新品（開封の有無が不明）は不可。
+    買取の条件が「新品」と明記されていれば新品でよい。"""
+    if cond == NEW_UNOPENED:
+        return True, ""
+    if cond == NEW:
+        need = normalize_condition((sell_row or {}).get("condition"))
+        if need == NEW:
+            return True, ""
+        return False, "new_not_proven_unopened"
+    return False, ""
 
 
 def row_domain(row) -> str:
@@ -260,7 +347,7 @@ def sell_view(row, model_number: str = "") -> dict:
 
 def classify(*, buy_row, buy_now: bool, sell_row, sell_fresh: bool, availability: str, retail_ended: bool,
              costs: dict, now: datetime, hours: float, theory: dict | None = None,
-             condition_registry: dict | None = None, closed_domains=()) -> dict:
+             condition_registry: dict | None = None, closed_domains=(), product: dict | None = None) -> dict:
     """1商品の区分を決める。入力はすべて「選ばれた1行」の値（行をまたいで混ぜない）。
 
     availability は actionability の値（無ければ ""）。retail_ended は公式の販売終了の確認。
@@ -269,7 +356,7 @@ def classify(*, buy_row, buy_now: bool, sell_row, sell_fresh: bool, availability
     theory は理論上の利益（A）。{"buy_price", "sell_row"} を渡すと、購入側が公式定価・売値が有効な買取行で別に計算する。
     """
     reasons = []
-    cond, cond_basis = resolve_buy_condition(buy_row, condition_registry)
+    cond, cond_basis = resolve_buy_condition(buy_row, condition_registry, now, product)
     buy = buy_view(buy_row, condition=cond, condition_basis=cond_basis)
     net_now = compute_net(buy.get("price"), (sell_row or {}).get("price"), costs) if buy_row and sell_row else None
     state = str(buy.get("stock_state") or "UNKNOWN")
@@ -277,14 +364,16 @@ def classify(*, buy_row, buy_now: bool, sell_row, sell_fresh: bool, availability
     scoped = (buy_row is None) or _is_closed_row(buy_row, closed_domains) or state in ("LOTTERY", "SALE_ENDED")
     if closure and not scoped:
         reasons.append("closure_on_other_channel_ignored")
-    cond_ok = cond in BUYBACK_COMPARABLE
+    cond_ok, cond_why = buyback_condition_ok(cond, sell_row)
 
     if (closure and scoped) or state == "SALE_ENDED":
         cls = "E"
         reasons.append(availability.lower() if availability in CLOSED else "sale_ended")
     elif buy_row and _money(buy.get("price")) and not cond_ok:
         cls = "D"
-        reasons.append("buy_condition_unknown" if cond == COND_UNKNOWN else f"buy_condition_mismatch:{cond}")
+        reasons.append(cond_why or ("buy_condition_unknown" if cond == COND_UNKNOWN else f"buy_condition_mismatch:{cond}"))
+        if cond_basis.startswith("registry_rejected:"):
+            reasons.append(cond_basis)
         if not sell_row:
             reasons.append("no_valid_sell_price")
     elif buy_now and sell_row and sell_fresh and costs_total(costs) is not None:

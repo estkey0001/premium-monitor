@@ -192,15 +192,60 @@ def test_購入側の状態が不明や新品でないものは利益商品に�
     assert r["class"] == "D" and reason in r["reasons"] and r["buy"]["condition"] != "new_unopened"
 
 
+def reg_entry(**kw):
+    e = {"channel_id": "src_a", "condition": "new_unopened", "evidence_url": "https://s.example/about",
+         "verified_at": "2026-12-01", "status": "approved", "valid_days": 90,
+         "confirmation": {"method": "human", "human_confirmed": True},
+         "domains": ["s.example"], "scope": {"product_ids": ["p1"]}, "new_only": True}
+    e.update(kw)
+    return {"src_a": e}
+
+
 def test_状態は補完されず_登録された販売経路の根拠があるときだけ設定される():
     unknown = run([stock(100000, condition=None)], [sell(130000)])
     assert unknown["buy"]["condition"] == "unknown" and unknown["class"] == "D"
-    reg = {"src_a": {"channel_id": "src_a", "condition": "new_unopened", "evidence_url": "https://s.example/about",
-                     "verified_at": "2026-12-01"}}
-    ok = run([stock(100000, condition=None)], [sell(130000)], registry=reg)
-    assert ok["class"] == "C" and ok["buy"]["condition_basis"].startswith("channel_registry:")
-    no_evidence = {"src_a": {"channel_id": "src_a", "condition": "new_unopened"}}                 # 根拠 URL・確認日なし
+    ok = run([stock(100000, condition=None)], [sell(130000)], registry=reg_entry())
+    assert ok["class"] == "C" and ok["buy"]["condition_basis"].startswith("channel_registry:human:")   # 区分Cまで到達する
+    no_evidence = {"src_a": {"channel_id": "src_a", "condition": "new_unopened"}}                 # 根拠URL・確認日・承認なし
     assert run([stock(100000, condition=None)], [sell(130000)], registry=no_evidence)["class"] == "D"
+
+
+@pytest.mark.parametrize("kw,reason", [
+    (dict(status="proposed"), "not_approved"),                                                  # AI の登録案は採用しない
+    (dict(verified_at="not-a-date"), "verified_at_unparseable"),
+    (dict(verified_at="2027-06-01"), "verified_at_in_future"),
+    (dict(verified_at="2026-06-01"), "verification_expired"),
+    (dict(valid_days=5), "verification_expired"),                                               # 登録側の短い期限を守る
+    (dict(evidence_url="http://s.example/about"), "evidence_url_invalid"),
+    (dict(evidence_url="https://other.example/about"), "evidence_url_invalid"),                 # 別ドメインの根拠
+    (dict(domains=["other.example"], evidence_url="https://other.example/about"), "channel_domain_mismatch"),                               # 行の販売経路が公式ドメインでない
+    (dict(scope={"product_ids": ["p2"]}), "out_of_scope"),
+    (dict(scope={}), "out_of_scope"),
+    (dict(new_only=False), "may_include_used_or_refurbished"),                                  # 中古・整備済みを含みうる店
+    (dict(confirmation={"method": "program_primary_source", "human_confirmed": True}), "human_confirmed_inconsistent"),
+    (dict(confirmation={"method": "ai", "human_confirmed": False}), "confirmation_method_unknown"),
+])
+def test_登録の検証_不備があれば採用せず状態不明のまま(kw, reason):
+    r = run([stock(100000, condition=None)], [sell(130000)], registry=reg_entry(**kw))
+    assert r["class"] == "D" and r["buy"]["condition"] == "unknown"
+    assert f"registry_rejected:{reason}" in r["reasons"]
+
+
+def test_プログラムの一次情報確認は人の確認と区別して採用され_カテゴリの範囲でも通る():
+    e = reg_entry(confirmation={"method": "program_primary_source", "human_confirmed": False}, scope={"categories": ["camera"]})
+    r = pc.classify(buy_row=stock(100000, condition=None), buy_now=True, sell_row=sell(130000), sell_fresh=True,
+                    availability="", retail_ended=False, costs=costs(), now=NOW, hours=24, condition_registry=e,
+                    product={"product_id": "p9", "category": "camera"})
+    assert r["class"] == "C" and r["buy"]["condition_basis"].startswith("channel_registry:program_primary_source:")
+
+
+def test_新品と新品未開封買取の照合_新品だけでは未開封買取を採用しない():
+    new_only = run([stock(100000, condition="new")], [sell(130000)])                            # 買取は新品未開封
+    assert new_only["class"] == "D" and "new_not_proven_unopened" in new_only["reasons"]
+    sealed = run([stock(100000, condition=None)], [sell(130000)], registry=reg_entry(condition="new", factory_sealed=True))
+    assert sealed["class"] == "C" and sealed["buy"]["condition"] == "new_unopened"              # 未開封の出荷と登録で確認
+    plain_new_sell = dict(sell(130000), condition="new")                                        # 買取の条件が「新品」
+    assert run([stock(100000, condition="new")], [plain_new_sell])["class"] == "C"
 
 
 def test_別の経路の抽選終了は通常販売を無効にしない():

@@ -285,30 +285,38 @@ def _is_closed_row(row, closed_domains) -> bool:
     return str((row or {}).get("state")) in ("SALE_ENDED", "LOTTERY_CLOSED") or (bool(d) and d in set(closed_domains or ()))
 
 
-def pick_buy_row(stock_rows: list, now: datetime, hours: float, closed_domains=()):
-    """購入側の行を1件選ぶ。戻り値: (行, 現在購入可能か)。
+def pick_buy_row_detail(stock_rows: list, now: datetime, hours: float, closed_domains=(), *, target=None, registry=None,
+                        product=None, stock_ttl_hours=None):
+    """購入側の行を1件選ぶ。戻り値: (行, 現在購入可能か, 表示行が不適格な理由の一覧)。
 
-    現在購入可能 = 在庫あり・価格が正・在庫の確認時刻と価格の観測時刻が、どちらも hours 以内。
-    その行が複数あれば最安値。無ければ「いちばん近い状態の行」を1件だけ返す（価格や日時を別の行から借りない）。
+    適格性の規則は purchase_eligibility.evaluate の1か所（在庫の期限と価格の期限は別・識別子の観測・状態・会員限定・
+    価格異常・最新の取得の失敗）。適格な行から送料込みの総額が最小のものを選ぶ。不適格な最安値は除かれ、次に安い適格な行が選ばれる。
+    適格な行が無ければ「いちばん近い状態の行」を表示用に1件だけ返す（現在購入可能ではない。価格や日時を別の行から借りない）。
+    同じ販売経路で販売終了・抽選終了が確認されているものは、古い IN_STOCK があっても採用しない。
     """
-    # 同じ販売経路で販売終了・抽選終了が確認されているものは、古い IN_STOCK があっても採用しない
+    from src.market import purchase_eligibility as pe
     all_rows = [r for r in stock_rows if isinstance(r, dict)]
     rows = [r for r in all_rows if not _is_closed_row(r, closed_domains)]
-    now_ok = [r for r in rows if str(r.get("state")) == "IN_STOCK" and _money(r.get("price"))
-              and is_fresh(r.get("last_checked_at"), now, hours)
-              and is_fresh(r.get("price_observed_at"), now, hours)]
-    if now_ok:
-        return min(now_ok, key=lambda r: _money(r["price"])), True
-    rows = rows or all_rows            # 表示用。閉じた経路の行は「現在購入可能」には数えない（上で除外済み）
+    best, results = pe.choose(rows, now=now, price_hours=hours, stock_ttl_hours=stock_ttl_hours, target=target,
+                              registry=registry, product=product, closed_domains=closed_domains)
+    if best is not None:
+        return best, True, []
+    rows = rows or all_rows            # 表示用。閉じた経路の行は「現在購入可能」には数えない
     priced = [r for r in rows if _money(r.get("price"))]
     pool = priced or rows
     if not pool:
-        return None, False
-    # 在庫ありの最安値 → それ以外は確認が新しい順
+        return None, False, []
     in_stock = [r for r in pool if str(r.get("state")) == "IN_STOCK"]
-    if in_stock:
-        return min(in_stock, key=lambda r: _money(r.get("price")) or 10 ** 12), False
-    return max(pool, key=lambda r: str(r.get("last_checked_at") or "")), False
+    disp = (min(in_stock, key=lambda r: _money(r.get("price")) or 10 ** 12) if in_stock
+            else max(pool, key=lambda r: str(r.get("last_checked_at") or "")))
+    why = next((x["reasons"] for x in results if x["row"] is disp), [])
+    return disp, False, why
+
+
+def pick_buy_row(stock_rows: list, now: datetime, hours: float, closed_domains=(), **kw):
+    """pick_buy_row_detail の (行, 現在購入可能か)。"""
+    row, ok, _why = pick_buy_row_detail(stock_rows, now, hours, closed_domains, **kw)
+    return row, ok
 
 
 def pick_sell_row(valid_rows: list, now: datetime, hours: float):
@@ -376,9 +384,9 @@ def classify(*, buy_row, buy_now: bool, sell_row, sell_fresh: bool, availability
             reasons.append(cond_basis)
         if not sell_row:
             reasons.append("no_valid_sell_price")
-    elif buy_now and sell_row and sell_fresh and costs_total(costs) is not None:
+    elif buy_now and _money((sell_row or {}).get("price")) and sell_fresh and costs_total(costs) is not None:
         cls = "C"
-    elif sell_row and sell_fresh and buy_row and _money(buy.get("price")) and (
+    elif _money((sell_row or {}).get("price")) and sell_fresh and buy_row and _money(buy.get("price")) and (
             availability in CONDITIONAL_OPEN or (not availability and state in ("PREORDER", "UPCOMING"))
             or state == "OUT_OF_STOCK"):
         cls = "B"

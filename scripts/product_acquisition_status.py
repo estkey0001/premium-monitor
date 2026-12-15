@@ -145,11 +145,15 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
     npo = _load("exports/normalized_price_observations/latest.json")
     obs = [o for o in npo.get("observations") or [] if isinstance(o, dict)]
     stock = [e for e in (_load("exports/stock_history/latest.json").get("entries") or {}).values() if isinstance(e, dict)]
+    # 販売店別の購入側の観測のうち、公開できないもの（非公開の履歴 .private/stock_history_retail.json）も計算には使う（公開はしない）
+    stock += [e for e in (_load(".private/stock_history_retail.json").get("entries") or {}).values() if isinstance(e, dict)]
     camera_fail = _camera_failures()
     retail = {p["product_id"]: p for p in (diag.get("retail_prices") or {}).get("products") or [] if isinstance(p, dict)}
     cand = {c["product_id"]: c for c in diag.get("candidates") or [] if isinstance(c, dict)}
     act = {a["product_id"]: a for a in (diag.get("actionability") or {}).get("products") or [] if isinstance(a, dict)}
 
+    from src.market import retail_observations as ro
+    stock = ro.attach_latest_attempts(stock, ro.load(ROOT / ".private" / "retail_observations" / "latest.json"))
     cond_registry = _condition_registry()
     rows = []
     for p in products:
@@ -174,12 +178,14 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
         closed_domains = set()
         if availability in pc.CLOSED or retail_ended:
             closed_domains = {d for d in (pc.row_domain({"url": a.get("cta_url")}), pc.row_domain({"url": r.get("url")})) if d}
-        buy_row, buy_now = pc.pick_buy_row(stock_rows, now, fresh_hours, closed_domains)
+        target = {"model_number": model, "jan": str(p.get("jan_code") or ""), "capacity": p.get("capacity") or ""}
+        from src.market import purchase_pipeline as pp
+        res = pp.evaluate_product(product_id=pid, target=target, stock_rows=stock_rows, sell_row=sell_row, sell_fresh=sell_fresh,
+                                  availability=availability, retail_ended=retail_ended, closed_domains=closed_domains,
+                                  registry=cond_registry, now=now, hours=fresh_hours,
+                                  ship_fn=official_shipping.purchase_shipping, defaults=DEFAULT_COSTS, category=p.get("category"))
+        buy_row, buy_now = res.pop("buy_row"), res.pop("buy_now")
         buy_url = (buy_row or {}).get("source_url") or (buy_row or {}).get("url") or ""
-        buy_price = pc._money((buy_row or {}).get("price"))
-        ship = official_shipping.purchase_shipping(pid, buy_url, buy_price)
-        costs = pc.build_costs(buy_shipping=ship["fee"], buy_shipping_basis=f"official:{ship.get('source')}",
-                               defaults=DEFAULT_COSTS)
         # 理論上の利益: 確認済みの公式定価 × 有効な買取（14日以内）
         official_ok = r.get("evidence") in ("VERIFIED_CURRENT", "VERIFIED_DATED") and pc._money(r.get("price"))
         theory = None
@@ -188,11 +194,6 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
             theory = {"buy_price": pc._money(r["price"]), "sell_row": theory_sell, "buy_basis": "official_retail",
                       "costs": pc.build_costs(buy_shipping=t_ship["fee"], buy_shipping_basis=f"official:{t_ship.get('source')}",
                                               defaults=DEFAULT_COSTS)}
-        res = pc.classify(buy_row=buy_row, buy_now=buy_now, sell_row=sell_row, sell_fresh=sell_fresh,
-                          availability=availability, retail_ended=retail_ended,
-                          costs=costs, now=now, hours=fresh_hours, theory=None,
-                          condition_registry=cond_registry, closed_domains=closed_domains,
-                          product={"product_id": pid, "category": p.get("category")})
         if theory:
             tn = pc.compute_net(theory["buy_price"], theory_sell.get("price"), theory["costs"])
             res["theoretical"] = {"net_profit": tn, "state": pc.net_state(tn), "buy_price": theory["buy_price"],

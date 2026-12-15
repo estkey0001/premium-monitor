@@ -35,7 +35,8 @@ from src.tcg.models import JST  # noqa: E402
 DB_PATH = ROOT / "data" / "premium_monitor.db"
 TCG_PATH = ROOT / "exports" / "tcg" / "latest.json"
 OUT_PATH = ROOT / "exports" / "stock_history" / "latest.json"
-RETAIL_PATH = ROOT / "exports" / "retail_observations" / "latest.json"
+RETAIL_PRIVATE_PATH = ROOT / ".private" / "retail_observations" / "latest.json"
+RETAIL_PRIVATE_HISTORY = ROOT / ".private" / "stock_history_retail.json"
 
 
 def official_observations(con) -> list[dict]:
@@ -137,12 +138,26 @@ def main() -> int:
             obs += tcg_observations(json.loads(TCG_PATH.read_text(encoding="utf-8")))
         except ValueError:
             pass
-    # 販売店ごとの購入側の観測（販売店別のキーで保持。公式の行に上書きしない）
+    # 販売店ごとの購入側の観測（販売店別のキーで保持。公式の行に上書きしない）。
+    # 公開の履歴（exports/stock_history）に入れてよいのは、公開許可台帳で個別価格の公開が承認された取得元だけ。
+    # それ以外は非公開の履歴（.private/stock_history_retail.json）にだけ書く（価格・URL・時刻を公開リポジトリに出さない）
+    from src.market import publication_guard as pg
     from src.market import retail_observations as ro
-    for r in ro.load(RETAIL_PATH):
+    ledger = pg.load_ledger()
+    private_obs = []
+    for r in ro.load(RETAIL_PRIVATE_PATH):
         h = ro.to_history_observation(r)
-        if h:
+        if not h:
+            continue
+        if pg.can_publish_price(ledger, r["store_id"], now):
             obs.append(h)
+        else:
+            private_obs.append(h)             # 内部計算に使う非公開の履歴（許可の有無にかかわらず非公開）
+    if private_obs:
+        priv = sh.load(RETAIL_PRIVATE_HISTORY)
+        sh.apply(priv, private_obs, now=now)
+        RETAIL_PRIVATE_HISTORY.parent.mkdir(parents=True, exist_ok=True)
+        sh.save(RETAIL_PRIVATE_HISTORY, priv)
     before = len(history.get("events") or [])
     sh.apply(history, obs, now=now)
     sh.save(OUT_PATH, history)

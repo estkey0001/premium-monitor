@@ -401,6 +401,19 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def _fetch(url: str) -> tuple[str | None, str]:
+    """取得（polite 経由）。同じ実行内で同じ URL を既に取っていれば、その本文を再利用する（二重アクセスの防止）。
+    成功した本文だけを非公開のキャッシュ（.private/run_cache/）に残す。失敗は残さない。"""
+    from src.collectors import run_cache
+    cached, _at = run_cache.get(url)
+    if cached is not None:
+        return cached, ""
+    body, why = _fetch_uncached(url)
+    if body is not None:
+        run_cache.put(url, body)
+    return body, why
+
+
+def _fetch_uncached(url: str) -> tuple[str | None, str]:
     from src.collectors import polite
     if not polite.robots_allowed(url):
         return None, polite.robots_block_reason(url)

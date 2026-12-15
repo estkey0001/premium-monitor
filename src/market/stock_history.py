@@ -29,8 +29,9 @@ EVENT_RESTOCK, EVENT_FIRST_SEEN, EVENT_SOLD_OUT = "RESTOCK", "FIRST_SEEN", "SOLD
 # 観測で受け取る項目（state と observed_at は必須）
 OBS_FIELDS = ("key", "product_id", "product_name", "category", "store", "source_type", "event_type", "variant",
               "condition", "state", "observed_at", "price", "price_observed_at", "url", "source_url",
-              "purchase_limit", "store_id", "model_number", "jan", "capacity", "color", "shipping_jpy", "shipping_basis",
-              "membership_required", "stock_evidence")
+              "purchase_limit", "store_id", "expected_model_number", "observed_model_number", "expected_jan", "observed_jan",
+              "expected_capacity", "observed_capacity", "expected_color", "observed_color", "identity_status",
+              "price_tax_basis", "shipping_jpy", "shipping_basis", "membership_required", "stock_evidence")
 
 
 def empty() -> dict:

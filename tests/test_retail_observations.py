@@ -15,15 +15,16 @@ def ago(**kw):
 
 
 def obs(store="src_a", price=100000, state="in_stock", model="MODEL1", cond="new", **kw):
-    d = dict(product_id="p1", store_id=store, model_number=model, jan="4900000000000", capacity="256GB", color="黒",
-             condition=cond, price_tax_included=price, shipping_jpy=0, shipping_basis="store:free", stock_state=state,
-             stock_evidence="schema", price_observed_at=ago(hours=1), stock_checked_at=ago(hours=1),
+    d = dict(product_id="p1", store_id=store, expected_model_number="MODEL1", observed_model_number=model, expected_jan="49",
+             observed_jan="49", identity_status="match", condition=cond, price_tax_included=price, price_tax_basis="explicit",
+             shipping_jpy=0, shipping_basis="store:free", membership_required=False, stock_state=state, stock_evidence="schema",
+             price_observed_at=ago(hours=1), stock_checked_at=ago(hours=1), attempted_at=ago(hours=1), attempt_ok=True,
              url=f"https://{store}.example/p")
     d.update(kw)
     return ro.make_observation(**d)
 
 
-TARGET = {"model_number": "MODEL1", "capacity": "256GB", "color": "黒"}
+TARGET = {"model_number": "MODEL1", "jan": "49"}
 
 
 def test_販売店ごとの観測は別のキーで履歴に残り_上書きしない():
@@ -31,8 +32,8 @@ def test_販売店ごとの観測は別のキーで履歴に残り_上書きし�
     a, b = obs("src_a", 100000), obs("src_b", 98000)
     sh.apply(h, [ro.to_history_observation(a), ro.to_history_observation(b)], now=NOW)
     assert set(h["entries"]) == {"retail:p1:src_a", "retail:p1:src_b"}
-    assert h["entries"]["retail:p1:src_b"]["price"] == 98000 and h["entries"]["retail:p1:src_b"]["jan"] == "4900000000000"
-    assert h["entries"]["retail:p1:src_a"]["shipping_basis"] == "store:free"
+    e = h["entries"]["retail:p1:src_b"]
+    assert e["price"] == 98000 and e["expected_jan"] == "49" and e["observed_jan"] == "49" and e["shipping_basis"] == "store:free"
 
 
 def test_最安値は同じ商品の期限内の在庫あり新品だけから選ぶ():
@@ -42,11 +43,12 @@ def test_最安値は同じ商品の期限内の在庫あり新品だけから�
     best, skipped = ro.pick_cheapest(rows, TARGET, NOW)
     assert best["store_id"] == "src_a"
     reasons = {s["store_id"]: s["reason"] for s in skipped}
-    assert reasons == {"src_b": "not_in_stock_now", "src_c": "identity_mismatch:model_number", "src_d": "condition_not_new",
-                       "src_e": "stale_or_untimed", "src_f": "membership_required"}
+    assert reasons["src_b"] == "not_in_stock" and reasons["src_c"] == "identity_mismatch:model_number"
+    assert reasons["src_d"] == "buy_condition_not_new:used" and reasons["src_f"] == "membership_required"
+    assert reasons["src_e"] in ("price_expired", "stock_expired")
 
 
-def test_型番が観測に無ければ採らない_類似では確定しない():
+def test_観測した型番が無ければ採らない_設定値だけでは確定しない():
     best, skipped = ro.pick_cheapest([obs(model=None)], TARGET, NOW)
     assert best is None and skipped[0]["reason"] == "identity_unverified:model_number"
 
@@ -57,9 +59,10 @@ def test_他店の中央値から大きく外れた価格は異常として採�
     assert best["store_id"] == "src_a" and skipped[0]["reason"] == "price_anomaly"
 
 
-def test_在庫が不明な観測は履歴に入れない():
-    assert ro.to_history_observation(obs(state="unknown")) is None
-    assert ro.to_history_observation(obs(stock_checked_at=None)) is None
+def test_取得に失敗した観測は履歴に入れない_不明なページはunknownで残す():
+    assert ro.to_history_observation(obs(attempt_ok=False)) is None
+    h = ro.to_history_observation(obs(state="unknown", stock_checked_at=None))
+    assert h["state"] == "UNKNOWN"
 
 
 HTML = '''<html><script type="application/ld+json">%s</script></html>'''

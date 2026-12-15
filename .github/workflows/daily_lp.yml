@@ -728,7 +728,7 @@ jobs:
 
           # git add は、存在しないパスが1つでもあると全体が失敗して何もステージしない（`|| true` がそれを隠し、その日の
           # LP が commit されない）。この実行で作られないかもしれないディレクトリは、先に作る
-          mkdir -p exports/ops exports/research
+          mkdir -p exports/ops exports/research exports/retail_observations
 
           git add docs/ exports/lp/daily/ exports/collector_report/ exports/lottery_report/ \
                   exports/alerts_report/ exports/ranking_report/ exports/sedori_routes_report/ \

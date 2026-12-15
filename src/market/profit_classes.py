@@ -167,7 +167,7 @@ def channel_id(row) -> str:
 
 # --- 販売経路の状態の登録の検証 ---------------------------------------------------
 REGISTRY_MAX_AGE_DAYS = 90          # 確認日からの既定の有効期限（登録側の valid_days がこれより短ければそちら）
-CONFIRM_METHODS = ("human", "program_primary_source")
+CONFIRM_METHODS = ("human", "programmatic_verified")   # 人による確認／公式の機械可読な一次情報のプログラム確認（区別して記録）
 
 
 def _parse_dt(v):
@@ -191,6 +191,11 @@ def validate_registry_entry(e, row, now: datetime | None, product: dict | None =
     確認日が読めて未来でなく期限内／承認済み／確認方法が人 or 一次情報のプログラム確認（AI の調査を human_confirmed にしない）／
     根拠URLが https で公式ドメイン／行の販売経路が公式ドメイン／対象商品または対象カテゴリが範囲内／
     同じ販売店の中古・整備済み品を含まない（new_only）。
+    ドメイン全体が新品専用でなくてもよい: 適用URLパス（applicable_paths）に載り、除外URLパス（excluded_paths。整備品・中古・
+    アウトレット）に載らない行だけに効く。商品ID・SKU（product_ids / skus）は範囲に含まれる行だけ。
+    登録の項目: seller / domains / applicable_paths / excluded_paths / scope(product_ids・categories・skus) / new_basis /
+    unopened_basis / evidence_url / verified_at / confirmation / valid_days / status。
+    新品（new）と新品未開封（unopened_basis に根拠URLがあるときだけ）を混同しない。
     """
     from urllib.parse import urlparse
     if not isinstance(e, dict):
@@ -228,6 +233,16 @@ def validate_registry_entry(e, row, now: datetime | None, product: dict | None =
         return False, "out_of_scope"
     if e.get("new_only") is not True:
         return False, "may_include_used_or_refurbished"
+    from urllib.parse import urlparse as _up
+    path = _up(str((row or {}).get("source_url") or (row or {}).get("url") or "")).path or "/"
+    if any(path.startswith(x) for x in e.get("excluded_paths") or []):
+        return False, "excluded_path"                       # 同じドメインの整備品・中古・アウトレットの経路
+    applicable = e.get("applicable_paths")
+    if applicable is not None and not any(path.startswith(x) for x in applicable):
+        return False, "path_not_applicable"
+    skus = scope.get("skus")
+    if skus and str((row or {}).get("observed_model_number") or (row or {}).get("sku") or "") not in skus:
+        return False, "sku_out_of_scope"
     return True, ""
 
 
@@ -253,8 +268,9 @@ def resolve_buy_condition(row, registry: dict | None, now: datetime | None = Non
     rc = normalize_condition(e.get("condition"))
     if rc == COND_UNKNOWN:
         return COND_UNKNOWN, "registry_rejected:condition_unreadable"
-    if rc == NEW and e.get("factory_sealed") is True:
-        rc = NEW_UNOPENED
+    ub = e.get("unopened_basis")
+    if rc == NEW and isinstance(ub, dict) and str(ub.get("evidence_url") or "").startswith("https://"):
+        rc = NEW_UNOPENED                                     # 未開封の根拠（公式の出荷の説明）があるときだけ。新品と混同しない
     by = (e.get("confirmation") or {}).get("method")
     return rc, f"channel_registry:{by}:{e['evidence_url']}"
 

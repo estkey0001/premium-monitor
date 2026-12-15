@@ -221,8 +221,11 @@ def test_状態は補完されず_登録された販売経路の根拠がある�
     (dict(domains=["other.example"], evidence_url="https://other.example/about"), "channel_domain_mismatch"),                               # 行の販売経路が公式ドメインでない
     (dict(scope={"product_ids": ["p2"]}), "out_of_scope"),
     (dict(scope={}), "out_of_scope"),
-    (dict(new_only=False), "may_include_used_or_refurbished"),                                  # 中古・整備済みを含みうる店
-    (dict(confirmation={"method": "program_primary_source", "human_confirmed": True}), "human_confirmed_inconsistent"),
+    (dict(new_only=False), "may_include_used_or_refurbished"),
+    (dict(excluded_paths=["/p"]), "excluded_path"),                                              # 同じドメインの整備品・中古の経路
+    (dict(applicable_paths=["/shop/new/"]), "path_not_applicable"),
+    (dict(scope={"product_ids": ["p1"], "skus": ["X"]}), "sku_out_of_scope"),                                  # 中古・整備済みを含みうる店
+    (dict(confirmation={"method": "programmatic_verified", "human_confirmed": True}), "human_confirmed_inconsistent"),
     (dict(confirmation={"method": "ai", "human_confirmed": False}), "confirmation_method_unknown"),
 ])
 def test_登録の検証_不備があれば採用せず状態不明のまま(kw, reason):
@@ -232,17 +235,17 @@ def test_登録の検証_不備があれば採用せず状態不明のまま(kw,
 
 
 def test_プログラムの一次情報確認は人の確認と区別して採用され_カテゴリの範囲でも通る():
-    e = reg_entry(confirmation={"method": "program_primary_source", "human_confirmed": False}, scope={"categories": ["camera"]})
+    e = reg_entry(confirmation={"method": "programmatic_verified", "human_confirmed": False}, scope={"categories": ["camera"]})
     r = pc.classify(buy_row=stock(100000, condition=None), buy_now=True, sell_row=sell(130000), sell_fresh=True,
                     availability="", retail_ended=False, costs=costs(), now=NOW, hours=24, condition_registry=e,
                     product={"product_id": "p9", "category": "camera"})
-    assert r["class"] == "C" and r["buy"]["condition_basis"].startswith("channel_registry:program_primary_source:")
+    assert r["class"] == "C" and r["buy"]["condition_basis"].startswith("channel_registry:programmatic_verified:")
 
 
 def test_新品と新品未開封買取の照合_新品だけでは未開封買取を採用しない():
     new_only = run([stock(100000, condition="new")], [sell(130000)])                            # 買取は新品未開封
     assert new_only["class"] == "D" and "new_not_proven_unopened" in new_only["reasons"]
-    sealed = run([stock(100000, condition=None)], [sell(130000)], registry=reg_entry(condition="new", factory_sealed=True))
+    sealed = run([stock(100000, condition=None)], [sell(130000)], registry=reg_entry(condition="new", unopened_basis={"evidence_url": "https://s.example/sealed", "note": "出荷は未開封"}))
     assert sealed["class"] == "C" and sealed["buy"]["condition"] == "new_unopened"              # 未開封の出荷と登録で確認
     plain_new_sell = dict(sell(130000), condition="new")                                        # 買取の条件が「新品」
     assert run([stock(100000, condition="new")], [plain_new_sell])["class"] == "C"
@@ -292,6 +295,22 @@ def test_登録案ファイルは判定に読み込まれず_AIの調査をhuman
     prop = json.loads((root / "data" / "purchase_channel_conditions.proposed.json").read_text(encoding="utf-8"))
     for e in prop["proposals"]:
         assert e["status"] == "proposed" and e["confirmation"]["human_confirmed"] is False
-        assert e["confirmation"]["method"] == "ai_research"
+        assert e["confirmation"]["method"] in ("programmatic_verified", "ai_research")
+        assert e["new_basis"] is None or str(e["new_basis"]["evidence_url"]).startswith("https://")
     live = json.loads((root / "data" / "purchase_channel_conditions.json").read_text(encoding="utf-8"))
-    assert not [c for c in live["channels"] if c.get("confirmation", {}).get("method") == "ai_research"]
+    assert not [c for c in live["channels"] if c.get("confirmation", {}).get("method") in ("ai_research", "programmatic_verified")
+                and c.get("confirmation", {}).get("human_confirmed")]
+
+
+def test_経路単位の登録_ドメイン全体が新品専用でなくても適用パスだけ採用する():
+    mixed = reg_entry(applicable_paths=["/p"], excluded_paths=["/p/outlet", "/refurbished"])
+    ok = run([stock(100000, condition=None)], [sell(130000)], registry=mixed)
+    assert ok["class"] == "C"
+    outlet = stock(100000, condition=None, url="https://s.example/p/outlet/1")
+    r = run([outlet], [sell(130000)], registry=mixed)
+    assert r["class"] == "D" and "registry_rejected:excluded_path" in r["reasons"]
+
+
+def test_新品と新品未開封は別_未開封の根拠が無ければ未開封買取に使わない():
+    new_only = run([stock(100000, condition=None)], [sell(130000)], registry=reg_entry(condition="new"))
+    assert new_only["class"] == "D" and new_only["buy"]["condition"] == "new" and "new_not_proven_unopened" in new_only["reasons"]

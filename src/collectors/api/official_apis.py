@@ -31,7 +31,8 @@ logger = logging.getLogger(__name__)
 _TIMEOUT = 15
 _UA = "PremiumMonitor/1.0 (+official-api; contact via repo)"
 
-RAKUTEN_ENDPOINT = "https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601"
+# 旧 app.rakuten.co.jp は 2026-05-14 に停止。現行は openapi.rakuten.co.jp（applicationId + accessKey が必須）
+RAKUTEN_ENDPOINT = "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701"
 YAHOO_SHOPPING_ENDPOINT = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch"
 
 
@@ -64,7 +65,8 @@ def _enabled_explicitly(name: str) -> bool:
 def rakuten_available() -> bool:
     """楽天の API を使ってよいか（キーがあり、ENABLE_RAKUTEN_API=true と明示した。Phase 13。
     未設定・false 以外の値（disabled など）は使わない。監査 L-4）。"""
-    return bool(os.environ.get("RAKUTEN_APP_ID")) and _enabled_explicitly("ENABLE_RAKUTEN_API")
+    return bool(os.environ.get("RAKUTEN_APP_ID")) and bool(os.environ.get("RAKUTEN_ACCESS_KEY")) \
+        and _enabled_explicitly("ENABLE_RAKUTEN_API")
 
 
 def yahoo_shopping_available() -> bool:
@@ -84,6 +86,7 @@ def rakuten_ichiba_search(keyword: str, hits: int = 20, min_price: int = 5000) -
         return None
     params = {
         "applicationId": app_id,
+        "accessKey": os.environ.get("RAKUTEN_ACCESS_KEY", ""),
         "keyword": keyword,
         "hits": max(1, min(hits, 30)),
         "minPrice": min_price,

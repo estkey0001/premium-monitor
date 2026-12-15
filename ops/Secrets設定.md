@@ -179,7 +179,7 @@ python scripts/collect_ebay_sold.py --dry-run
 
 | Secret 名 | 用途 | 効果 |
 |-----------|------|------|
-| `RAKUTEN_APP_ID` | 楽天 Ichiba Item Search API | 楽天の新品価格を API で取得（HTML の取得は停止）|
+| `RAKUTEN_APP_ID` + `RAKUTEN_ACCESS_KEY` | 楽天 Ichiba Item Search API | 楽天の新品価格を API で取得（HTML の取得は停止）。2026-02-10 の新認証で applicationId と accessKey の**両方が必須**（片方だけでは取得しない）。旧 app.rakuten.co.jp は 2026-05-14 停止。許可ドメインを登録したときだけ `RAKUTEN_REFERER` に設定（Referer の要件は公式の一次資料で未確認）|
 | `RAKUTEN_AFFILIATE_ID` | 楽天アフィリ（任意）| 任意 |
 | `YAHOO_SHOPPING_APP_ID` | Yahoo!ショッピング API | 新品ショッピング価格（※落札soldとは別種・混在させない）|
 

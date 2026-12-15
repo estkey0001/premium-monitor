@@ -475,6 +475,11 @@ def test_rakuten_yahoo_switch_off_means_no_network(clean_env, monkeypatch, api, 
         assert getattr(oa, fn)("PlayStation 5 Pro") is None                  # 停止・知らない値 → 通信0
     assert calls == []
     monkeypatch.setenv(f"ENABLE_{api}_API", "true")
+    if api == "RAKUTEN":
+        # 楽天は 2026-02-10 の新認証で applicationId と accessKey の両方が必須。applicationId だけでは使わない
+        monkeypatch.delenv("RAKUTEN_ACCESS_KEY", raising=False)
+        assert oa.rakuten_available() is False and oa.rakuten_ichiba_search("PlayStation 5 Pro") is None and calls == []
+        monkeypatch.setenv("RAKUTEN_ACCESS_KEY", "fake-access-key")
     assert getattr(oa, "rakuten_available" if api == "RAKUTEN" else "yahoo_shopping_available")() is True
 
 

@@ -65,6 +65,10 @@ def _outlier_reason(item, median) -> str:
                        ("ジャンク", "for_parts"), ("bundle", "bundle"), ("セット", "bundle")]:
         if kw in title:
             return reason
+    if item.get("price_tax_included") is False:
+        return "price_tax_excluded"          # 税抜の価格は税込の相場と混ぜない
+    if item.get("condition_known") is False and ("中古" in title or "未使用品" in title or "used" in title):
+        return "used_suspected"              # 楽天は新品/中古を絞れない。商品名に中古の語があるものは相場に入れない
     if median and price:
         if price < median * 0.5:
             return "below_50pct_median"
@@ -111,6 +115,10 @@ def collect_for_api(api: str, products: dict, resolver: ProductIdentityResolver,
             cross_product = bool(res.matched_product_id) and res.matched_product_id != pid
             if (res.accessory_flag or res.model_match is False or res.capacity_match is False
                     or cross_product or res.variant_conflict):
+                health.rejected += 1
+                continue
+            # 新品の仕入れ価格だけを見る。中古と分かるもの・在庫なしは参考にも入れない（在庫不明は除外しない。理由に残す）
+            if it.get("condition") == "used" or it.get("availability") == "out_of_stock":
                 health.rejected += 1
                 continue
             # 価格 JPY 換算（eBay は通貨分離、他は JPY）
@@ -192,6 +200,14 @@ def _to_observation(api, pid, it, ref, agg, dry_run) -> dict:
         "aggregate": agg,
         "excluded_from_reference": it.get("excluded_from_reference", False),
         "manual_review_required": ident.get("identity_confidence") == "low",
+        # 在庫・送料・ポイントは分けて残す。送料不明を 0 円にしない・ポイントを現金に足さない（利益ロジックはここで確定しない）
+        "stock_state": it.get("availability"),
+        "shipping_status": it.get("shipping_status"),
+        "shipping_jpy": it.get("shipping"),
+        "points_reference": it.get("points"),
+        "point_rate": it.get("point_rate"),
+        "price_tax_included": it.get("price_tax_included"),
+        "profit_cost_complete": it.get("shipping_status") in ("free",),
     }
 
 

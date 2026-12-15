@@ -29,6 +29,8 @@ from src.pipeline.normalizer import Normalizer
 logger = logging.getLogger(__name__)
 
 
+from src.market.price_text import parse_price_guarded  # noqa: E402
+
 class IosysCollector(BaseCollector):
     """イオシス Collector。"""
 
@@ -119,7 +121,7 @@ class IosysCollector(BaseCollector):
             # 価格抽出
             price_el = item.select_one("span.price, div.price, [class*='price']")
             if price_el:
-                price = Normalizer.parse_price(price_el.get_text())
+                price = parse_price_guarded(price_el.get_text())
                 if price and price > 5000:
                     matched_prices.append(price)
 
@@ -155,7 +157,7 @@ class IosysCollector(BaseCollector):
             for el in soup.select("[class*='price'], [class*='kaitori']"):
                 text = el.get_text()
                 if any(kw.lower() in text.lower() for kw in product.keywords):
-                    price = Normalizer.parse_price(text)
+                    price = parse_price_guarded(text)    # 送料・ポイント・複数価格が混ざる文は決めない
                     if price and 1000 < price < 500000:
                         return price
             # regexフォールバック

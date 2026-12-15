@@ -49,3 +49,24 @@ def parse_price_strict(text) -> tuple[int | None, str]:
     if not PRICE_MIN_JPY <= price <= PRICE_MAX_JPY:
         return None, OUT_OF_RANGE
     return price, OK
+
+
+_BARE_NUMBER = re.compile(r"^[\d,]+$")
+
+
+def parse_price_guarded(text) -> int | None:
+    """既存の取得処理に差し込むための版。確定できる1つの価格だけを返し、迷うときは None（推測しない）。
+
+    - 通貨記号（¥・円）に隣接する数が1つに決まれば、それを返す
+    - 通貨記号が無くても、文字列が「数字とカンマだけ」（例 "189,800"）なら、その数を返す（素の数値の要素を落とさない）
+    - 複数の異なる価格・範囲・不正な桁区切り・数字を連結して読むしかないものは None
+    """
+    price, why = parse_price_strict(text)
+    if price is not None:
+        return price
+    if why == NO_MARKER:
+        s = unicodedata.normalize("NFKC", str(text or "")).strip()
+        if _BARE_NUMBER.match(s) and re.fullmatch(r"\d{1,3}(,\d{3})+|\d+", s):
+            v = int(s.replace(",", ""))
+            return v if PRICE_MIN_JPY <= v <= PRICE_MAX_JPY else None
+    return None

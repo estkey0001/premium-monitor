@@ -8,11 +8,16 @@ launchd への登録・常駐化・runner の登録・外部サービスへの�
 守ること（公開リポジトリに入れてはいけないものを、書き出す前に止める）:
   - 生HTML・Cookie・認証情報・トークン・絶対パスを含むバンドルは受け付けない
   - 書き出し先が git の作業ツリー（公開リポジトリ）の中なら拒否する
-  - 公開許可（public_ok）が無い店の行は、公開用の集計に入れない（非公開の台帳にだけ残す）
+  - 公開してよいかは、収集データ自身の public_ok では決めない。独立した「公開許可台帳」（publication_ledger/1）に
+    取得元が登録され、承認済み・期限内・許可の種類が合う場合だけ公開側に出す（未登録・期限切れ・未承認は非公開）
+  - 公開用の出力は必要な項目だけを明示的に選んで作る（元の行をそのまま出さない。未知の項目は落とす）
   - 観測時刻（observed_at）は収集の成功した時刻だけ。失敗の時刻を観測時刻にしない・書き換えない
 
 バンドル形式: {"schema": "collector_handoff/1", "collected_at": ISO, "collector": 名前, "rows": [行...]}
-行: {"product_id","shop","price_type","price","observed_at","source_url","status","public_ok"}
+行: {"product_id","shop","price_type","price","observed_at","source_url","status"}（public_ok は参考。信用しない）
+公開許可台帳: {"schema": "publication_ledger/1", "sources": [{"source_id","official_domains","fetch_allowed","internal_use_allowed",
+  "storage_allowed","price_republish_allowed","aggregate_publish_allowed","evidence_urls","verified_at","expires_at",
+  "approval_status"}]}。source_id は行の shop と一致させる
 """
 from __future__ import annotations
 
@@ -21,10 +26,23 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 SCHEMA = "collector_handoff/1"
+LEDGER_SCHEMA = "publication_ledger/1"
+JST = timezone(timedelta(hours=9))
+LEDGER_KEYS = ("source_id", "official_domains", "fetch_allowed", "internal_use_allowed", "storage_allowed",
+               "price_republish_allowed", "aggregate_publish_allowed", "evidence_urls", "verified_at", "expires_at",
+               "approval_status")
+LEDGER_FLAGS = ("fetch_allowed", "internal_use_allowed", "storage_allowed", "price_republish_allowed",
+                "aggregate_publish_allowed")
+# 公開側に出してよい項目（これ以外は元の行にあっても出さない）
+PUBLIC_ROW_FIELDS = ("product_id", "shop", "price_type", "price", "observed_at", "source_url")
+MIN_SOURCES_FOR_AGGREGATE = 2     # 1店だけの「集計」はその店の価格そのものなので、集計として出さない
 REQUIRED = ("product_id", "shop", "price_type", "price", "observed_at", "source_url", "status")
+ALLOWED_ROW_KEYS = {"product_id", "shop", "price_type", "price", "observed_at", "source_url", "status", "public_ok"}
 PRICE_TYPES = {"buyback_new", "buyback_used", "buyback_reference_max", "retail_listing"}   # 混ぜない
 STATUSES = {"ok", "site_blocked", "not_listed", "price_not_found", "not_attempted"}
 FORBIDDEN_KEYS = {"html", "raw_html", "body", "cookie", "cookies", "set-cookie", "authorization", "token", "api_key",
@@ -64,6 +82,9 @@ def validate(bundle: dict) -> list[str]:
         if not isinstance(r, dict):
             errs.append(f"{w}: 行が辞書ではない")
             continue
+        extra = sorted(set(r) - ALLOWED_ROW_KEYS)
+        if extra:
+            errs.append(f"{w}: 未知の項目 {extra}（持ち込まない）")
         miss = [k for k in REQUIRED if k not in r]
         if miss:
             errs.append(f"{w}: 必須項目なし {miss}")
@@ -72,6 +93,9 @@ def validate(bundle: dict) -> list[str]:
             errs.append(f"{w}: price_type が不正 {r['price_type']}")
         if r["status"] not in STATUSES:
             errs.append(f"{w}: status が不正 {r['status']}")
+        why = _url_problem(r.get("source_url"))
+        if why:
+            errs.append(f"{w}: source_url が不正（{why}）")
         ok = r["status"] == "ok"
         if ok and not (isinstance(r["price"], int) and not isinstance(r["price"], bool) and r["price"] > 0):
             errs.append(f"{w}: 成功の行は正の整数の価格が要る")
@@ -84,9 +108,137 @@ def validate(bundle: dict) -> list[str]:
     return errs
 
 
-def public_rows(bundle: dict) -> list[dict]:
-    """公開用の集計に入れてよい行（成功・公開許可あり）。許可が無い店は非公開のまま。"""
-    return [r for r in bundle["rows"] if r.get("status") == "ok" and r.get("public_ok") is True]
+def _url_problem(url) -> str:
+    """URL の問題（空なら良い）。https のみ・認証情報（user:pass@）なし・クエリにトークンらしい項目なし。"""
+    if not url:
+        return ""
+    try:
+        u = urlparse(str(url))
+    except ValueError:
+        return "解釈できない"
+    if u.scheme != "https":
+        return "https ではない"
+    if u.username or u.password or "@" in (u.netloc or ""):
+        return "URL に認証情報"
+    if re.search(r"(?i)(token|key|secret|password|session|auth)=", u.query or ""):
+        return "クエリに認証情報らしい項目"
+    return ""
+
+
+def _dt(v):
+    try:
+        d = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=JST)
+
+
+def validate_ledger(ledger) -> list[str]:
+    """公開許可台帳の形の問題。空なら読んでよい。"""
+    if not isinstance(ledger, dict) or ledger.get("schema") != LEDGER_SCHEMA:
+        return [f"台帳の schema が {LEDGER_SCHEMA} ではない"]
+    errs, seen = [], set()
+    for i, e in enumerate(ledger.get("sources") or []):
+        w = f"sources[{i}]"
+        if not isinstance(e, dict):
+            errs.append(f"{w}: 辞書ではない")
+            continue
+        extra = sorted(set(e) - set(LEDGER_KEYS))
+        miss = [k for k in LEDGER_KEYS if k not in e]
+        if extra or miss:
+            errs.append(f"{w}: 項目の過不足 余分={extra} 不足={miss}")
+            continue
+        if e["source_id"] in seen:
+            errs.append(f"{w}: source_id が重複")
+        seen.add(e["source_id"])
+        if not isinstance(e["official_domains"], list) or not e["official_domains"]:
+            errs.append(f"{w}: official_domains が空")
+        for f in LEDGER_FLAGS:
+            if not isinstance(e[f], bool):
+                errs.append(f"{w}: {f} は true/false")
+        if e["approval_status"] not in ("approved", "pending", "rejected"):
+            errs.append(f"{w}: approval_status が不正")
+        if not e["evidence_urls"] or any(_url_problem(u) or not u for u in e["evidence_urls"]):
+            errs.append(f"{w}: 根拠 URL が空・不正")
+    return errs
+
+
+def permission(ledger, source_id: str, flag: str, now: datetime | None = None) -> tuple[bool, str]:
+    """取得元 source_id に、許可の種類 flag（LEDGER_FLAGS のどれか）があるか。(可否, 理由)。
+
+    未登録・承認されていない・期限切れ・確認日が読めない・その許可が false は、すべて不可（既定は非公開）。
+    """
+    now = now or datetime.now(JST)
+    if validate_ledger(ledger):
+        return False, "ledger_invalid"
+    e = next((x for x in ledger["sources"] if x["source_id"] == source_id), None)
+    if e is None:
+        return False, "not_registered"
+    if e["approval_status"] != "approved":
+        return False, "not_approved"
+    exp, ver = _dt(e["expires_at"]), _dt(e["verified_at"])
+    if exp is None or ver is None:
+        return False, "date_unreadable"
+    if exp <= now:
+        return False, "expired"
+    if ver > now + timedelta(minutes=5):
+        return False, "verified_in_future"
+    if not e.get(flag):
+        return False, f"{flag}_false"
+    return True, "ok"
+
+
+def _domain_ok(url, domains) -> bool:
+    host = (urlparse(str(url or "")).hostname or "").lower()
+    return bool(host) and any(host == d.lower() or host.endswith("." + d.lower()) for d in domains)
+
+
+def _consistent(row: dict, ledger: dict) -> bool:
+    """行の取得元（shop）と URL が、台帳の公式ドメインと食い違わない。"""
+    e = next((x for x in ledger["sources"] if x["source_id"] == row.get("shop")), None)
+    return bool(e) and _domain_ok(row.get("source_url"), e["official_domains"])
+
+
+def public_view(bundle: dict, ledger, now: datetime | None = None) -> dict:
+    """公開側に出してよい内容（台帳の許可があるものだけ。項目は PUBLIC_ROW_FIELDS を明示して選ぶ）。
+
+    rows: 価格の再掲載が許可された取得元の成功行
+    aggregates: 集計値の公開だけが許可された取得元。商品×価格の種類ごとに、2店以上のときだけ件数と最高値を出す
+    台帳が無い・読めない・何も許可が無ければ、どちらも空。
+    """
+    now = now or datetime.now(JST)
+    out = {"rows": [], "aggregates": [], "withheld": {}}
+    if not isinstance(ledger, dict) or validate_ledger(ledger):
+        out["withheld"]["ledger"] = "invalid_or_missing"
+        return out
+    pool = {}
+    for r in bundle.get("rows") or []:
+        if not isinstance(r, dict) or r.get("status") != "ok":
+            continue
+        shop = str(r.get("shop"))
+        if not any(x["source_id"] == shop for x in ledger["sources"]):
+            out["withheld"]["not_registered"] = out["withheld"].get("not_registered", 0) + 1
+            continue
+        if not _consistent(r, ledger):
+            out["withheld"]["source_mismatch"] = out["withheld"].get("source_mismatch", 0) + 1
+            continue
+        ok, why = permission(ledger, shop, "price_republish_allowed", now)
+        if ok:
+            out["rows"].append({k: r.get(k) for k in PUBLIC_ROW_FIELDS})
+            continue
+        agg_ok, agg_why = permission(ledger, shop, "aggregate_publish_allowed", now)
+        if agg_ok:
+            pool.setdefault((r["product_id"], r["price_type"]), {})[shop] = max(
+                pool.get((r["product_id"], r["price_type"]), {}).get(shop, 0), r["price"])
+        else:
+            out["withheld"][why] = out["withheld"].get(why, 0) + 1
+    for (pid, pt), by_shop in sorted(pool.items()):
+        if len(by_shop) >= MIN_SOURCES_FOR_AGGREGATE:
+            out["aggregates"].append({"product_id": pid, "price_type": pt, "source_count": len(by_shop),
+                                      "max_price": max(by_shop.values())})
+        else:
+            out["withheld"]["aggregate_single_source"] = out["withheld"].get("aggregate_single_source", 0) + 1
+    return out
 
 
 def _inside_git_worktree(path: Path) -> bool:
@@ -95,7 +247,7 @@ def _inside_git_worktree(path: Path) -> bool:
     return r.returncode == 0 and r.stdout.strip() == "true"
 
 
-def write_private(bundle: dict, dest: Path) -> dict:
+def write_private(bundle: dict, dest: Path, ledger=None, now: datetime | None = None) -> dict:
     """検証して dest（git の作業ツリーの外）に書く。台帳（全行）と公開用（許可のある行だけ）を分ける。"""
     errs = validate(bundle)
     if errs:
@@ -105,17 +257,21 @@ def write_private(bundle: dict, dest: Path) -> dict:
         raise ValueError("書き出し先が git の作業ツリーの中（公開リポジトリに入りうる）。作業ツリーの外を指定する")
     dest.mkdir(parents=True, exist_ok=True)
     stamp = str(bundle.get("collected_at") or "unknown").replace(":", "")
-    ledger = dest / f"ledger_{stamp}.json"
-    ledger.write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
-    pub = {"schema": SCHEMA, "collected_at": bundle.get("collected_at"), "rows": public_rows(bundle)}
+    ledger_path = dest / f"ledger_{stamp}.json"
+    ledger_path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+    view = public_view(bundle, ledger, now)
+    pub = {"schema": SCHEMA, "collected_at": bundle.get("collected_at"), "rows": view["rows"],
+           "aggregates": view["aggregates"]}
     pub_path = dest / f"public_{stamp}.json"
     pub_path.write_text(json.dumps(pub, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {"ledger": str(ledger), "public": str(pub_path), "rows": len(bundle["rows"]), "public_rows": len(pub["rows"])}
+    return {"ledger": str(ledger_path), "public": str(pub_path), "rows": len(bundle["rows"]), "public_rows": len(pub["rows"]),
+            "public_aggregates": len(pub["aggregates"]), "withheld": view["withheld"]}
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("bundle", help="検証するバンドル（JSON）")
+    ap.add_argument("--ledger", help="公開許可台帳（JSON）。省略すると公開側は空")
     ap.add_argument("--dest", help="非公開の置き場（git の作業ツリーの外）。省略すると検証だけ")
     a = ap.parse_args(argv)
     bundle = json.loads(Path(a.bundle).read_text(encoding="utf-8"))
@@ -123,9 +279,11 @@ def main(argv=None) -> int:
     if errs:
         print("拒否:", *errs, sep="\n  ")
         return 1
-    print(f"OK: {len(bundle['rows'])} 行（公開してよい行 {len(public_rows(bundle))}）")
+    ledger = json.loads(Path(a.ledger).read_text(encoding="utf-8")) if a.ledger else None
+    view = public_view(bundle, ledger)
+    print(f"OK: {len(bundle['rows'])} 行（公開してよい行 {len(view['rows'])}・集計 {len(view['aggregates'])}）")
     if a.dest:
-        print(json.dumps(write_private(bundle, Path(a.dest)), ensure_ascii=False))
+        print(json.dumps(write_private(bundle, Path(a.dest), ledger), ensure_ascii=False))
     return 0
 
 

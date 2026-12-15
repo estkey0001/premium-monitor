@@ -39,3 +39,30 @@
 3. 収集専用の非公開リポジトリを作るか
 4. じゃんぱら・マップカメラ・キタムラの扱い（取らない／手動確認／許諾後に再検討）
 5. 取得頻度の上限（イオシスは `Crawl-delay: 60`）
+
+## 公開許可台帳（収集データの public_ok では公開しない）
+
+収集データの行に付く `public_ok` は参考値で、**公開の根拠にしない**。公開してよいかは、収集とは独立した台帳
+`publication_ledger/1`（例: `publication_ledger.example.json`）で決める。
+
+| 項目 | 内容 |
+|---|---|
+| source_id | 取得元ID（行の `shop` と一致させる） |
+| official_domains | 公式ドメイン。行の `source_url` のホストがここに属さなければ非公開 |
+| fetch_allowed / internal_use_allowed / storage_allowed | 取得・内部利用・保存の許可 |
+| price_republish_allowed | 価格そのものの再掲載の許可 |
+| aggregate_publish_allowed | 集計値だけの公開の許可（2店以上のときだけ件数と最高値。1店では出さない） |
+| evidence_urls | 許可の根拠（規約・書面）の URL |
+| verified_at / expires_at | 確認日時 / 有効期限（期限切れは非公開） |
+| approval_status | approved / pending / rejected（approved 以外は非公開） |
+
+- 未登録・期限切れ・未承認・許可の種類が違う・URL が公式ドメイン外・台帳が読めない、はすべて非公開（既定は非公開）。
+- 公開用の出力は `product_id / shop / price_type / price / observed_at / source_url` だけを明示して選ぶ。元の行は出さない。
+- 台帳に入れる許可は、店の規約の原文と問い合わせ結果を人が読んで決める。この試作は台帳の例を `pending` にしてある。
+
+## 収集専用の非公開リポジトリ（設計のみ。作成・deploy key の発行はしていない）
+
+- 置くもの: 受け渡しバンドル（`collector_handoff/1`）の台帳（全行）と公開許可台帳。生HTML・Cookie・認証情報は置かない（検証で拒否）。
+- 書き込み: Mac mini の専用ユーザーから、書き込み専用の deploy key（このリポジトリ1つだけ）で push。公開リポジトリには鍵を置かない。
+- 読み取り: 公開 LP の生成側は、`public_view` が出した公開用ファイルだけを取り込む（全行の台帳は読まない）。
+- 作成と鍵の発行は、利用者の判断（構成・権限）が決まってから別途行う。

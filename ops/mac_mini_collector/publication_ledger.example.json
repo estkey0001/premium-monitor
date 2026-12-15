@@ -1,0 +1,19 @@
+{
+  "schema": "publication_ledger/1",
+  "_note": "記入例。実在の許可を示すものではない。許可は店の規約・書面の根拠 URL を人が確認して approved にするまで、すべて非公開として扱う。",
+  "sources": [
+    {
+      "source_id": "example_shop",
+      "official_domains": ["example.invalid"],
+      "fetch_allowed": true,
+      "internal_use_allowed": true,
+      "storage_allowed": true,
+      "price_republish_allowed": false,
+      "aggregate_publish_allowed": false,
+      "evidence_urls": ["https://example.invalid/terms"],
+      "verified_at": "2026-12-15T00:00:00+09:00",
+      "expires_at": "2027-06-15T00:00:00+09:00",
+      "approval_status": "pending"
+    }
+  ]
+}

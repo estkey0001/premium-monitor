@@ -1,0 +1,23 @@
+{
+  "schema": "purchase_channel_conditions_proposed/1",
+  "_note": "AI が公式の一次情報を調べて作った登録案。status は proposed のまま、実際の判定（purchase_channel_conditions.json）には読み込まない。人が根拠URLを確認し、confirmation.method=human・human_confirmed=true・status=approved にして purchase_channel_conditions.json の channels へ移したものだけが有効になる。AI の調査を human_confirmed=true にしない。確認日 2026-12-16。",
+  "proposals": [
+    {"channel_id": "src_apple_jp", "domains": ["apple.com"], "status": "proposed", "confirmation": {"method": "ai_research", "human_confirmed": false},
+     "proposed_condition": "new", "new_only": false, "scope_paths_new": ["/jp/shop/buy-iphone/", "/jp/shop/buy-airpods/"], "scope_paths_not_new": ["/jp/shop/refurbished"],
+     "evidence": "整備済製品が別パス /jp/shop/refurbished にある。購入ページ（buy-*）が新品かどうかの明言は未確認", "blockers": ["new_only を明言する公式文言が未確認", "URLパス単位の範囲指定が必要"]},
+    {"channel_id": "src_sony_store", "domains": ["sony.jp", "store.sony.jp"], "status": "proposed", "confirmation": {"method": "ai_research", "human_confirmed": false},
+     "proposed_condition": "new", "new_only": false, "evidence": "アウトレット一覧 /ss_pur_select/products/comp_acc_0000013/select/（取得時は商品なし）。整備済品の専用ページは見つからず", "blockers": ["新品のみの明言が無い", "アウトレット経路の分離が未確認"]},
+    {"channel_id": "src_canon_official", "domains": ["store.canon.jp"], "status": "proposed", "confirmation": {"method": "ai_research", "human_confirmed": false},
+     "proposed_condition": "new", "new_only": false, "scope_paths_not_new": ["/online/c/c010102/"], "evidence": "Canon ID 限定のアウトレット（再調整品。プリンタ系）が /online/c/c010102/ にある。カメラ本体の商品ページ /online/g/ は新品として扱う根拠が未確認", "blockers": ["新品のみの明言が無い"]},
+    {"channel_id": "src_nikon_direct", "domains": ["nij.nikon.com", "shop.nikon-image.com"], "status": "proposed", "confirmation": {"method": "ai_research", "human_confirmed": false},
+     "proposed_condition": "new", "new_only": false, "scope_paths_not_new": ["/shop/r/r8080/"], "evidence": "アウトレット /shop/r/r8080/ に新品アウトレットと整備済製品（開封・展示・初期不良品を修理調整）が同居", "blockers": ["同一ドメインに整備済製品がある。パス単位の分離と明言が必要"]},
+    {"channel_id": "src_fujifilm_official", "domains": ["mall-jp.fujifilm.com"], "status": "proposed", "confirmation": {"method": "ai_research", "human_confirmed": false},
+     "proposed_condition": "new", "new_only": false, "scope_paths_not_new": ["/shop/c/crefurbish/"], "evidence": "整備品 /shop/c/crefurbish/（返品・開封・初期不良品を修理調整）が同一ドメインにある", "blockers": ["パス単位の分離と新品の明言が必要"]},
+    {"channel_id": "src_ricoh_imaging", "domains": ["ricohimagingstore.com"], "status": "proposed", "confirmation": {"method": "ai_research", "human_confirmed": false},
+     "proposed_condition": "new", "new_only": false, "scope_paths_not_new": ["/Form/Product/ProductList.aspx?shop=0&cat=006"], "evidence": "訳アリ商品（cat=006、OUTLET は 006001、中古は 006002・【中古品】表記）が同一ドメインにある", "blockers": ["パス単位の分離と新品の明言が必要"]},
+    {"channel_id": "src_nintendo_store", "domains": ["store-jp.nintendo.com"], "status": "proposed", "confirmation": {"method": "ai_research", "human_confirmed": false},
+     "proposed_condition": "new", "new_only": false, "evidence": "日本側の公式ページに中古・整備品の記述も新品のみの明言も無い", "blockers": ["確認不可（明言なし）"]},
+    {"channel_id": "src_playstation_official", "domains": ["direct.playstation.com"], "status": "proposed", "confirmation": {"method": "ai_research", "human_confirmed": false},
+     "proposed_condition": "new", "new_only": false, "evidence": "403 のため回避して確認不可。US/UK には認定整備済PS5がある", "blockers": ["確認不可（403。回避しない）"]}
+  ]
+}

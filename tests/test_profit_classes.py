@@ -283,3 +283,15 @@ def test_集計は見積経費と確認済み経費を別に数える():
     s = pc.summarize_hierarchy([item("estimate_included", 5000), item("all_verified", 20000), item("estimate_included", -100)])
     assert s["net_positive"] == 2 and s["net_positive_estimate_costs"] == 1 and s["net_positive_verified_costs"] == 1
     assert s["net_computable_estimate_costs"] + s["net_computable_verified_costs"] == s["net_computable"]
+
+
+def test_登録案ファイルは判定に読み込まれず_AIの調査をhuman_confirmedにしていない():
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    prop = json.loads((root / "data" / "purchase_channel_conditions.proposed.json").read_text(encoding="utf-8"))
+    for e in prop["proposals"]:
+        assert e["status"] == "proposed" and e["confirmation"]["human_confirmed"] is False
+        assert e["confirmation"]["method"] == "ai_research"
+    live = json.loads((root / "data" / "purchase_channel_conditions.json").read_text(encoding="utf-8"))
+    assert not [c for c in live["channels"] if c.get("confirmation", {}).get("method") == "ai_research"]

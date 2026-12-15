@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
+import statistics
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -34,8 +35,10 @@ SCHEMA = "collector_handoff/1"
 LEDGER_SCHEMA = "publication_ledger/1"
 JST = timezone(timedelta(hours=9))
 LEDGER_KEYS = ("source_id", "official_domains", "fetch_allowed", "internal_use_allowed", "storage_allowed",
-               "price_republish_allowed", "aggregate_publish_allowed", "evidence_urls", "verified_at", "expires_at",
-               "approval_status")
+               "price_republish_allowed", "aggregate_publish_allowed", "aggregate_kinds", "evidence_urls",
+               "verified_at", "expires_at", "approval_status")
+# 集計として公開してよい種類。台帳に明示した種類だけを出す（店舗数が足りていても、種類の許可が無ければ出さない）
+AGGREGATE_KINDS = ("count", "max", "min", "mean", "median")
 LEDGER_FLAGS = ("fetch_allowed", "internal_use_allowed", "storage_allowed", "price_republish_allowed",
                 "aggregate_publish_allowed")
 # 公開側に出してよい項目（これ以外は元の行にあっても出さない）
@@ -156,6 +159,11 @@ def validate_ledger(ledger) -> list[str]:
         for f in LEDGER_FLAGS:
             if not isinstance(e[f], bool):
                 errs.append(f"{w}: {f} は true/false")
+        kinds = e["aggregate_kinds"]
+        if not isinstance(kinds, list) or any(k not in AGGREGATE_KINDS for k in kinds):
+            errs.append(f"{w}: aggregate_kinds は {list(AGGREGATE_KINDS)} の部分集合の配列")
+        elif kinds and not e["aggregate_publish_allowed"]:
+            errs.append(f"{w}: aggregate_kinds があるのに aggregate_publish_allowed が false")
         if e["approval_status"] not in ("approved", "pending", "rejected"):
             errs.append(f"{w}: approval_status が不正")
         if not e["evidence_urls"] or any(_url_problem(u) or not u for u in e["evidence_urls"]):
@@ -199,11 +207,67 @@ def _consistent(row: dict, ledger: dict) -> bool:
     return bool(e) and _domain_ok(row.get("source_url"), e["official_domains"])
 
 
-def public_view(bundle: dict, ledger, now: datetime | None = None) -> dict:
-    """公開側に出してよい内容（台帳の許可があるものだけ。項目は PUBLIC_ROW_FIELDS を明示して選ぶ）。
+# 保存してよい条件: 取得・内部利用・保存の3つの許可がすべて有効で、取得元と URL が整合する。
+# 公開の許可（再掲載・集計）はこの条件を満たした行にだけ意味があり、保存・取得の禁止を打ち消さない。
+STORE_FLAGS = ("fetch_allowed", "internal_use_allowed", "storage_allowed")
 
-    rows: 価格の再掲載が許可された取得元の成功行
-    aggregates: 集計値の公開だけが許可された取得元。商品×価格の種類ごとに、2店以上のときだけ件数と最高値を出す
+
+def store_decision(row, ledger, now: datetime | None = None) -> tuple[bool, str]:
+    """この行を永続保存してよいか。(可否, 理由)。台帳なし・不正・未登録・未承認・期限切れ・禁止・対象外ドメインは不可。"""
+    if not isinstance(ledger, dict) or validate_ledger(ledger):
+        return False, "ledger_invalid_or_missing"
+    if not isinstance(row, dict):
+        return False, "row_invalid"
+    shop = str(row.get("shop"))
+    if not any(x["source_id"] == shop for x in ledger["sources"]):
+        return False, "not_registered"
+    for flag in STORE_FLAGS:
+        ok, why = permission(ledger, shop, flag, now)
+        if not ok:
+            return False, why
+    if not _consistent(row, ledger):
+        return False, "source_mismatch"
+    return True, "ok"
+
+
+def _count(d: dict, key: str) -> None:
+    d[key] = d.get(key, 0) + 1
+
+
+def split_rows(bundle: dict, ledger, now: datetime | None = None) -> tuple[list[dict], dict]:
+    """行を「保存してよい行」と、保存しない理由ごとの件数（価格・URL は含めない）に分ける。"""
+    now = now or datetime.now(JST)
+    keep, withheld = [], {}
+    for r in bundle.get("rows") or []:
+        ok, why = store_decision(r, ledger, now)
+        if ok:
+            keep.append(r)
+        else:
+            _count(withheld, why)
+    return keep, withheld
+
+
+def _aggregate_values(kind: str, prices: list[int]):
+    if kind == "count":
+        return len(prices)
+    if kind == "max":
+        return max(prices)
+    if kind == "min":
+        return min(prices)
+    if kind == "mean":
+        return round(sum(prices) / len(prices))
+    if kind == "median":
+        return int(statistics.median(prices))
+    raise ValueError(kind)
+
+
+def public_view(bundle: dict, ledger, now: datetime | None = None) -> dict:
+    """公開側に出してよい内容。保存してよい行（store_decision）の中から、公開の許可があるものだけ。
+
+    rows: 価格の再掲載が許可された取得元の成功行（項目は PUBLIC_ROW_FIELDS を明示して選ぶ）
+    aggregates: 集計の公開だけが許可された取得元。商品×価格の種類ごとに、2店以上で、関わる全取得元が
+                その種類（count・max・min・mean・median）を aggregate_kinds に明示しているときだけ、その種類を出す。
+                店舗数だけでは出さない。最高値・最低値は個別価格そのものになりうるため、台帳に明示した場合に限る。
     台帳が無い・読めない・何も許可が無ければ、どちらも空。
     """
     now = now or datetime.now(JST)
@@ -215,29 +279,35 @@ def public_view(bundle: dict, ledger, now: datetime | None = None) -> dict:
     for r in bundle.get("rows") or []:
         if not isinstance(r, dict) or r.get("status") != "ok":
             continue
+        ok, why = store_decision(r, ledger, now)
+        if not ok:
+            _count(out["withheld"], why)
+            continue
         shop = str(r.get("shop"))
-        if not any(x["source_id"] == shop for x in ledger["sources"]):
-            out["withheld"]["not_registered"] = out["withheld"].get("not_registered", 0) + 1
-            continue
-        if not _consistent(r, ledger):
-            out["withheld"]["source_mismatch"] = out["withheld"].get("source_mismatch", 0) + 1
-            continue
-        ok, why = permission(ledger, shop, "price_republish_allowed", now)
-        if ok:
+        if permission(ledger, shop, "price_republish_allowed", now)[0]:
             out["rows"].append({k: r.get(k) for k in PUBLIC_ROW_FIELDS})
             continue
-        agg_ok, agg_why = permission(ledger, shop, "aggregate_publish_allowed", now)
-        if agg_ok:
-            pool.setdefault((r["product_id"], r["price_type"]), {})[shop] = max(
-                pool.get((r["product_id"], r["price_type"]), {}).get(shop, 0), r["price"])
+        if permission(ledger, shop, "aggregate_publish_allowed", now)[0]:
+            key = (r["product_id"], r["price_type"])
+            cur = pool.setdefault(key, {})
+            cur[shop] = max(cur.get(shop, 0), r["price"])
         else:
-            out["withheld"][why] = out["withheld"].get(why, 0) + 1
+            _count(out["withheld"], "publish_not_allowed")
+    kinds_of = {x["source_id"]: set(x["aggregate_kinds"]) for x in ledger["sources"]}
     for (pid, pt), by_shop in sorted(pool.items()):
-        if len(by_shop) >= MIN_SOURCES_FOR_AGGREGATE:
-            out["aggregates"].append({"product_id": pid, "price_type": pt, "source_count": len(by_shop),
-                                      "max_price": max(by_shop.values())})
-        else:
-            out["withheld"]["aggregate_single_source"] = out["withheld"].get("aggregate_single_source", 0) + 1
+        if len(by_shop) < MIN_SOURCES_FOR_AGGREGATE:
+            _count(out["withheld"], "aggregate_single_source")
+            continue
+        common = set.intersection(*(kinds_of[s] for s in by_shop))
+        if not common:
+            _count(out["withheld"], "aggregate_kinds_unspecified")
+            continue
+        prices = list(by_shop.values())
+        item = {"product_id": pid, "price_type": pt, "source_count": len(by_shop)}
+        for k in AGGREGATE_KINDS:
+            if k in common and k != "count":
+                item[k + "_price"] = _aggregate_values(k, prices)
+        out["aggregates"].append(item)
     return out
 
 
@@ -248,24 +318,38 @@ def _inside_git_worktree(path: Path) -> bool:
 
 
 def write_private(bundle: dict, dest: Path, ledger=None, now: datetime | None = None) -> dict:
-    """検証して dest（git の作業ツリーの外）に書く。台帳（全行）と公開用（許可のある行だけ）を分ける。"""
+    """検証して dest（git の作業ツリーの外）に書く。
+
+    保存の前に、行ごとに取得・内部利用・保存の許可を確認し、許可のない行は価格も URL も書かない。
+    台帳が無い・不正なら何も書かない。公開用ファイルは、保存してよい行のうち公開許可があるものだけ。
+    """
     errs = validate(bundle)
     if errs:
         raise ValueError("受け渡しバンドルを拒否: " + "; ".join(errs[:5]))
     dest = Path(dest).expanduser().resolve()
     if _inside_git_worktree(dest):
         raise ValueError("書き出し先が git の作業ツリーの中（公開リポジトリに入りうる）。作業ツリーの外を指定する")
+    now = now or datetime.now(JST)
+    keep, withheld = split_rows(bundle, ledger, now)
+    result = {"ledger": None, "public": None, "rows": len(bundle["rows"]), "stored_rows": len(keep),
+              "public_rows": 0, "public_aggregates": 0, "withheld": dict(withheld)}
+    if not keep:
+        return result                       # 保存してよい行が無ければ、ファイルも作らない
+    stored = {**{k: v for k, v in bundle.items() if k != "rows"}, "rows": keep}
+    view = public_view(stored, ledger, now)
+    for k, v in view["withheld"].items():
+        result["withheld"][k] = result["withheld"].get(k, 0) + (v if isinstance(v, int) else 0)
     dest.mkdir(parents=True, exist_ok=True)
     stamp = str(bundle.get("collected_at") or "unknown").replace(":", "")
     ledger_path = dest / f"ledger_{stamp}.json"
-    ledger_path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
-    view = public_view(bundle, ledger, now)
+    ledger_path.write_text(json.dumps(stored, ensure_ascii=False, indent=2), encoding="utf-8")
     pub = {"schema": SCHEMA, "collected_at": bundle.get("collected_at"), "rows": view["rows"],
            "aggregates": view["aggregates"]}
     pub_path = dest / f"public_{stamp}.json"
     pub_path.write_text(json.dumps(pub, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {"ledger": str(ledger_path), "public": str(pub_path), "rows": len(bundle["rows"]), "public_rows": len(pub["rows"]),
-            "public_aggregates": len(pub["aggregates"]), "withheld": view["withheld"]}
+    result.update(ledger=str(ledger_path), public=str(pub_path), public_rows=len(pub["rows"]),
+                  public_aggregates=len(pub["aggregates"]))
+    return result
 
 
 def main(argv=None) -> int:
@@ -280,8 +364,10 @@ def main(argv=None) -> int:
         print("拒否:", *errs, sep="\n  ")
         return 1
     ledger = json.loads(Path(a.ledger).read_text(encoding="utf-8")) if a.ledger else None
-    view = public_view(bundle, ledger)
-    print(f"OK: {len(bundle['rows'])} 行（公開してよい行 {len(view['rows'])}・集計 {len(view['aggregates'])}）")
+    keep, withheld = split_rows(bundle, ledger)
+    view = public_view({**bundle, "rows": keep}, ledger)
+    print(f"OK: {len(bundle['rows'])} 行（保存してよい行 {len(keep)}・公開してよい行 {len(view['rows'])}・"
+          f"集計 {len(view['aggregates'])}・保存しない理由 {withheld}）")
     if a.dest:
         print(json.dumps(write_private(bundle, Path(a.dest), ledger), ensure_ascii=False))
     return 0

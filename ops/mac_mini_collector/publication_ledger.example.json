@@ -10,6 +10,7 @@
       "storage_allowed": true,
       "price_republish_allowed": false,
       "aggregate_publish_allowed": false,
+      "aggregate_kinds": [],
       "evidence_urls": ["https://example.invalid/terms"],
       "verified_at": "2026-12-15T00:00:00+09:00",
       "expires_at": "2027-06-15T00:00:00+09:00",

@@ -51,11 +51,14 @@
 | official_domains | 公式ドメイン。行の `source_url` のホストがここに属さなければ非公開 |
 | fetch_allowed / internal_use_allowed / storage_allowed | 取得・内部利用・保存の許可 |
 | price_republish_allowed | 価格そのものの再掲載の許可 |
-| aggregate_publish_allowed | 集計値だけの公開の許可（2店以上のときだけ件数と最高値。1店では出さない） |
+| aggregate_publish_allowed | 集計値だけの公開の許可。2店以上で、関わる全取得元が `aggregate_kinds` に明示した種類（count・max・min・mean・median）だけを出す。店舗数だけでは出さない。max・min は個別価格そのものになりうるので、明示した場合に限る |
+| aggregate_kinds | 公開してよい集計の種類。空なら集計は出さない |
 | evidence_urls | 許可の根拠（規約・書面）の URL |
 | verified_at / expires_at | 確認日時 / 有効期限（期限切れは非公開） |
 | approval_status | approved / pending / rejected（approved 以外は非公開） |
 
+- **保存の前に**、行ごとに取得・内部利用・保存の3つの許可と公式ドメインを確認する。許可のない行は、価格も URL も非公開ファイルに書かない（台帳が無い・不正なら何も書かない）。公開の許可は、取得・保存の禁止を打ち消さない。
+- 保存しなかった理由は件数だけを出し、価格・URL・店名をログやエラーに出さない。
 - 未登録・期限切れ・未承認・許可の種類が違う・URL が公式ドメイン外・台帳が読めない、はすべて非公開（既定は非公開）。
 - 公開用の出力は `product_id / shop / price_type / price / observed_at / source_url` だけを明示して選ぶ。元の行は出さない。
 - 台帳に入れる許可は、店の規約の原文と問い合わせ結果を人が読んで決める。この試作は台帳の例を `pending` にしてある。

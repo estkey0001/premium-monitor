@@ -29,7 +29,7 @@ NOW = datetime(2026, 12, 15, 12, 0, tzinfo=timezone(timedelta(hours=9)))
 def _entry(sid, domain="example.invalid", **kw):
     e = {"source_id": sid, "official_domains": [domain], "fetch_allowed": True, "internal_use_allowed": True,
          "storage_allowed": True, "price_republish_allowed": False, "aggregate_publish_allowed": False,
-         "evidence_urls": ["https://example.invalid/terms"], "verified_at": "2026-12-01T00:00:00+09:00",
+         "aggregate_kinds": [], "evidence_urls": ["https://example.invalid/terms"], "verified_at": "2026-12-01T00:00:00+09:00",
          "expires_at": "2027-06-01T00:00:00+09:00", "approval_status": "approved"}
     e.update(kw)
     return e
@@ -85,11 +85,12 @@ def test_許可対象外ドメインの行は非公開():
 def test_未承認の取得元と集計だけ許可の扱い():
     b = _bundle()
     b["rows"].append(dict(b["rows"][0], shop="shop_d", price=200000))
-    led = _ledger(_entry("shop_a", aggregate_publish_allowed=True), _entry("shop_d", aggregate_publish_allowed=True))
+    kw = dict(aggregate_publish_allowed=True, aggregate_kinds=["count", "max"])
+    led = _ledger(_entry("shop_a", **kw), _entry("shop_d", **kw))
     v = lch.public_view(b, led, NOW)
     assert v["rows"] == []                                               # 価格そのものは出さない
     assert v["aggregates"] == [{"product_id": "prod_gr4", "price_type": "buyback_new", "source_count": 2, "max_price": 200000}]
-    single = lch.public_view(b, _ledger(_entry("shop_a", aggregate_publish_allowed=True)), NOW)
+    single = lch.public_view(b, _ledger(_entry("shop_a", **kw)), NOW)
     assert single["aggregates"] == [] and single["withheld"].get("aggregate_single_source") == 1   # 1店の集計は出さない
 
 
@@ -154,11 +155,12 @@ def test_持ち込めないものは拒否する(mutate, needle):
 def test_書き出しは作業ツリーの外だけ_台帳と公開用を分ける(tmp_path):
     led = _ledger(_entry("shop_a", price_republish_allowed=True))
     out = lch.write_private(_bundle(), tmp_path / "private", led, NOW)
-    assert json.loads(Path(out["ledger"]).read_text())["rows"].__len__() == 3
+    stored = json.loads(Path(out["ledger"]).read_text())["rows"]
+    assert [r["shop"] for r in stored] == ["shop_a"]                            # 許可のない行は保存しない
     assert json.loads(Path(out["public"]).read_text())["rows"].__len__() == 1
-    assert out["rows"] == 3 and out["public_rows"] == 1
-    none = lch.write_private(_bundle(), tmp_path / "private2")                 # 台帳なし → 公開側は空
-    assert none["public_rows"] == 0
+    assert out["rows"] == 3 and out["stored_rows"] == 1 and out["public_rows"] == 1
+    none = lch.write_private(_bundle(), tmp_path / "private2")                 # 台帳なし → 何も保存しない
+    assert none["public_rows"] == 0 and none["stored_rows"] == 0 and not (tmp_path / "private2").exists()
     with pytest.raises(ValueError, match="作業ツリーの中"):
         lch.write_private(_bundle(), ROOT / "exports" / "should_not_exist")
     assert not (ROOT / "exports" / "should_not_exist").exists()
@@ -169,3 +171,87 @@ def test_不正なバンドルは何も書かない(tmp_path):
     with pytest.raises(ValueError, match="拒否"):
         lch.write_private(b, tmp_path / "private")
     assert not (tmp_path / "private").exists()
+
+
+# ---- 保存許可と公開許可の分離 -------------------------------------------------
+
+def _stored_text(out):
+    return Path(out["ledger"]).read_text() if out["ledger"] else ""
+
+
+def test_storage_allowedがfalseなら価格を保存しない_公開許可があっても(tmp_path):
+    led = _ledger(_entry("shop_a", storage_allowed=False, price_republish_allowed=True))
+    out = lch.write_private(_bundle(), tmp_path / "p", led, NOW)
+    assert out["stored_rows"] == 0 and out["ledger"] is None and out["public"] is None
+    assert out["withheld"].get("storage_allowed_false") == 1
+    assert not (tmp_path / "p").exists()
+
+
+def test_台帳なし_未登録_未承認_期限切れ_対象外ドメインは永続保存しない(tmp_path):
+    cases = {
+        "ledger_invalid_or_missing": None,
+        "not_registered": _ledger(_entry("other_shop")),
+        "not_approved": _ledger(_entry("shop_a", approval_status="pending")),
+        "expired": _ledger(_entry("shop_a", expires_at="2026-12-01T00:00:00+09:00")),
+        "source_mismatch": _ledger(_entry("shop_a", domain="other.example")),
+    }
+    for why, led in cases.items():
+        d = tmp_path / why
+        out = lch.write_private(_bundle(), d, led, NOW)
+        assert out["stored_rows"] == 0 and out["ledger"] is None, why
+        assert out["withheld"].get(why, 0) >= 1, (why, out["withheld"])
+        assert not d.exists(), why
+
+
+def test_取得禁止と公開許可が混在しても_取得禁止が優先される(tmp_path):
+    led = _ledger(_entry("shop_a", fetch_allowed=False, price_republish_allowed=True, aggregate_publish_allowed=True,
+                         aggregate_kinds=["max"]),
+                  _entry("shop_b", internal_use_allowed=False, price_republish_allowed=True))
+    b = _bundle()
+    assert lch.public_view(b, led, NOW)["rows"] == []              # 公開側も取得・内部利用の禁止を打ち消せない
+    out = lch.write_private(b, tmp_path / "p", led, NOW)
+    assert out["stored_rows"] == 0
+    assert out["withheld"].get("fetch_allowed_false") == 1 and out["withheld"].get("internal_use_allowed_false") == 1
+
+
+def test_許可対象外の価格は非公開ファイルにも残らない(tmp_path):
+    led = _ledger(_entry("shop_a", price_republish_allowed=True), _entry("shop_b", storage_allowed=False))
+    b = _bundle()
+    b["rows"][1]["price"] = 777777
+    b["rows"][1]["source_url"] = "https://example.invalid/secret-b"
+    out = lch.write_private(b, tmp_path / "p", led, NOW)
+    for path in (out["ledger"], out["public"]):
+        text = Path(path).read_text()
+        assert "777777" not in text and "secret-b" not in text and "shop_b" not in text
+    assert "777777" not in json.dumps(out) and "secret-b" not in json.dumps(out)    # 戻り値（ログに出す）にも無い
+
+
+def test_個別価格の再掲載が禁止なら_行は公開されない_集計の種類も明示が要る():
+    b = _bundle()
+    b["rows"].append(dict(b["rows"][0], shop="shop_d", price=200000))
+    only_flag = dict(aggregate_publish_allowed=True)                    # 種類を明示していない
+    v = lch.public_view(b, _ledger(_entry("shop_a", **only_flag), _entry("shop_d", **only_flag)), NOW)
+    assert v["rows"] == [] and v["aggregates"] == []
+    assert v["withheld"].get("aggregate_kinds_unspecified") == 1
+    # 片方だけが種類を許可 → 共通の種類が無いので出さない
+    mixed = _ledger(_entry("shop_a", aggregate_publish_allowed=True, aggregate_kinds=["max"]),
+                    _entry("shop_d", aggregate_publish_allowed=True, aggregate_kinds=["count"]))
+    assert lch.public_view(b, mixed, NOW)["aggregates"] == []
+
+
+def test_平均_中央値_最安値は台帳が明示した種類だけ出る():
+    b = _bundle()
+    b["rows"].append(dict(b["rows"][0], shop="shop_d", price=200000))
+    b["rows"].append(dict(b["rows"][0], shop="shop_e", price=206000))
+    def led(kinds):
+        kw = dict(aggregate_publish_allowed=True, aggregate_kinds=kinds)
+        return _ledger(_entry("shop_a", **kw), _entry("shop_d", **kw), _entry("shop_e", **kw))
+    agg = lch.public_view(b, led(["count", "mean", "median"]), NOW)["aggregates"][0]
+    assert agg["mean_price"] == 201333 and agg["median_price"] == 200000 and "max_price" not in agg and "min_price" not in agg
+    assert lch.public_view(b, led(["min"]), NOW)["aggregates"][0]["min_price"] == 198000
+
+
+def test_台帳のaggregate_kindsの検証():
+    assert lch.validate_ledger(_ledger(_entry("a", aggregate_publish_allowed=True, aggregate_kinds=["max"]))) == []
+    assert lch.validate_ledger(_ledger(_entry("a", aggregate_kinds=["max"])))                    # 公開許可が false なのに種類あり
+    assert lch.validate_ledger(_ledger(_entry("a", aggregate_publish_allowed=True, aggregate_kinds=["sum"])))

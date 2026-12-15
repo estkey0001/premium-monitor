@@ -18,9 +18,13 @@ def ago(**kw):
     return (NOW - timedelta(**kw)).isoformat()
 
 
-def stock(price=100000, state="IN_STOCK", store="公式", checked=None, observed=None, url="https://s.example/p"):
-    return {"product_id": "p1", "price": price, "state": state, "store": store, "source_url": url,
+def stock(price=100000, state="IN_STOCK", store="公式", checked=None, observed=None, url="https://s.example/p",
+          condition="new_unopened", key="official:p1:src_a"):
+    row = {"product_id": "p1", "price": price, "state": state, "store": store, "source_url": url, "key": key,
             "last_checked_at": checked or ago(hours=1), "price_observed_at": observed or ago(hours=1)}
+    if condition is not None:
+        row["condition"] = condition
+    return row
 
 
 def sell(price=120000, store="買取A", observed=None, url="https://a.example/i"):
@@ -32,11 +36,12 @@ def costs(ship=0):
     return pc.build_costs(buy_shipping=ship, buy_shipping_basis="official:test", defaults=DEFAULTS)
 
 
-def run(buy_rows, sell_rows, availability="", ended=False, cst=None, hours=24):
-    brow, now_ok = pc.pick_buy_row(buy_rows, NOW, hours)
+def run(buy_rows, sell_rows, availability="", ended=False, cst=None, hours=24, closed=(), registry=None):
+    brow, now_ok = pc.pick_buy_row(buy_rows, NOW, hours, closed)
     srow, s_fresh = pc.pick_sell_row(sell_rows, NOW, hours)
     return pc.classify(buy_row=brow, buy_now=now_ok, sell_row=srow, sell_fresh=s_fresh, availability=availability,
-                       retail_ended=ended, costs=cst if cst is not None else costs(), now=NOW, hours=hours)
+                       retail_ended=ended, costs=cst if cst is not None else costs(), now=NOW, hours=hours,
+                       condition_registry=registry, closed_domains=closed)
 
 
 def test_現在購入可能で純利益がプラス():
@@ -134,7 +139,7 @@ def test_条件付き_予約受付中は購入できる前提の利益として�
 
 
 def test_受付終了と販売終了は区分E():
-    assert run([stock()], [sell()], ended=True)["class"] == "E"
+    assert run([stock()], [sell()], ended=True, closed={"s.example"})["class"] == "E"
     assert run([stock(state="SALE_ENDED")], [sell()])["class"] == "E"
 
 
@@ -174,3 +179,62 @@ def test_日付だけの観測は0時として扱う():
     assert pc.age_hours("2026-12-15", NOW) == 12.0
     assert pc.age_hours("2026-12-13", NOW) == 60.0
     assert pc.age_hours("", NOW) is None and pc.age_hours((NOW + timedelta(days=1)).isoformat(), NOW) is None
+
+
+# ---- 追加: 状態の補完禁止・販売経路ごとの終了・経費の確認状況 ----------------------
+
+@pytest.mark.parametrize("cond,reason", [
+    (None, "buy_condition_unknown"), ("used", "buy_condition_mismatch:used"), ("展示品", "buy_condition_mismatch:display"),
+    ("整備済み品", "buy_condition_mismatch:refurbished"), ("未使用品", "buy_condition_mismatch:unused"),
+])
+def test_購入側の状態が不明や新品でないものは利益商品にしない(cond, reason):
+    r = run([stock(100000, condition=cond)], [sell(130000)])
+    assert r["class"] == "D" and reason in r["reasons"] and r["buy"]["condition"] != "new_unopened"
+
+
+def test_状態は補完されず_登録された販売経路の根拠があるときだけ設定される():
+    unknown = run([stock(100000, condition=None)], [sell(130000)])
+    assert unknown["buy"]["condition"] == "unknown" and unknown["class"] == "D"
+    reg = {"src_a": {"channel_id": "src_a", "condition": "new_unopened", "evidence_url": "https://s.example/about",
+                     "verified_at": "2026-12-01"}}
+    ok = run([stock(100000, condition=None)], [sell(130000)], registry=reg)
+    assert ok["class"] == "C" and ok["buy"]["condition_basis"].startswith("channel_registry:")
+    no_evidence = {"src_a": {"channel_id": "src_a", "condition": "new_unopened"}}                 # 根拠 URL・確認日なし
+    assert run([stock(100000, condition=None)], [sell(130000)], registry=no_evidence)["class"] == "D"
+
+
+def test_別の経路の抽選終了は通常販売を無効にしない():
+    # ricoh の抽選は終了（availability=LOTTERY_CLOSED）。別経路 s.example の在庫あり・新品は現在購入可能のまま
+    other = stock(100000, key="official:p1:src_b", url="https://other.example/p")
+    r = run([other], [sell(130000)], availability="LOTTERY_CLOSED", closed={"ricoh.example"})
+    assert r["class"] == "C" and "closure_on_other_channel_ignored" in r["reasons"]
+    lottery = stock(100000, state="LOTTERY", url="https://ricoh.example/p", key="official:p1:src_r")
+    assert run([lottery], [sell(130000)], availability="LOTTERY_CLOSED", closed={"ricoh.example"})["class"] == "E"
+
+
+def test_同じ販売経路で終了が確認されたら_古いIN_STOCKを採用しない():
+    old_in_stock = stock(100000, url="https://ricoh.example/p", key="official:p1:src_r")
+    r = run([old_in_stock], [sell(130000)], availability="LOTTERY_CLOSED", closed={"ricoh.example"})
+    assert r["class"] == "E" and r["buy"]["stock_state"] == "IN_STOCK"       # 在庫履歴が IN_STOCK でも C にならない
+    row, now_ok = pc.pick_buy_row([old_in_stock], NOW, 24, {"ricoh.example"})
+    assert now_ok is False and row is not None                                 # 閉じた経路の行は「現在購入可能」に数えない
+
+
+def test_経費の確認状況を分ける_見積額を含む利益と全費用が確認済みの利益():
+    est = run([stock(100000)], [sell(130000)])
+    assert est["cost_status"] == "estimate_included" and est["net_profit_verified"] is None and est["net_profit"] == 28200
+    verified = {k: {"value": v, "basis": "official:test"} for k, v in
+                {"buy_shipping": 0, "outbound_shipping": 1000, "sales_fee": 0, "payment_fee": 0, "other_required": 0}.items()}
+    v = run([stock(100000)], [sell(130000)], cst=verified)
+    assert v["cost_status"] == "all_verified" and v["net_profit_verified"] == 29000
+    unk = run([stock(100000)], [sell(130000)], cst=costs(ship=None))
+    assert unk["cost_status"] == "unknown" and unk["net_profit"] is None
+
+
+def test_集計は見積経費と確認済み経費を別に数える():
+    def item(status, net):
+        return {"buy_now": True, "sell_fresh": True, "sell": {"price": 1}, "net_profit": net, "class": "C", "fresh_any": True,
+                "independent_sources": 1, "cost_status": status, "theoretical": None}
+    s = pc.summarize_hierarchy([item("estimate_included", 5000), item("all_verified", 20000), item("estimate_included", -100)])
+    assert s["net_positive"] == 2 and s["net_positive_estimate_costs"] == 1 and s["net_positive_verified_costs"] == 1
+    assert s["net_computable_estimate_costs"] + s["net_computable_verified_costs"] == s["net_computable"]

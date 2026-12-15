@@ -127,6 +127,11 @@ def _unattempted_reason(reason: str) -> str:
             "search_route_not_found": "検索経路なし"}.get(reason, reason)
 
 
+def _condition_registry() -> dict:
+    d = _load("data/purchase_channel_conditions.json")
+    return {c["channel_id"]: c for c in d.get("channels") or [] if isinstance(c, dict) and c.get("channel_id")}
+
+
 def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOURS) -> dict:
     """集計を作る（読むだけ）。購入側・買取側とも、選んだ「1行」から価格・店・日時・URL を取る（pc 参照）。"""
     import yaml
@@ -145,6 +150,7 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
     cand = {c["product_id"]: c for c in diag.get("candidates") or [] if isinstance(c, dict)}
     act = {a["product_id"]: a for a in (diag.get("actionability") or {}).get("products") or [] if isinstance(a, dict)}
 
+    cond_registry = _condition_registry()
     rows = []
     for p in products:
         pid = p["id"]
@@ -163,7 +169,12 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
         theory_sell, _f = pc.pick_sell_row(gate_14d, now, 24 * 14)
 
         # 購入側
-        buy_row, buy_now = pc.pick_buy_row(stock_rows, now, fresh_hours)
+        # 終了（抽選終了・販売終了）が確認された販売経路のドメイン。別の経路の通常販売は無効にしない
+        retail_ended = r.get("evidence") == "SALE_ENDED" or r.get("action") == "SALE_ENDED"
+        closed_domains = set()
+        if availability in pc.CLOSED or retail_ended:
+            closed_domains = {d for d in (pc.row_domain({"url": a.get("cta_url")}), pc.row_domain({"url": r.get("url")})) if d}
+        buy_row, buy_now = pc.pick_buy_row(stock_rows, now, fresh_hours, closed_domains)
         buy_url = (buy_row or {}).get("source_url") or (buy_row or {}).get("url") or ""
         buy_price = pc._money((buy_row or {}).get("price"))
         ship = official_shipping.purchase_shipping(pid, buy_url, buy_price)
@@ -178,8 +189,9 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
                       "costs": pc.build_costs(buy_shipping=t_ship["fee"], buy_shipping_basis=f"official:{t_ship.get('source')}",
                                               defaults=DEFAULT_COSTS)}
         res = pc.classify(buy_row=buy_row, buy_now=buy_now, sell_row=sell_row, sell_fresh=sell_fresh,
-                          availability=availability, retail_ended=(r.get("evidence") == "SALE_ENDED" or r.get("action") == "SALE_ENDED"),
-                          costs=costs, now=now, hours=fresh_hours, theory=None)
+                          availability=availability, retail_ended=retail_ended,
+                          costs=costs, now=now, hours=fresh_hours, theory=None,
+                          condition_registry=cond_registry, closed_domains=closed_domains)
         if theory:
             tn = pc.compute_net(theory["buy_price"], theory_sell.get("price"), theory["costs"])
             res["theoretical"] = {"net_profit": tn, "state": pc.net_state(tn), "buy_price": theory["buy_price"],
@@ -252,7 +264,24 @@ def tcg_summary(now: datetime) -> dict:
     executable = [k for k, v in price_ok.items() if any(r.get("executable") for r in v)]
     multi = [k for k, v in price_ok.items() if len({r.get("shop") for r in v}) >= 2]
     retailer = (_load("exports/tcg/retailer_box.json") or {})
+    products = []
+    for k, v in price_ok.items():
+        shops = {r.get("shop") for r in v}
+        domains = {_domain(r.get("item_url") or r.get("source_url") or "") for r in v} - {""}
+        fresh = any(freshness_bucket(r.get("observed_at"), now) == "24h" for r in v)
+        missing = ["purchase_price_and_stock_unavailable"]          # TCG には在庫つきの販売価格の取得元が無い
+        if not fresh:
+            missing.append("buyback_not_fresh_24h")
+        if not any(r.get("executable") for r in v):
+            missing.append("buyback_not_executable")
+        if len(domains) < 2:
+            missing.append("single_independent_source")
+        products.append({"key": k, "buyback_shops": len(shops), "independent_sources": len(domains),
+                         "fresh_24h": fresh, "missing": missing})
     return {
+        "products": products,
+        # 店舗数と独立した情報源数は別。同じドメインから出た複数の店の行は、独立した情報源としては数えない
+        "multi_independent_source_products": sum(1 for p in products if p["independent_sources"] >= 2),
         "monitored_products": monitored,
         "official_msrp_verified": int((msrp.get("counts") or {}).get("verified") or len(msrp.get("verified") or [])),
         "buyback_products_with_price": len(price_ok),
@@ -279,7 +308,9 @@ def to_markdown(d: dict) -> str:
             ("buy_now", "③ 現在購入可能（在庫あり・基準時間以内）"), ("valid_new_buyback", "④ 有効な新品買取価格（基準時間以内）"),
             ("buy_and_sell", "⑤ ③と④の両方"), ("net_computable", "⑥ 必要経費込みで見込純利益を計算できる"),
             ("net_positive", "⑦ 現在購入可能で見込純利益プラス"), ("net_ge_10000", "⑧ 同 1万円以上"),
-            ("net_ge_30000", "⑨ 同 3万円以上"), ("multi_independent_buyback", "⑩ 独立した買取先2社以上"),
+            ("net_ge_30000", "⑨ 同 3万円以上"),
+            ("net_computable_estimate_costs", "（⑥内訳）標準の見積経費を含む"), ("net_positive_estimate_costs", "（⑦内訳）見積経費を含む利益プラス"),
+            ("net_computable_verified_costs", "（⑥内訳）全費用が根拠つき"), ("net_positive_verified_costs", "（⑦内訳）全費用が根拠つきの利益プラス"), ("multi_independent_buyback", "⑩ 独立した買取先2社以上"),
             ("theoretical_computable", "（理論）公式定価−有効な買取で計算できる"), ("theoretical_positive", "（理論）利益プラス"),
             ("theoretical_ge_10000", "（理論）1万円以上"), ("conditional_computable", "（条件付き）計算できる"),
             ("conditional_positive", "（条件付き）利益プラス"), ("official_price_verified", "（参考）定価を確認済み")]
@@ -296,7 +327,11 @@ def to_markdown(d: dict) -> str:
         for b in BUCKETS:
             lines.append(f"| {BUCKET_LABEL[b]} | " + " | ".join(str(d["summary"][g][key][b]) for g in d["summary"]) + " |")
     t = d["tcg"]
-    lines += ["", "## TCG", ""] + [f"- {k}: {v}" for k, v in t.items() if k != "shops"]
+    lines += ["", "## TCG", ""] + [f"- {k}: {v}" for k, v in t.items() if k not in ("shops", "products")]
+    if t.get("products"):
+        lines += ["", "| TCG 商品 | 買取店舗数 | 独立した情報源数 | 24時間以内 | 不足項目 |", "|---|---|---|---|---|"]
+        for p in t["products"][:60]:
+            lines.append(f"| {p['key']} | {p['buyback_shops']} | {p['independent_sources']} | {p['fresh_24h']} | {'、'.join(p['missing'])} |")
     lines += ["", "## 商品一覧", "",
               "| 商品 | カテゴリ | 区分 | 購入価格（店・在庫） | 買取価格（店） | 純利益 | 理論上の利益 | 理由 |",
               "|---|---|---|---|---|---|---|---|"]

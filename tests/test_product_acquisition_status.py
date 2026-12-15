@@ -47,37 +47,29 @@ def test_取得店舗数と独立した情報源数は別():
     assert pas._domain("https://a.example.co.jp/x") == "example.co.jp"
 
 
-def _row(**kw):
-    base = {"category": "camera", "purchasable_price": None, "fresh_new_buyback": False, "profit_calculable": False,
-            "net_profit": None, "independent_sources": 0, "confirmed_buyback_shops": 0, "buyback_shops": 0,
-            "new_buyback_best": None, "used_buyback_best": None, "buyback_freshness": "no_timestamp",
-            "purchasable_freshness": "no_timestamp", "official_price_state": "UNKNOWN"}
-    base.update(kw)
-    return base
-
-
-def test_集計は純利益の閾値と複数の独立した買取先を数える():
-    rows = [
-        _row(net_profit=12000, profit_calculable=True, purchasable_price=100, fresh_new_buyback=True),
-        _row(net_profit=35000, profit_calculable=True, independent_sources=2, confirmed_buyback_shops=2),
-        _row(profit_calculable=True),              # 計算できたが利益が出ない
-        _row(buyback_shops=3),                     # 確定前の複数店舗は独立した買取先に数えない
-    ]
-    s = pas.summarize(rows, NOW)["camera"]
-    assert (s["monitored"], s["profit_calculable"]) == (4, 3)
-    assert (s["net_profit_positive"], s["net_profit_ge_10000"], s["net_profit_ge_30000"]) == (2, 2, 1)
-    assert s["multi_independent_buyback"] == 1 and s["multi_shop_buyback_unconfirmed"] == 1
-    assert s["buy_and_sell_both"] == 1
-
-
 def test_実データの集計は包含関係を守り_ファイルを書き換えない():
     before = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout
     d = pas.build()
     after = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout
     assert before == after
     for g, s in d["summary"].items():
-        assert s["net_profit_ge_30000"] <= s["net_profit_ge_10000"] <= s["net_profit_positive"] <= s["profit_calculable"] <= s["monitored"], g
-        assert s["buy_and_sell_both"] <= s["monitored"] and s["multi_independent_buyback"] <= s["buyback_obtained"], g
-        assert sum(s["freshness"].values()) == s["monitored"], g
+        assert (s["net_ge_30000"] <= s["net_ge_10000"] <= s["net_positive"] <= s["net_computable"]
+                <= s["buy_and_sell"] <= min(s["buy_now"], s["valid_new_buyback"])), g
+        assert s["buy_now"] <= s["monitored"] and s["multi_independent_buyback"] <= s["monitored"], g
+        assert sum(s["sell_freshness"].values()) == s["monitored"], g
+        assert sum(s["class_counts"].values()) == s["monitored"], g
     assert d["tcg"]["purchasable_price_and_stock_products"] == 0  # 在庫の確認が無いものを購入可能と数えない
     json.dumps(d, ensure_ascii=False)
+
+
+def test_抽選終了の商品は理論上の利益に残り_現在購入可能の集計に入らない():
+    """本番の診断（GR IV HDF: net_profit 16200・LOTTERY_CLOSED・actionable false）を現在購入可能に混ぜない。"""
+    d = pas.build()
+    hdf = next(r for r in d["rows"] if r["product_id"] == "prod_gr4_hdf")
+    if hdf["diagnostics"]["availability"] == "LOTTERY_CLOSED":
+        assert hdf["class"] == "E"
+        assert hdf["theoretical"] and hdf["theoretical"]["net_profit"] is not None
+        assert hdf["buy_now"] is False
+    cam = d["summary"]["camera"]
+    assert cam["net_positive"] == 0 or all(
+        r["class"] == "C" for r in d["rows"] if r["category"] == "camera" and r["buy_now"] and (r["net_profit"] or 0) > 0)

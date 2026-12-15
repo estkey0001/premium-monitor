@@ -34,6 +34,8 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from src.market import profit_classes as pc  # noqa: E402
+
 JST = timezone(timedelta(hours=9))
 
 CATEGORIES = (("camera", "カメラ"), ("iphone", "iPhone"), ("game_console", "ゲーム機"))
@@ -125,10 +127,12 @@ def _unattempted_reason(reason: str) -> str:
             "search_route_not_found": "検索経路なし"}.get(reason, reason)
 
 
-def build(now: datetime | None = None) -> dict:
-    """集計を作る（読むだけ）。"""
+def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOURS) -> dict:
+    """集計を作る（読むだけ）。購入側・買取側とも、選んだ「1行」から価格・店・日時・URL を取る（pc 参照）。"""
     import yaml
     from src.market import normalized_prices as npx
+    from src.market import official_shipping
+    from src.models.beginner_deal import DEFAULT_COSTS
 
     now = now or datetime.now(JST)
     products = (yaml.safe_load((ROOT / "config" / "products.yaml").read_text(encoding="utf-8")) or {}).get("products") or []
@@ -137,105 +141,95 @@ def build(now: datetime | None = None) -> dict:
     obs = [o for o in npo.get("observations") or [] if isinstance(o, dict)]
     stock = [e for e in (_load("exports/stock_history/latest.json").get("entries") or {}).values() if isinstance(e, dict)]
     camera_fail = _camera_failures()
-
     retail = {p["product_id"]: p for p in (diag.get("retail_prices") or {}).get("products") or [] if isinstance(p, dict)}
     cand = {c["product_id"]: c for c in diag.get("candidates") or [] if isinstance(c, dict)}
     act = {a["product_id"]: a for a in (diag.get("actionability") or {}).get("products") or [] if isinstance(a, dict)}
-    # 診断の candidates は「確定しなかった候補」だけ。確定した商品（利益あり・行動の可否は別）は actionability 側にいる
-    eligible_ids = {pid for pid, a in act.items() if a.get("confirmed")} | {pid for pid, c in cand.items() if not c.get("reasons")}
-    confirmed_keys = npx.confirmed_sell_keys(obs)
-    confirmed_by_pid = defaultdict(set)
-    for pid, shop, price in confirmed_keys:
-        confirmed_by_pid[pid].add((shop, price))
 
     rows = []
     for p in products:
         pid = p["id"]
+        model = p.get("model_number") or ""
         mine = [o for o in obs if o.get("product_id") == pid]
-        # 買取（売る側）。価格が正のものだけ「取得できた」。0円は取得失敗として別に数える
-        bb = [o for o in mine if o.get("canonical_price_type") == "BUYBACK_CASH"]
-        bb_ok = [o for o in bb if _money(o.get("price"))]
-        bb_new = [o for o in bb_ok if _cond_family(o.get("condition")) == "new"]
-        bb_used = [o for o in bb_ok if _cond_family(o.get("condition")) == "used"]
-        bb_fresh = [o for o in bb_new if freshness_bucket(o.get("observed_at"), now) in ("24h", "72h", "7d", "14d")]
-        # 参考価格（買取の上限の目安など）は買取と別。いまの集計には、確定の買取の外に置く
-        ref = [o for o in mine if "reference" in str(o.get("price_type") or "") and _money(o.get("price"))]
-        # 購入できる価格（在庫の確認がある販売価格）。定価とは別
-        st = [e for e in stock if e.get("product_id") == pid]
-        in_stock = [e for e in st if str(e.get("state") or e.get("last_definite_state")) == "IN_STOCK" and _money(e.get("price"))]
-        st_states = sorted({str(e.get("state") or "UNKNOWN") for e in st})
-        buy_price = min((_money(e["price"]) for e in in_stock), default=None)
-        buy_checked = max((str(e.get("last_checked_at") or "") for e in in_stock), default="")
-        r = retail.get(pid) or {}
-        official_verified = r.get("evidence") == "VERIFIED_CURRENT"
-        c = cand.get(pid) or {}
-        reasons = list(c.get("reasons") or [])
+        stock_rows = [e for e in stock if e.get("product_id") == pid]
         a = act.get(pid) or {}
-        # 利益計算の可否: 材料が足りないことを表す理由が1つも無い（利益が出ない no_profit は「計算できた」側）
-        missing = [MISSING_REASONS[x] for x in reasons if x in MISSING_REASONS]
-        calculable = (pid in eligible_ids) or (bool(c) and not missing)
-        net = a.get("net_profit") if pid in eligible_ids else None
-        sells = {s for s, _p in confirmed_by_pid.get(pid, set())}
-        sell_domains = {_domain(o.get("source_url") or o.get("item_url") or "") or str(o.get("source_name"))
-                        for o in bb_ok if o.get("source_name") in sells}
-        newest = max((str(o.get("observed_at") or "") for o in bb_ok), default="")
-        fails = camera_fail.get(pid) or []
-        fail_counts = Counter(_unattempted_reason(f["reason"]) for f in fails)
+        c = cand.get(pid) or {}
+        r = retail.get(pid) or {}
+        availability = str(a.get("availability") or "")
+
+        # 買取側: 売値として使える観測（確定の関門のうち「古い」の判定だけ、設定した時間で別に行う）
+        gate_ok = [o for o in mine if set(npx.sell_confirmation_reasons(o)) <= {"stale_sell_price"}]
+        gate_14d = [o for o in gate_ok if o.get("is_fresh") is True]
+        sell_row, sell_fresh = pc.pick_sell_row(gate_ok, now, fresh_hours)
+        theory_sell, _f = pc.pick_sell_row(gate_14d, now, 24 * 14)
+
+        # 購入側
+        buy_row, buy_now = pc.pick_buy_row(stock_rows, now, fresh_hours)
+        buy_url = (buy_row or {}).get("source_url") or (buy_row or {}).get("url") or ""
+        buy_price = pc._money((buy_row or {}).get("price"))
+        ship = official_shipping.purchase_shipping(pid, buy_url, buy_price)
+        costs = pc.build_costs(buy_shipping=ship["fee"], buy_shipping_basis=f"official:{ship.get('source')}",
+                               defaults=DEFAULT_COSTS)
+        # 理論上の利益: 確認済みの公式定価 × 有効な買取（14日以内）
+        official_ok = r.get("evidence") in ("VERIFIED_CURRENT", "VERIFIED_DATED") and pc._money(r.get("price"))
+        theory = None
+        if official_ok and theory_sell:
+            t_ship = official_shipping.purchase_shipping(pid, r.get("url") or buy_url, pc._money(r.get("price")))
+            theory = {"buy_price": pc._money(r["price"]), "sell_row": theory_sell, "buy_basis": "official_retail",
+                      "costs": pc.build_costs(buy_shipping=t_ship["fee"], buy_shipping_basis=f"official:{t_ship.get('source')}",
+                                              defaults=DEFAULT_COSTS)}
+        res = pc.classify(buy_row=buy_row, buy_now=buy_now, sell_row=sell_row, sell_fresh=sell_fresh,
+                          availability=availability, retail_ended=(r.get("evidence") == "SALE_ENDED" or r.get("action") == "SALE_ENDED"),
+                          costs=costs, now=now, hours=fresh_hours, theory=None)
+        if theory:
+            tn = pc.compute_net(theory["buy_price"], theory_sell.get("price"), theory["costs"])
+            res["theoretical"] = {"net_profit": tn, "state": pc.net_state(tn), "buy_price": theory["buy_price"],
+                                  "buy_basis": "official_retail", "sell": pc.sell_view(theory_sell),
+                                  "costs": theory["costs"]}
+        # 診断の判定（confirmed / actionable）は別の意味。そのまま添えるだけで、区分には使わない
+        diag_block = {"confirmed": bool(a.get("confirmed")), "actionable": bool(a.get("actionable")),
+                      "availability": availability, "diag_net_profit": a.get("net_profit"),
+                      "diag_reasons": list(c.get("reasons") or a.get("reasons") or [])}
+
+        sell_valid = [o for o in gate_14d]
+        domains = {_domain(o.get("item_url") or o.get("source_url") or "") or str(o.get("source_name")) for o in sell_valid}
+        bb_all = [o for o in mine if o.get("canonical_price_type") == "BUYBACK_CASH"]
+        bb_pos = [o for o in bb_all if pc._money(o.get("price"))]
+        ref = [o for o in mine if "reference" in str(o.get("price_type") or "") and pc._money(o.get("price"))]
+        fails = Counter(_unattempted_reason(f["reason"]) for f in camera_fail.get(pid) or [])
+        missing = [MISSING_REASONS[x] for x in diag_block["diag_reasons"] if x in MISSING_REASONS]
+        fresh_any = bool((buy_row and (buy_now or pc.is_fresh(buy_row.get("last_checked_at"), now, fresh_hours)))
+                         or (sell_row and sell_fresh))
+        used_best = max((pc._money(o["price"]) for o in bb_pos if _cond_family(o.get("condition")) == "used"), default=None)
         rows.append({
-            "product_id": pid, "name": p.get("name"), "category": p.get("genre"),
-            "model_number": p.get("model_number") or "", "jan": p.get("jan_code") or "",
-            "official_price": r.get("price") or p.get("retail_price"),
-            "official_price_state": r.get("evidence") or "UNKNOWN",
+            "product_id": pid, "name": p.get("name"), "category": p.get("genre"), "model_number": model, "jan": p.get("jan_code") or "",
+            "official_price": r.get("price") or p.get("retail_price"), "official_price_state": r.get("evidence") or "UNKNOWN",
             "official_price_verified_at": r.get("verified_at") or "",
-            "purchasable_price": buy_price, "stock_state": ",".join(st_states) or "UNKNOWN",
-            "purchasable_checked_at": buy_checked,
-            "purchasable_freshness": freshness_bucket(buy_checked, now) if buy_price else "no_timestamp",
-            "new_buyback_best": max((_money(o["price"]) for o in bb_new), default=None),
-            "used_buyback_best": max((_money(o["price"]) for o in bb_used), default=None),
-            "reference_price": max((_money(o["price"]) for o in ref), default=None),
-            "buyback_shops": len({o.get("source_name") for o in bb_ok}),
-            "confirmed_buyback_shops": len(sells),
-            "independent_sources": len(sell_domains),
-            "buyback_observed_at": newest,
-            "buyback_freshness": freshness_bucket(newest, now) if newest else "no_timestamp",
-            "fresh_new_buyback": bool(bb_fresh),
-            "shipping_cost": "公式の一次情報で確認できたときだけ（不明は 0 円にしない）",
-            "profit_calculable": calculable, "net_profit": net,
-            # 計算できて利益が出ない商品は純利益を持たない（診断は金額を残さない）。「0円」と書かない
-            "profit_state": ("PROFITABLE" if net is not None else "NO_PROFIT" if calculable else "NOT_CALCULABLE"),
-            "roi": a.get("roi") if net is not None else None,
-            "missing": missing, "reasons": reasons,
-            "failures": dict(fail_counts),
-            "buyback_zero_rows": sum(1 for o in bb if not _money(o.get("price"))),
+            **res,
+            "buy_now": buy_now, "sell_fresh": bool(sell_row and sell_fresh),
+            "fresh_any": fresh_any, "independent_sources": len(domains),
+            "buy_freshness": pc.freshness_bucket((buy_row or {}).get("last_checked_at"), now) if buy_row else "no_timestamp",
+            "sell_freshness": pc.freshness_bucket((sell_row or {}).get("observed_at"), now) if sell_row else "no_timestamp",
+            "used_buyback_best": used_best,
+            "reference_price": max((pc._money(o["price"]) for o in ref), default=None),
+            "buyback_shops": len({o.get("source_name") for o in bb_pos}),
+            "diagnostics": diag_block, "missing": missing, "failures": dict(fails),
+            "buyback_zero_rows": sum(1 for o in bb_all if not pc._money(o.get("price"))),
         })
-    return {"generated_at": now.isoformat(), "rows": rows, "summary": summarize(rows, now),
-            "tcg": tcg_summary(now), "sources": {"observations": npo.get("generated_at"),
-                                                 "diagnostics": diag.get("generated_at")}}
+    return {"generated_at": now.isoformat(), "fresh_hours": fresh_hours, "rows": rows, "summary": summarize(rows, now),
+            "tcg": tcg_summary(now), "sources": {"observations": npo.get("generated_at"), "diagnostics": diag.get("generated_at")}}
 
 
 def summarize(rows: list, now: datetime) -> dict:
-    """カテゴリ別の ① 〜 ⑩。"""
+    """カテゴリ別の ① 〜 ⑩（理論上・条件付きは別集計）。"""
     out = {}
     groups = {k: [r for r in rows if r["category"] == k] for k, _l in CATEGORIES}
     groups["_other"] = [r for r in rows if r["category"] not in dict(CATEGORIES)]
     for key, rs in groups.items():
-        both = [r for r in rs if r["purchasable_price"] and r["fresh_new_buyback"]]
-        out[key] = {
-            "monitored": len(rs),
-            "fresh_24h_price": sum(1 for r in rs if "24h" in (r["buyback_freshness"], r["purchasable_freshness"])),
-            "purchasable_with_stock": sum(1 for r in rs if r["purchasable_price"]),
-            "buyback_obtained": sum(1 for r in rs if r["new_buyback_best"] or r["used_buyback_best"]),
-            "buy_and_sell_both": len(both),
-            "profit_calculable": sum(1 for r in rs if r["profit_calculable"]),
-            "net_profit_positive": sum(1 for r in rs if (r["net_profit"] or 0) > 0),
-            "net_profit_ge_10000": sum(1 for r in rs if (r["net_profit"] or 0) >= 10000),
-            "net_profit_ge_30000": sum(1 for r in rs if (r["net_profit"] or 0) >= 30000),
-            "multi_independent_buyback": sum(1 for r in rs if r["independent_sources"] >= 2),
-            "multi_shop_buyback": sum(1 for r in rs if r["confirmed_buyback_shops"] >= 2),
-            "multi_shop_buyback_unconfirmed": sum(1 for r in rs if r["buyback_shops"] >= 2),
-            "official_price_verified": sum(1 for r in rs if r["official_price_state"] == "VERIFIED_CURRENT"),
-            "freshness": {b: sum(1 for r in rs if r["buyback_freshness"] == b) for b in BUCKETS},
-        }
+        d = pc.summarize_hierarchy(rs)
+        d["official_price_verified"] = sum(1 for r in rs if r["official_price_state"] == "VERIFIED_CURRENT")
+        d["sell_freshness"] = {b: sum(1 for r in rs if r["sell_freshness"] == b) for b in BUCKETS}
+        d["buy_freshness"] = {b: sum(1 for r in rs if r["buy_freshness"] == b) for b in BUCKETS}
+        out[key] = d
     return out
 
 
@@ -273,36 +267,45 @@ def tcg_summary(now: datetime) -> dict:
 
 
 def to_markdown(d: dict) -> str:
-    lines = ["# 商品別の取得状況（読み取り専用の集計）", "", f"生成: {d['generated_at']}", ""]
+    lines = ["# 商品別の取得状況（読み取り専用の集計）", "",
+             f"生成: {d['generated_at']}（鮮度の基準: {d['fresh_hours']}時間）", ""]
     labels = dict(CATEGORIES)
     labels["_other"] = "その他（PC・タブレット等）"
     head = ["指標", *[labels[k] for k in d["summary"]]]
-    keys = [("monitored", "① 監視対象商品数"), ("fresh_24h_price", "② 24時間以内の価格取得"),
-            ("purchasable_with_stock", "③ 購入可能価格と在庫あり"), ("buyback_obtained", "④ 買取価格を取得"),
-            ("buy_and_sell_both", "⑤ 仕入れと買取の両方（買取は14日以内の新品）"),
-            ("profit_calculable", "⑥ 諸経費込みで利益計算可能"), ("net_profit_positive", "⑦ 純利益プラス"),
-            ("net_profit_ge_10000", "⑧ 純利益1万円以上"), ("net_profit_ge_30000", "⑨ 純利益3万円以上"),
-            ("multi_independent_buyback", "⑩ 独立した買取先2件以上"), ("multi_shop_buyback", "（参考）確定した買取店舗2件以上"),
-            ("multi_shop_buyback_unconfirmed", "（参考）買取店舗2件以上（確定前を含む）"),
-            ("official_price_verified", "（参考）定価を確認済み")]
+    keys = [("monitored", "① 監視対象商品数"), ("fresh_acquired", "② 基準時間以内の取得商品数"),
+            ("buy_now", "③ 現在購入可能（在庫あり・基準時間以内）"), ("valid_new_buyback", "④ 有効な新品買取価格（基準時間以内）"),
+            ("buy_and_sell", "⑤ ③と④の両方"), ("net_computable", "⑥ 必要経費込みで見込純利益を計算できる"),
+            ("net_positive", "⑦ 現在購入可能で見込純利益プラス"), ("net_ge_10000", "⑧ 同 1万円以上"),
+            ("net_ge_30000", "⑨ 同 3万円以上"), ("multi_independent_buyback", "⑩ 独立した買取先2社以上"),
+            ("theoretical_computable", "（理論）公式定価−有効な買取で計算できる"), ("theoretical_positive", "（理論）利益プラス"),
+            ("theoretical_ge_10000", "（理論）1万円以上"), ("conditional_computable", "（条件付き）計算できる"),
+            ("conditional_positive", "（条件付き）利益プラス"), ("official_price_verified", "（参考）定価を確認済み")]
     lines += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for k, label in keys:
         lines.append("| " + label + " | " + " | ".join(str(d["summary"][g][k]) for g in d["summary"]) + " |")
-    lines += ["", "## 買取の鮮度（商品数）", "", "| 区分 | " + " | ".join(labels[k] for k in d["summary"]) + " |",
-              "|" + "---|" * (len(d["summary"]) + 1)]
-    for b in BUCKETS:
-        lines.append(f"| {BUCKET_LABEL[b]} | " + " | ".join(str(d["summary"][g]["freshness"][b]) for g in d["summary"]) + " |")
+    lines += ["", "## 区分（C 現在購入可能 / B 条件付き / E 受付終了 / D 情報不足）", "",
+              "| 区分 | " + " | ".join(labels[k] for k in d["summary"]) + " |", "|" + "---|" * (len(d["summary"]) + 1)]
+    for k in "CBED":
+        lines.append(f"| {k} | " + " | ".join(str(d["summary"][g]["class_counts"][k]) for g in d["summary"]) + " |")
+    for title, key in (("買取価格の鮮度（商品数）", "sell_freshness"), ("購入側の在庫確認の鮮度（商品数）", "buy_freshness")):
+        lines += ["", f"## {title}", "", "| 区分 | " + " | ".join(labels[k] for k in d["summary"]) + " |",
+                  "|" + "---|" * (len(d["summary"]) + 1)]
+        for b in BUCKETS:
+            lines.append(f"| {BUCKET_LABEL[b]} | " + " | ".join(str(d["summary"][g][key][b]) for g in d["summary"]) + " |")
     t = d["tcg"]
     lines += ["", "## TCG", ""] + [f"- {k}: {v}" for k, v in t.items() if k != "shops"]
-    lines += ["", "## 商品一覧", "", "| 商品 | カテゴリ | 定価 | 購入可能価格 | 在庫 | 新品買取 | 中古買取 | 店舗数 | 独立 | 鮮度 | 利益計算 | 純利益 | 不足・失敗 |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    lines += ["", "## 商品一覧", "",
+              "| 商品 | カテゴリ | 区分 | 購入価格（店・在庫） | 買取価格（店） | 純利益 | 理論上の利益 | 理由 |",
+              "|---|---|---|---|---|---|---|---|"]
     for r in d["rows"]:
-        gap = "、".join(r["missing"] + [f"{k}×{v}" for k, v in r["failures"].items()])
+        buy, sell, th = r["buy"], r["sell"], r.get("theoretical") or {}
+        reason = "、".join(r["reasons"] + r["missing"] + [f"{k}×{v}" for k, v in r["failures"].items()])
         lines.append("| " + " | ".join(str(x) for x in (
-            r["name"], r["category"], r["official_price"] or "-", r["purchasable_price"] or "-", r["stock_state"],
-            r["new_buyback_best"] or "-", r["used_buyback_best"] or "-", r["buyback_shops"],
-            r["independent_sources"], BUCKET_LABEL[r["buyback_freshness"]], "可" if r["profit_calculable"] else "不可",
-            r["net_profit"] if r["net_profit"] is not None else "-", gap or "-")) + " |")
+            r["name"], r["category"], r["class"],
+            f"{buy.get('price')}（{buy.get('store')}・{buy.get('stock_state')}）" if buy else "-",
+            f"{sell.get('price')}（{sell.get('store')}）" if sell else "-",
+            r["net_profit"] if r["net_profit"] is not None else r["net_state"],
+            th.get("net_profit") if th.get("net_profit") is not None else "-", reason or "-")) + " |")
     return "\n".join(lines) + "\n"
 
 
@@ -310,8 +313,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json")
     ap.add_argument("--md")
+    ap.add_argument("--fresh-hours", type=float, default=pc.DEFAULT_FRESH_HOURS, help="鮮度の基準（時間）")
     a = ap.parse_args(argv)
-    d = build()
+    d = build(fresh_hours=a.fresh_hours)
     if a.json:
         Path(a.json).write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
     if a.md:

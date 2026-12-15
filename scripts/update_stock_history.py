@@ -35,6 +35,7 @@ from src.tcg.models import JST  # noqa: E402
 DB_PATH = ROOT / "data" / "premium_monitor.db"
 TCG_PATH = ROOT / "exports" / "tcg" / "latest.json"
 OUT_PATH = ROOT / "exports" / "stock_history" / "latest.json"
+RETAIL_PATH = ROOT / "exports" / "retail_observations" / "latest.json"
 
 
 def official_observations(con) -> list[dict]:
@@ -136,6 +137,12 @@ def main() -> int:
             obs += tcg_observations(json.loads(TCG_PATH.read_text(encoding="utf-8")))
         except ValueError:
             pass
+    # 販売店ごとの購入側の観測（販売店別のキーで保持。公式の行に上書きしない）
+    from src.market import retail_observations as ro
+    for r in ro.load(RETAIL_PATH):
+        h = ro.to_history_observation(r)
+        if h:
+            obs.append(h)
     before = len(history.get("events") or [])
     sh.apply(history, obs, now=now)
     sh.save(OUT_PATH, history)

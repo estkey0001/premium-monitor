@@ -27,3 +27,16 @@ def test_旧マスターの値は発売時定価として未検証のまま履�
                      ("prod_r5ii", 620000), ("prod_z8", 590000)):
         assert by[pid]["launch_msrp"] == old and by[pid]["launch_msrp_verified"] is False
         assert by[pid]["retail_price"] != old
+
+
+def test_追加候補はマスターに入っていない_JANは公式掲載なしならnull():
+    cand = yaml.safe_load((ROOT / "config" / "product_master_candidates.yaml").read_text(encoding="utf-8"))["candidates"]
+    names = {p["name"] for p in PRODUCTS}
+    assert cand and not names & {c["name"] for c in cand}
+    assert all(c["jan"] is None and c["verified_on"] == "2026-12-16" for c in cand)
+
+
+def test_GR_IVの現在価格と改定予定を分けて持つ():
+    by = {p["id"]: p for p in PRODUCTS}
+    assert by["prod_gr4"]["retail_price"] == 211800 and by["prod_gr4"]["announced_price_revision"]["price"] == 239800
+    assert by["prod_gr4_hdf"]["retail_price"] == 222000 and by["prod_gr4_hdf"]["announced_price_revision"]["effective_on"] == "2027-01-06"

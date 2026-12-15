@@ -246,7 +246,7 @@ def test_config_price_drift_is_read_only_and_needs_review():
     ids = {r["product_id"]: r for r in rows}
     # 商品マスターは現在の公式価格に直した（旧値は launch_msrp に残した）ので、直した商品は差分に出ない。
     # 検出の動作は、旧マスターの値を渡して確かめる
-    assert {"prod_gr4_hdf"} <= set(ids) and not {"prod_x100vi", "prod_iphone17_256"} & set(ids)
+    assert not {"prod_x100vi", "prod_iphone17_256", "prod_gr4_hdf"} & set(ids)
     old = {r["product_id"] for r in reg.config_price_drift([{"id": "prod_x100vi", "retail_price": 269500},
                                                            {"id": "prod_iphone17_256", "retail_price": 139800}])}
     assert old == {"prod_x100vi", "prod_iphone17_256"}

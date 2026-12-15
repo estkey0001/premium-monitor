@@ -1,0 +1,11 @@
+# 商品マスターの追加候補（config/products.yaml には入れない。人が確認して移すまで監視対象にならない）。
+# 2026-12-16 に Apple 日本公式の購入ページ（商品データ）で、名称・容量・色・部品番号・税込価格を確認したもの。JAN は公式に掲載なし。
+# iPhone 18 Pro Max は個別の購入ページが 404 で、iPhone 18 Pro の購入ページの商品データにある。
+# 実在と仕様を公式で確認できたものだけを載せる。確認できないものは載せない。
+candidates:
+  - {name: "iPhone 17e 256GB SIMフリー", brand: Apple, capacity: "256GB", price_tax_included: 124800, part_numbers_range: "MHRN4J/A〜MHRU4J/A", colors: [Black, White, Soft Pink], url: "https://www.apple.com/jp/shop/buy-iphone", verified_on: "2026-12-16", jan: null}
+  - {name: "iPhone 17e 512GB SIMフリー", brand: Apple, capacity: "512GB", price_tax_included: 159800, url: "https://www.apple.com/jp/shop/buy-iphone", verified_on: "2026-12-16", jan: null}
+  - {name: "iPhone 18 Pro 256GB SIMフリー", brand: Apple, capacity: "256GB", price_tax_included: 219800, part_numbers_range: "MJR54J/A〜MJRN4J/A", colors: [Black, Silver, Burgundy, Glacier], url: "https://www.apple.com/jp/shop/buy-iphone", verified_on: "2026-12-16", jan: null}
+  - {name: "iPhone 18 Pro Max 256GB SIMフリー", brand: Apple, capacity: "256GB", price_tax_included: 239800, part_numbers_range: "MJX54J/A〜MJXM4J/A", url: "https://www.apple.com/jp/shop/buy-iphone", verified_on: "2026-12-16", jan: null}
+notes:
+  - "iPhone 17 Pro / 17 Pro Max は、2026-12-16 時点で Apple 日本公式に購入ページが無い（現行ラインは 18 Pro・Air・17・17e・Duo・16）。マスターの 4 商品（17 Pro 256/512・17 Pro Max 256/512）は公式で購入できない前提で扱う（購入側は取得できない）"

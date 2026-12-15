@@ -17,7 +17,11 @@ CORPUS = [
     ("税込 189,800円 (ポイント 5% 還元)", 189800),
     ("iPhone 17 Pro 256GB ¥179,800", 179800),
     ("SONY α7 IV ILCE-7M4 ¥338,800", 338800),
-    ("月々 ¥8,200 24回払い", 8200),
+    ("月々 ¥8,200 24回払い", None),
+    ("一括 ¥196,800 / 月々 ¥8,200 24回", 196800),
+    ("¥196,800 月々¥8,200", None),
+    ("頭金 ¥20,000", None), ("送料 ¥800", None), ("クーポン ¥1,000 OFF", None), ("¥189,800〜", None),
+    ("+¥2,000 UP", None),
     ("通常 ¥200,000 → 特価 ¥189,800", None),
     ("A ランク ¥100,000 / B ランク ¥90,000", None),
     ("¥189,800〜¥210,000", None),
@@ -69,41 +73,81 @@ def _collector(monkeypatch, html):
 
 
 PRODUCT = ProductModel(id="p", genre="iphone", name="iPhone 17 Pro 256GB", keywords=["iPhone"])
-HTML_MIXED = ("<div class='kaitori-price'>iPhone 17 Pro 256GB 買取 189,800円 送料無料 3日以内発送 ポイント10%還元</div>")
-HTML_CLEAN = "<div class='kaitori-price'>iPhone 17 Pro 256GB 買取 ¥166,000</div>"
-HTML_AMBIG = "<div class='kaitori-price'>iPhone 17 Pro 通常 ¥200,000 → 特価 ¥189,800</div>"
 
 
-def _run(monkeypatch, html, legacy):
+def _legacy_fetch_buyback(html, product):
+    """変更前の _fetch_buyback（Normalizer.parse_price + ページ全体の正規表現フォールバック）の写し。比較用。"""
+    import re
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(html, "html.parser")
+    for el in soup.select("[class*='price'], [class*='kaitori']"):
+        text = el.get_text()
+        if any(kw.lower() in text.lower() for kw in product.keywords):
+            price = Normalizer.parse_price(text)
+            if price and 1000 < price < 500000:
+                return price
+    m = re.search(r"買取[^¥￥\d]*[¥￥]?\s*([\d,]+)", soup.get_text())
+    if m:
+        price = Normalizer.parse_price(m.group(1))
+        if price and 1000 < price < 500000:
+            return price
+    return None
+
+
+def _new(monkeypatch, html):
     c = _collector(monkeypatch, html)
-    if legacy:
-        monkeypatch.setattr(iosys_mod, "parse_price_guarded", Normalizer.parse_price)
-    return c._fetch_buyback("https://example.invalid/x", PRODUCT)
+    price = c._fetch_buyback("https://example.invalid/x", PRODUCT)
+    return price, c.last_buyback_rejects
 
 
-HTML_UP = "<div class='kaitori-price'>iPhone Pro 買取 15,000円 5%UP</div>"
+def _div(text):
+    return f"<div class='kaitori-price'>{text}</div>"
 
 
-def test_入口_数字が混ざる文を連結して読まない_変更前は誤取得(monkeypatch):
-    # 変更前は 15,000 と 5 を連結して 150005（範囲内なので採用される誤取得）。変更後は 15,000
-    assert _run(monkeypatch, HTML_UP, legacy=False) == 15000
-    monkeypatch.undo()
-    assert _run(monkeypatch, HTML_UP, legacy=True) == 150005
+# (名前, HTML, 正解) 正解 None は取らないのが正しい
+ENTRY_CASES = [
+    ("月額のみ", _div("iPhone 17 Pro 月々 ¥8,200 24回払い"), None),
+    ("一括と月額の併記", _div("iPhone 17 Pro 一括 ¥196,800 / 月々 ¥8,200 24回"), 196800),
+    ("根拠のない併記", _div("iPhone 17 Pro ¥196,800 月々¥8,200"), None),
+    ("別商品の買取価格のみ", "<div class='kaitori-price'>Galaxy S25 買取 ¥120,000</div><p>iPhone の買取は準備中</p><p>買取 ¥120,000</p>", None),
+    ("複数商品の価格混在", _div("iPhone 17 Pro ¥166,000 / iPhone 16 ¥120,000"), None),
+    ("価格帯", _div("iPhone 17 Pro 買取 ¥160,000〜¥170,000"), None),
+    ("価格帯の片側", _div("iPhone 17 Pro 買取 ¥160,000〜"), None),
+    ("対象商品の価格だけ欠落", "<div class='kaitori-price'>iPhone 17 Pro 買取 価格調整中</div><div class='price'>Pixel 10 ¥90,000</div><p>買取 ¥90,000</p>", None),
+    ("きれいな表記", _div("iPhone 17 Pro 256GB 買取 ¥166,000"), 166000),
+    ("送料ポイント併記", _div("iPhone 17 Pro 買取 189,800円 送料無料 3日以内発送 ポイント10%還元"), 189800),
+    ("上乗せ表記", _div("iPhone Pro 買取 15,000円 5%UP"), 15000),
+    ("頭金と送料だけ", _div("iPhone 17 Pro 頭金 ¥20,000 送料 ¥800"), None),
+]
 
 
-def test_入口_送料ポイントが混ざる文は変更前後とも正しい値(monkeypatch):
-    # 連結すると範囲外になり、既存のフォールバック（買取の正規表現）が拾うため、結果は同じ（回帰なし）
-    new = _run(monkeypatch, HTML_MIXED, legacy=False)
-    monkeypatch.undo()
-    assert new == _run(monkeypatch, HTML_MIXED, legacy=True) == 189800
+@pytest.mark.parametrize("name,html,truth", ENTRY_CASES, ids=[c[0] for c in ENTRY_CASES])
+def test_入口_通常の収集関数を通して_誤取得しない(monkeypatch, name, html, truth):
+    got, rejects = _new(monkeypatch, html)
+    assert got == truth
+    if truth is None and "価格調整中" not in html and "別商品" not in name:
+        assert rejects, "拒否した理由が残っていない"   # 理由を保持する
 
 
-def test_入口_きれいな表記は変更前後で同じ結果(monkeypatch):
-    new = _run(monkeypatch, HTML_CLEAN, legacy=False)
-    monkeypatch.undo()
-    old = _run(monkeypatch, HTML_CLEAN, legacy=True)
-    assert new == old == 166000
+def test_入口_厳格版が拒否した後に_ページ全体の正規表現で再採用しない(monkeypatch):
+    html = _div("iPhone 17 Pro 一括 ¥196,800 / 月々 ¥8,200 24回払い")
+    html2 = _div("iPhone 17 Pro 月々 ¥8,200 24回払い") + "<p>別機種 買取 ¥165,000</p>"
+    assert _new(monkeypatch, html2)[0] is None             # 要素は拒否 → ページ全体の「買取 ¥165,000」を再採用しない
+    assert _legacy_fetch_buyback(html2, PRODUCT) == 165000  # 変更前は別の行の金額を再採用していた
+    assert _new(monkeypatch, html)[0] == 196800
 
 
-def test_入口_複数価格は決めない(monkeypatch):
-    assert _run(monkeypatch, HTML_AMBIG, legacy=False) is None
+def test_入口_変更前後の比較_誤取得は減り_正常な取得は維持される(monkeypatch):
+    wrong_old = wrong_new = ok_old = ok_new = 0
+    for name, html, truth in ENTRY_CASES:
+        old = _legacy_fetch_buyback(html, PRODUCT)
+        new = _new(monkeypatch, html)[0]
+        if truth is None:
+            wrong_old += old is not None
+            wrong_new += new is not None
+        else:
+            ok_old += old == truth
+            ok_new += new == truth
+    print("誤取得 変更前", wrong_old, "変更後", wrong_new, "/ 正解 変更前", ok_old, "変更後", ok_new)
+    assert wrong_new == 0 and wrong_new < wrong_old
+    assert ok_new >= ok_old

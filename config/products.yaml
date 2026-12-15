@@ -37,8 +37,8 @@ products:
     name: "iPhone 17 256GB SIMフリー"
     brand: "Apple"
     retail_price: 159800   # 現在の公式販売価格（2026-10-08 に公式ページで確認。official_registry.VERIFIED_URLS と同じ）
-    launch_msrp: 139800   # 旧マスターの値。発売時定価としては未検証（現在の公式販売価格と混ぜない。履歴として残す）
-    launch_msrp_verified: false
+    previous_registered_price: 139800   # 旧マスターの値。発売時定価としては未検証（現在の公式販売価格と混ぜない。履歴として残す）
+    previous_registered_price_note: "発売時定価ではない（旧登録価格）"
     current_official_price_checked_on: "2026-10-08"
     keywords: ["iPhone 17", "iPhone17", "iPhone 17 256"]
 
@@ -204,8 +204,8 @@ products:
     brand: "Apple"
     model_number: "MFHP4J/A"   # Apple の購入ページの構造化データの sku（2026-10-08・Phase 15）
     retail_price: 42800   # 現在の公式販売価格（2026-10-08 に公式ページで確認。official_registry.VERIFIED_URLS と同じ）
-    launch_msrp: 39800   # 旧マスターの値。発売時定価としては未検証（現在の公式販売価格と混ぜない。履歴として残す）
-    launch_msrp_verified: false
+    previous_registered_price: 39800   # 旧マスターの値。発売時定価としては未検証（現在の公式販売価格と混ぜない。履歴として残す）
+    previous_registered_price_note: "発売時定価ではない（旧登録価格）"
     current_official_price_checked_on: "2026-10-08"
     keywords: ["AirPods Pro 3", "AirPods Pro"]
 
@@ -270,8 +270,8 @@ products:
     brand: "RICOH"
     model_number: "S0001551"   # リコーイメージングストアの商品コード（2026-10-08・Phase 16。30周年キット S0001522 とは別）
     retail_price: 211800   # 現在の公式販売価格（2026-12-16 に公式ページで確認）。2027-01-06 に 239,800円へ改定予定（公式の告知 2026-12-15）
-    launch_msrp: 194800   # 旧マスターの値。発売時定価としては未検証
-    launch_msrp_verified: false
+    previous_registered_price: 194800   # 旧マスターの値。発売時定価としては未検証
+    previous_registered_price_note: "発売時定価ではない（旧登録価格）"
     current_official_price_checked_on: "2026-12-16"
     announced_price_revision: {effective_on: "2027-01-06", price: 239800}
     keywords: ["GR IV", "GR4", "GRIV", "GR 4", "S0001551"]
@@ -333,8 +333,8 @@ products:
     brand: "FUJIFILM"
     model_number: "X100VI"
     retail_price: 315700   # 現在の公式販売価格（2026-10-08 に公式ページで確認。official_registry.VERIFIED_URLS と同じ）
-    launch_msrp: 269500   # 旧マスターの値。発売時定価としては未検証（現在の公式販売価格と混ぜない。履歴として残す）
-    launch_msrp_verified: false
+    previous_registered_price: 269500   # 旧マスターの値。発売時定価としては未検証（現在の公式販売価格と混ぜない。履歴として残す）
+    previous_registered_price_note: "発売時定価ではない（旧登録価格）"
     current_official_price_checked_on: "2026-10-08"
     keywords: ["X100VI", "X100 VI", "富士フイルム X100VI"]
 
@@ -396,8 +396,8 @@ products:
     model_number: "EOS R5 Mark II"
     jan_code: "4549292229141"   # キヤノンの製品ページ（ボディー・商品コード 6536C001。2026-10-08・Phase 16）
     retail_price: 654500   # 現在の公式販売価格（2026-10-08 に公式ページで確認。official_registry.VERIFIED_URLS と同じ）
-    launch_msrp: 620000   # 旧マスターの値。発売時定価としては未検証（現在の公式販売価格と混ぜない。履歴として残す）
-    launch_msrp_verified: false
+    previous_registered_price: 620000   # 旧マスターの値。発売時定価としては未検証（現在の公式販売価格と混ぜない。履歴として残す）
+    previous_registered_price_note: "発売時定価ではない（旧登録価格）"
     current_official_price_checked_on: "2026-10-08"
     keywords: ["R5 Mark II", "EOS R5 Mark II", "R5II"]
     memo: "概算定価（要確認）"
@@ -425,8 +425,8 @@ products:
     model_number: "Z8"
     jan_code: "4960759909947"   # ニコンの製品ページ・ニコンダイレクトの購入ページ（ボディー。2026-10-08・Phase 16）
     retail_price: 575300   # 現在の公式販売価格（2026-10-08 に公式ページで確認。official_registry.VERIFIED_URLS と同じ）
-    launch_msrp: 590000   # 旧マスターの値。発売時定価としては未検証（現在の公式販売価格と混ぜない。履歴として残す）
-    launch_msrp_verified: false
+    previous_registered_price: 590000   # 旧マスターの値。発売時定価としては未検証（現在の公式販売価格と混ぜない。履歴として残す）
+    previous_registered_price_note: "発売時定価ではない（旧登録価格）"
     current_official_price_checked_on: "2026-10-08"
     keywords: ["Nikon Z8", "Z8"]
     memo: "概算定価（要確認）"

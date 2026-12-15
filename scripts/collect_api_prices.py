@@ -140,7 +140,8 @@ def collect_for_api(api: str, products: dict, resolver: ProductIdentityResolver,
         # Main 昇格判定（API観測を NPO 形式に写して gate に通す）
         for it in kept:
             obs = _to_observation(api, pid, it, ref, agg, dry_run)
-            if is_main_promotable(obs):
+            # 取引可能な確定価格（在庫・税・新品・送料・販売条件がそろう）でなければ Main に昇格させない（参考価格のまま）
+            if is_main_promotable(obs) and obs.get("trade_confirmed"):
                 health.main_eligible += 1
             observations.append(obs)
     if health.success:
@@ -207,7 +208,8 @@ def _to_observation(api, pid, it, ref, agg, dry_run) -> dict:
         "points_reference": it.get("points"),
         "point_rate": it.get("point_rate"),
         "price_tax_included": it.get("price_tax_included"),
-        "profit_cost_complete": it.get("shipping_status") in ("free",),
+        "condition_known": it.get("condition_known"),
+        **{k: v for k, v in market_apis.trade_readiness(it).items()},   # 送料の判定・費用の充足・確定価格を分けて残す
     }
 
 

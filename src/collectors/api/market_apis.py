@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
 from typing import Optional
@@ -84,6 +85,50 @@ def _f(v):
         return float(v) if v is not None else None
     except (TypeError, ValueError):
         return None
+
+
+# ─────────────────────────────────────────────────────────────
+# 取引可能な確定価格に昇格できるか（送料の判定と、費用・条件の充足判定を分ける）
+# ─────────────────────────────────────────────────────────────
+_SECRET_ENV = ("RAKUTEN_APP_ID", "RAKUTEN_ACCESS_KEY", "RAKUTEN_AFFILIATE_ID", "YAHOO_SHOPPING_APP_ID")
+_SECRET_QUERY = re.compile(r"(?i)(accesskey|applicationid|appid|affiliateid)=[^&\s\"']+")
+
+
+def redact_secrets(text) -> str:
+    """文字列から認証情報を伏せる（URL のクエリ・環境変数に入っている値そのもの）。ログ・例外・出力に出す前に通す。"""
+    out = _SECRET_QUERY.sub(lambda m: m.group(1) + "=***", str(text))
+    for name in _SECRET_ENV:
+        v = os.environ.get(name)
+        if v and len(v) >= 4:
+            out = out.replace(v, "***")
+    return out
+
+
+def trade_readiness(item: dict) -> dict:
+    """API の出品1件が「取引可能な確定価格」に足りているか。足りない理由を blockers に全部残す。
+
+    - shipping_known: 送料の金額が分かっている（送料無料と確認できた＝0 円のときだけ。条件付き・送料別・設定無しは不明）
+    - profit_cost_complete: 利益計算に必要な、この出品の費用側の入力がそろった
+      （送料の金額が分かり、価格が税込と確認できている）。買取先への発送費などの共通費用はここでは見ない
+    - trade_confirmed: 上に加えて、在庫あり・新品と確認・販売条件が確認済み（予約・取り寄せ・数量制限などでない）
+    在庫不明・税区分不明・新品中古不明・送料不明・販売条件不明のどれかがあれば確定価格にしない（参考価格のまま）。
+    販売条件は API の項目から読めないため、sales_terms_known が True の出品（将来の仕様確認後）だけが通る。
+    """
+    blockers = []
+    shipping_known = item.get("shipping_status") == SHIP_FREE and item.get("shipping") == 0
+    if not shipping_known:
+        blockers.append("shipping_unknown")
+    if item.get("price_tax_included") is not True:
+        blockers.append("tax_unknown" if item.get("price_tax_included") is None else "price_tax_excluded")
+    cost_complete = not blockers
+    if item.get("availability") != STOCK_IN:
+        blockers.append("stock_unknown" if item.get("availability") in (None, STOCK_UNKNOWN) else "out_of_stock")
+    if not (item.get("condition_known") is True and item.get("condition") == "new"):
+        blockers.append("condition_unknown" if not item.get("condition_known") else "not_new")
+    if item.get("sales_terms_known") is not True:
+        blockers.append("sales_terms_unverified")
+    return {"shipping_known": shipping_known, "profit_cost_complete": cost_complete,
+            "trade_confirmed": not blockers, "trade_blockers": blockers}
 
 
 # ─────────────────────────────────────────────────────────────

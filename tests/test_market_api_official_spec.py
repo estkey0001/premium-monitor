@@ -4,6 +4,7 @@
 認証情報・本番APIは使わない。サンプルは公式仕様ページの項目名（Yahoo: inStock・shipping.code・point.*・priceLabel、
 楽天: availability・postageFlag・taxFlag・pointRate）に合わせて作った合成データ。
 """
+import json
 import urllib.parse
 
 import pytest
@@ -157,3 +158,82 @@ def test_入口_中古_在庫なし_税抜は参考相場に入れず_送料不�
     assert by[59980]["profit_cost_complete"] is True and by[59980]["points_reference"] == 599
     assert by[61000]["profit_cost_complete"] is False and by[61000]["shipping_jpy"] is None
     assert all(o["price_role"] == "buy" and "shop_sale" in o["price_type"] for o in obs)   # 仕入れ側の出品価格のまま
+
+
+# ── 取引可能な確定価格への昇格条件・認証情報の非出力 ──
+def _ready(**kw):
+    base = {"shipping_status": "free", "shipping": 0, "price_tax_included": True, "availability": "in_stock",
+            "condition": "new", "condition_known": True, "sales_terms_known": True}
+    base.update(kw)
+    return ma.trade_readiness(base)
+
+
+def test_送料の判定と費用の充足と確定価格は別の判定():
+    ok = _ready()
+    assert ok["shipping_known"] and ok["profit_cost_complete"] and ok["trade_confirmed"] and ok["trade_blockers"] == []
+    # 送料無料でも、販売条件が未確認なら費用はそろっても確定価格にしない
+    assert _ready(sales_terms_known=False)["profit_cost_complete"] is True
+    assert _ready(sales_terms_known=False)["trade_confirmed"] is False
+    # 送料不明・条件付き・送料別は送料の判定が不明
+    for st in ("unknown", "conditional_free", "separate"):
+        r = _ready(shipping_status=st, shipping=None)
+        assert r["shipping_known"] is False and r["profit_cost_complete"] is False and "shipping_unknown" in r["trade_blockers"]
+
+
+@pytest.mark.parametrize("kw,blocker", [
+    ({"availability": "unknown"}, "stock_unknown"), ({"availability": "out_of_stock"}, "out_of_stock"),
+    ({"price_tax_included": None}, "tax_unknown"), ({"price_tax_included": False}, "price_tax_excluded"),
+    ({"condition": "", "condition_known": False}, "condition_unknown"), ({"condition": "used"}, "not_new"),
+    ({"sales_terms_known": False}, "sales_terms_unverified"),
+])
+def test_在庫_税_状態_販売条件のどれかが不明なら確定価格にしない(kw, blocker):
+    r = _ready(**kw)
+    assert r["trade_confirmed"] is False and blocker in r["trade_blockers"]
+
+
+def test_楽天は商品名に中古の語が無くても新品と確定しない():
+    it = ma.parse_rakuten_item({"itemName": "Nintendo Switch 2 本体", "itemPrice": 59980, "postageFlag": 0,
+                                "taxFlag": 0, "availability": 1})
+    assert it["condition"] == "" and it["condition_known"] is False
+    r = ma.trade_readiness(it)
+    assert r["shipping_known"] and r["profit_cost_complete"]            # 送料・税は確認できた
+    assert r["trade_confirmed"] is False and "condition_unknown" in r["trade_blockers"]
+
+
+def test_公式のAPIの出品は販売条件を確認できないため現状は確定価格にならない():
+    y = ma.parse_yahoo_item(_yahoo_hit())
+    assert y["condition_known"] is True
+    r = ma.trade_readiness(y)
+    assert r["profit_cost_complete"] is True and r["trade_confirmed"] is False
+    assert r["trade_blockers"] == ["sales_terms_unverified"]
+
+
+def test_認証情報はURL_例外_ヘルス_ログ_出力に出ない(monkeypatch, caplog):
+    secret_id, secret_key = "APPID-SECRET-1234", "ACCESSKEY-SECRET-5678"
+    monkeypatch.setenv("RAKUTEN_APP_ID", secret_id); monkeypatch.setenv("RAKUTEN_ACCESS_KEY", secret_key)
+    monkeypatch.setenv("YAHOO_SHOPPING_APP_ID", "YAHOO-SECRET-9999")
+    from src.collectors.api.api_runtime import HealthTracker
+    h = HealthTracker("rakuten")
+    boom = RuntimeError(f"failed https://x/?applicationId={secret_id}&accessKey={secret_key}")
+    monkeypatch.setattr(ma, "_http", lambda url, headers=None: {"status": 403, "data": None, "retry_after": None, "exc": boom})
+    assert ma.rakuten_fetch_items("x", health=h, sleep_fn=lambda s: None) is None
+    blob = json.dumps(h.as_dict(), ensure_ascii=False, default=str)
+    for v in (secret_id, secret_key, "YAHOO-SECRET-9999"):
+        assert v not in blob
+    red = ma.redact_secrets(f"u?applicationId={secret_id}&accessKey={secret_key}&appid=YAHOO-SECRET-9999 {secret_key}")
+    assert secret_id not in red and secret_key not in red and "YAHOO-SECRET-9999" not in red
+
+
+def test_入口_確定価格でなければMainに昇格しない(monkeypatch):
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("cap2", Path(__file__).resolve().parent.parent / "scripts" / "collect_api_prices.py")
+    cap = importlib.util.module_from_spec(spec); spec.loader.exec_module(cap)
+    monkeypatch.setenv("YAHOO_SHOPPING_APP_ID", "t")
+    monkeypatch.setitem(ma.FETCHERS, "yahoo", lambda kw, **k: [ma.parse_yahoo_item(_yahoo_hit())])
+    from src.market.product_identity_resolver import ProductIdentityResolver
+    prods = {"prod_switch2": {"name": "Nintendo Switch 2 本体", "keywords": ["Switch 2"], "jan_code": "4902370553927"}}
+    res = cap.collect_for_api("yahoo", prods, ProductIdentityResolver(prods), ["prod_switch2"], True)
+    o = res["observations"][0]
+    assert o["profit_cost_complete"] is True and o["trade_confirmed"] is False
+    assert res["health"]["main_eligible"] == 0

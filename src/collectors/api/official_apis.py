@@ -36,13 +36,18 @@ RAKUTEN_ENDPOINT = "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search
 YAHOO_SHOPPING_ENDPOINT = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch"
 
 
+def _redact(x) -> str:
+    from src.collectors.api.market_apis import redact_secrets
+    return redact_secrets(x)
+
+
 def _http_json(url: str) -> Optional[dict]:
     try:
         req = urllib.request.Request(url, headers={"User-Agent": _UA, "Accept": "application/json"})
         with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except Exception as e:
-        logger.info("[official_api] HTTP/JSON エラー: %s", e)
+        logger.info("[official_api] HTTP/JSON エラー: %s", _redact(e))
         return None
 
 

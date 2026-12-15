@@ -185,6 +185,9 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
             res["theoretical"] = {"net_profit": tn, "state": pc.net_state(tn), "buy_price": theory["buy_price"],
                                   "buy_basis": "official_retail", "sell": pc.sell_view(theory_sell),
                                   "costs": theory["costs"]}
+        for side in ('buy', 'sell'):
+            if res.get(side):
+                res[side]['model_number'] = model
         # 診断の判定（confirmed / actionable）は別の意味。そのまま添えるだけで、区分には使わない
         diag_block = {"confirmed": bool(a.get("confirmed")), "actionable": bool(a.get("actionable")),
                       "availability": availability, "diag_net_profit": a.get("net_profit"),

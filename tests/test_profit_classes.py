@@ -152,7 +152,7 @@ def _item(**kw):
 
 def test_集計の包含関係と理論上_条件付きの別集計():
     items = [
-        _item(class_="C", **{"class": "C"}, buy_now=True, sell_fresh=True, sell={"price": 1}, net_profit=35000),
+        _item(**{"class": "C"}, buy_now=True, sell_fresh=True, sell={"price": 1}, net_profit=35000),
         _item(**{"class": "C"}, buy_now=True, sell_fresh=True, sell={"price": 1}, net_profit=12000),
         _item(**{"class": "C"}, buy_now=True, sell_fresh=True, sell={"price": 1}, net_profit=-5),
         _item(**{"class": "C"}, buy_now=True, sell_fresh=True, sell={"price": 1}, net_profit=None),

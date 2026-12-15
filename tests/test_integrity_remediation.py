@@ -244,7 +244,12 @@ def test_config_price_drift_is_read_only_and_needs_review():
     rows = reg.config_price_drift(yaml.safe_load(path.read_text(encoding="utf-8"))["products"])
     assert path.read_bytes() == before                                         # 正本を書き換えない
     ids = {r["product_id"]: r for r in rows}
-    assert {"prod_x100vi", "prod_gr4_hdf", "prod_iphone17_256"} <= set(ids)
+    # 商品マスターは現在の公式価格に直した（旧値は launch_msrp に残した）ので、直した商品は差分に出ない。
+    # 検出の動作は、旧マスターの値を渡して確かめる
+    assert {"prod_gr4_hdf"} <= set(ids) and not {"prod_x100vi", "prod_iphone17_256"} & set(ids)
+    old = {r["product_id"] for r in reg.config_price_drift([{"id": "prod_x100vi", "retail_price": 269500},
+                                                           {"id": "prod_iphone17_256", "retail_price": 139800}])}
+    assert old == {"prod_x100vi", "prod_iphone17_256"}
     assert all(r["status"] == "REVIEW_REQUIRED" and r["diff"] == r["verified_price"] - r["config_price"] for r in rows)
     assert "prod_ps5_pro" not in ids and "prod_switch2" not in ids             # 設定値と確認値が同じ商品は出さない
     assert reg.config_price_drift([{"id": "prod_x100vi", "retail_price": 315700}]) == []

@@ -23,8 +23,8 @@ _UA = "PremiumMonitor/1.0 (+market-api)"
 _TIMEOUT = 15
 
 # 楽天: 旧 app.rakuten.co.jp は 2026-05-14 に完全停止。現行は openapi.rakuten.co.jp（applicationId + accessKey が必須）。
-# 20260401 は 2027-01-18 に廃止。20260701 の変更点は公式ブログ上ジャンル情報の XML 構造のみ（仕様ページ本体は未取得）
-RAKUTEN_ENDPOINT = "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701"
+# 一次資料（公式ページ）で確認できた版は 20260401（2027-01-18 廃止予定）。20260701 は公式ページを取得できず（503）、二次情報のみのため使わない
+RAKUTEN_ENDPOINT = "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260401"
 YAHOO_SHOPPING_ENDPOINT = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch"
 
 # 在庫の状態（在庫なし・在庫不明・APIエラーを混ぜない。APIエラーは fetcher が None を返し、health.errors に種類が残る）

@@ -32,7 +32,7 @@ _TIMEOUT = 15
 _UA = "PremiumMonitor/1.0 (+official-api; contact via repo)"
 
 # 旧 app.rakuten.co.jp は 2026-05-14 に停止。現行は openapi.rakuten.co.jp（applicationId + accessKey が必須）
-RAKUTEN_ENDPOINT = "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701"
+RAKUTEN_ENDPOINT = "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260401"
 YAHOO_SHOPPING_ENDPOINT = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch"
 
 

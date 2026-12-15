@@ -45,9 +45,10 @@ def _http(url: str, headers: Optional[dict] = None) -> dict:
     except urllib.error.HTTPError as e:  # type: ignore
         # 秒数・HTTP-date のどちらも retry_with_backoff（api_runtime.parse_retry_after）が読む
         ra = e.headers.get("Retry-After") if e.headers else None
-        return {"status": e.code, "data": None, "retry_after": ra, "exc": e}
+        # 例外の文字列に URL（認証情報つきのクエリ）が入りうるため、伏せた新しい例外に包んで返す
+        return {"status": e.code, "data": None, "retry_after": ra, "exc": RuntimeError(redact_secrets(str(e)))}
     except Exception as e:  # noqa: BLE001
-        return {"status": None, "data": None, "retry_after": None, "exc": e}
+        return {"status": None, "data": None, "retry_after": None, "exc": RuntimeError(redact_secrets(str(e)))}
 
 
 # ── FX（為替）: 元通貨価格を上書きせず JPY 換算を別保持（Task6）──

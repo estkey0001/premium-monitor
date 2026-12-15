@@ -237,3 +237,55 @@ def test_入口_確定価格でなければMainに昇格しない(monkeypatch):
     o = res["observations"][0]
     assert o["profit_cost_complete"] is True and o["trade_confirmed"] is False
     assert res["health"]["main_eligible"] == 0
+
+
+# ── eBay（海外の成約価格）は販売店の購入条件の影響を受けない ──
+def _cap():
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("cap3", Path(__file__).resolve().parent.parent / "scripts" / "collect_api_prices.py")
+    cap = importlib.util.module_from_spec(spec); spec.loader.exec_module(cap)
+    return cap
+
+
+def test_eBayは販売店の購入条件に左右されず_従来どおりのゲートで昇格する(monkeypatch):
+    cap = _cap()
+    monkeypatch.setenv("EBAY_APP_ID", "t")
+    ebay_items = [{"title": "Nintendo Switch 2 本体", "url": "https://www.ebay.com/itm/1", "currency": "USD",
+                   "listing_price_original": 400.0, "shipping_original": 20.0, "condition": "used", "jan": "4902370553927"}]
+    monkeypatch.setitem(ma.FETCHERS, "ebay", lambda kw, **k: [dict(i) for i in ebay_items])
+    monkeypatch.setattr(ma, "load_fx_rate", lambda cur: {"rate": 150.0, "source": "t", "observed_at": "2026-12-15"})
+    from src.market.product_identity_resolver import ProductIdentityResolver
+    prods = {"prod_switch2": {"name": "Nintendo Switch 2 本体", "keywords": ["Switch 2"], "jan_code": "4902370553927"}}
+    monkeypatch.setattr(cap, "is_main_promotable", lambda obs: True)           # eBay の従来のゲートは通る前提
+    res = cap.collect_for_api("ebay", prods, ProductIdentityResolver(prods), ["prod_switch2"], True)
+    obs = res["observations"]
+    assert len(obs) == 1 and obs[0]["price_role"] == "sell" and obs[0]["price_kind"] == "overseas_sold"
+    assert "trade_confirmed" not in obs[0] and "trade_blockers" not in obs[0]    # 販売店向けの項目を付けない
+    assert res["health"]["main_eligible"] == 1                                    # 従来どおり昇格できる（止まらない）
+
+
+def test_楽天Yahooは確定価格でなければ昇格しない_eBayと別判定(monkeypatch):
+    cap = _cap()
+    assert cap._promotion_conditions_met("ebay", {}) is True
+    assert cap._promotion_conditions_met("yahoo", {"trade_confirmed": False}) is False
+    assert cap._promotion_conditions_met("rakuten", {"trade_confirmed": True}) is True
+
+
+# ── 認証情報が URL・例外・ログ・出力に残らない ──
+def test_HTTPエラーとURLエラーの例外に認証情報が残らない(monkeypatch, caplog):
+    import urllib.error, logging
+    secret = "SECRETKEY123456"
+    monkeypatch.setenv("RAKUTEN_ACCESS_KEY", secret)
+    url = f"https://api.example/x?accessKey={secret}&applicationId={secret}&appid={secret}"
+    def boom(req, timeout=None):
+        raise urllib.error.URLError(f"failed {url}")
+    monkeypatch.setattr(ma.urllib.request, "urlopen", boom)
+    caplog.set_level(logging.DEBUG)
+    r = ma._http(url)
+    assert secret not in str(r["exc"]) and secret not in repr(r)
+    def boom2(req, timeout=None):
+        raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
+    monkeypatch.setattr(ma.urllib.request, "urlopen", boom2)
+    r2 = ma._http(url)
+    assert r2["status"] == 403 and secret not in str(r2["exc"]) and secret not in caplog.text

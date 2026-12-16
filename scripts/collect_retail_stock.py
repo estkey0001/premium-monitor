@@ -15,7 +15,7 @@
 from __future__ import annotations
 
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,13 +42,15 @@ def identity_status(expected: dict, observed: dict) -> str:
     return "match" if matched else "unverified"
 
 
-def collect(catalog: dict, fetch, now: datetime, ledger=None, cache_get=None) -> tuple[list, dict]:
+def collect(catalog: dict, fetch, now: datetime, ledger=None, cache_get=None, clock=None) -> tuple[list, dict]:
     from src.collectors import run_cache
     from src.market import availability_classifier as ac
     from src.market import publication_guard as pg
     from src.market import retail_observations as ro
     from src.market import store_page_parsers as sp
-    cache_get = cache_get or (lambda u: run_cache.get(u, ledger=ledger)[0])
+    cache_get = cache_get or (lambda u: run_cache.get(u, ledger=ledger))
+    clock = clock or (lambda: now)                # 直接取得した時刻（実行時は実時刻を渡す。テストでは now）
+    from src.tcg.models import JST
     rows, status = [], {}
     stamp = now.isoformat(timespec="seconds")
     for e in catalog.get("entries") or []:
@@ -64,13 +66,23 @@ def collect(catalog: dict, fetch, now: datetime, ledger=None, cache_get=None) ->
         if not pg.can_fetch(ledger, e["store_id"], now) or not pg.url_matches_source(ledger, e["store_id"], e["url"]):
             status[key] = "fetch_not_permitted"        # 取得・内部利用の許可が無い（未登録・未承認・期限切れ・URL が台帳の公式ドメインでない）取得元は、取得もキャッシュの再利用もしない
             continue
-        html, why = cache_get(e["url"]), ""
+        got = cache_get(e["url"])
+        html, why, from_cache = (got if isinstance(got, str) else (got or (None, None))[0]), "", False
+        fetched_at = None
+        if html is not None:
+            at = got[1] if isinstance(got, tuple) else None
+            from_cache = True
+            fetched_at = datetime.fromtimestamp(at, JST) if isinstance(at, (int, float)) else None
+            if fetched_at is None or fetched_at > now + timedelta(minutes=5):
+                html, from_cache = None, False          # 取得時刻が分からない・未来のキャッシュは採らない（現在時刻で補わない）
         if html is None:
             html, why = fetch(e["url"])
+            fetched_at = clock() if html is not None else None
         if html is None:
             status[key] = why or "fetch_failed"                      # 403・429・robots 禁止・失敗は観測にしない（失敗の記録だけ残す）
             rows.append(ro.make_observation(**base, attempt_ok=False, stock_state=ac.UNKNOWN, stock_evidence=status[key]))
             continue
+        fetched_str = fetched_at.isoformat(timespec="seconds")      # 価格・在庫の確認日時は取得した時刻（解析・評価の時刻ではない）
         page = parser(html, e["url"])
         observed = {k: (page["observed"] or {}).get(k) for k in IDENT}
         ident = identity_status(expected, observed)
@@ -88,8 +100,9 @@ def collect(catalog: dict, fetch, now: datetime, ledger=None, cache_get=None) ->
             **base, **{f"observed_{k}": v for k, v in observed.items()}, identity_status=ident, condition=None,
             price_tax_included=price, price_tax_basis=page.get("price_tax_basis") if price else "none",
             shipping_jpy=None, shipping_basis="unknown", membership_required=None,
-            stock_state=state, stock_evidence=reason, price_observed_at=stamp if price else None,
-            stock_checked_at=stamp if definite else None, attempt_ok=True))
+            stock_state=state, stock_evidence=reason, price_observed_at=fetched_str if price else None,
+            stock_checked_at=fetched_str if definite else None, attempt_ok=True,
+            fetched_at=fetched_str, parsed_at=stamp, from_cache=from_cache))
         status[key] = f"{state}:{reason}" + (f" problems={','.join(problems)}" if problems else "") + ("" if price else " price=withheld")
     return rows, status
 
@@ -110,11 +123,12 @@ def main(fetch=None, now: datetime | None = None, private_out: Path = PRIVATE_OU
     from src.market import publication_guard as pg
     from src.market import retail_observations as ro
     from src.tcg.models import now_jst
+    clock_real = fetch is None                      # 実取得のときは、取得した実時刻を記録する
     if fetch is None:
         from recheck_official import _fetch as fetch
     now = now or now_jst()
     ledger = pg.load_ledger() if ledger == "load" else ledger
-    rows, status = collect(yaml.safe_load(CATALOG.read_text(encoding="utf-8")) or {}, fetch, now, ledger)
+    rows, status = collect(yaml.safe_load(CATALOG.read_text(encoding="utf-8")) or {}, fetch, now, ledger, clock=(now_jst if clock_real else None))
     # 保存の許可（取得・内部利用・保存）がある取得元の行だけ永続保存する。許可の無い行は、価格・URL・商品情報をファイルに残さず、件数だけ記録する
     storable = [r for r in rows if pg.can_store(ledger, r["store_id"], now)]
     suppressed = {"not_storable": len(rows) - len(storable)} if len(rows) != len(storable) else None

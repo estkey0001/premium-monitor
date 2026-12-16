@@ -154,12 +154,10 @@ def main() -> int:
         h = ro.to_history_observation(r)
         if not h:
             continue
-        if pg.can_publish_price(ledger, r["store_id"], now):
-            pub = pg.public_row(h, ledger, r["store_id"], now)      # 公開してよい項目だけを明示的に選ぶ
-            if pub is not None:
-                obs.append(pub)
-        else:
-            private_obs.append(h)             # 保存は許可されているが価格の公開は許可されていない。非公開の履歴にだけ書く
+        private_obs.append(h)                 # 保存が許可されていれば、内部の履歴（非公開）には必ず書く
+        pub = pg.public_row(h, ledger, r["store_id"], now)      # 公開してよい項目だけを明示的に選ぶ。在庫・価格どちらの公開許可も無ければ None
+        if pub is not None:
+            obs.append(pub)
     if private_obs:
         priv = sh.load(RETAIL_PRIVATE_HISTORY)
         sh.apply(priv, private_obs, now=now)

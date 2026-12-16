@@ -38,21 +38,25 @@ def entry(**kw):
     return e
 
 
-# (台帳の登録, 非公開側に価格が残ってよいか, 公開側に価格が出てよいか, どこにも URL が出てはいけないか)
+# (台帳の登録, 非公開側に価格が残ってよいか, 公開側に価格が出てよいか, 公開側に行（商品・店舗・状態）が出てよいか, 公開側に URL が出てよいか)
 CASES = {
-    "保存禁止": (entry(storage_allowed=False), False, False, True),
-    "取得禁止": (entry(fetch_allowed=False), False, False, True),
-    "内部利用禁止": (entry(internal_use_allowed=False), False, False, True),
-    "台帳未登録": (None, False, False, True),
-    "期限切れ": (entry(expires_at="2026-01-01T00:00:00+09:00"), False, False, True),
-    "未承認": (entry(approval_status="pending"), False, False, True),
-    "公開禁止": (entry(), True, False, False),
-    "集計のみ許可": (entry(aggregate_publish_allowed=True, aggregate_kinds=["max"]), True, False, False),
-    "個別の価格公開許可あり": (entry(price_republish_allowed=True), True, True, False),
+    "保存禁止": (entry(storage_allowed=False), False, False, False, False),
+    "取得禁止": (entry(fetch_allowed=False), False, False, False, False),
+    "内部利用禁止": (entry(internal_use_allowed=False), False, False, False, False),
+    "台帳未登録": (None, False, False, False, False),
+    "期限切れ": (entry(expires_at="2026-01-01T00:00:00+09:00"), False, False, False, False),
+    "未承認": (entry(approval_status="pending"), False, False, False, False),
+    "内部保存のみ": (entry(), True, False, False, False),                                   # 公開側に行そのものを出さない
+    "集計のみ許可": (entry(aggregate_publish_allowed=True, aggregate_kinds=["max"]), True, False, False, False),
+    "在庫と商品情報だけ公開許可": (entry(stock_publish_allowed=True), True, False, True, False),
+    "個別の価格公開許可あり_URL公開許可なし": (entry(price_republish_allowed=True), True, True, True, False),
+    "価格とURLの公開許可あり": (entry(price_republish_allowed=True, evidence_url_publish_allowed=True), True, True, True, True),
+    "URLの公開許可だけ": (entry(evidence_url_publish_allowed=True), True, False, False, False),    # 行が出ないのでURLも出ない
 }
 URL_PART = "nij.nikon.com/shop/g/"
 fetched: list = []                                # 取得関数が呼ばれた URL（取得の許可が無いのに取りに行っていないことの検査）
-FETCH_OK = ("保存禁止", "公開禁止", "集計のみ許可", "個別の価格公開許可あり")     # 取得・内部利用が許可されている
+FETCH_OK = ("保存禁止", "内部保存のみ", "集計のみ許可", "在庫と商品情報だけ公開許可", "個別の価格公開許可あり_URL公開許可なし",
+            "価格とURLの公開許可あり", "URLの公開許可だけ")     # 取得・内部利用が許可されている
 
 
 def run_chain(tmp_path, monkeypatch, ent):
@@ -88,7 +92,7 @@ def _all_files(root: Path):
 
 @pytest.mark.parametrize("name", list(CASES))
 def test_公開許可台帳を迂回できない_生成物に価格が混ざらない(tmp_path, monkeypatch, capsys, name):
-    ent, private_ok, public_ok, url_banned = CASES[name]
+    ent, private_ok, public_ok, row_ok, url_ok = CASES[name]
     ledger, priv, pub, pub_hist, priv_hist = run_chain(tmp_path, monkeypatch, ent)
     price_text = str(PRICE)
     assert bool(fetched) == (name in FETCH_OK), (name, fetched)            # 取得の許可が無い取得元には、取りに行かない
@@ -97,7 +101,7 @@ def test_公開許可台帳を迂回できない_生成物に価格が混ざら�
         assert (price_text in _text(f)) == public_ok, (name, f.name)
     # 非公開側（観測・履歴）: 取得・内部利用・保存がすべて許可されているときだけ価格が残る。保存禁止の行は価格が1文字も残らない
     assert (price_text in _text(priv)) == private_ok, name
-    assert (price_text in _text(priv_hist)) == (private_ok and not public_ok), name       # 公開できる価格は公開の履歴にだけある（非公開の履歴に二重に持たない）
+    assert (price_text in _text(priv_hist)) == private_ok, name       # 保存が許可されていれば、内部の履歴（非公開）に残る
     # 保存した全ファイル（JSON・履歴・キャッシュ・生成物）と、実行のログに、許可の無い価格・URL が出ない
     logs = capsys.readouterr()
     for f in _all_files(tmp_path):
@@ -106,15 +110,19 @@ def test_公開許可台帳を迂回できない_生成物に価格が混ざら�
             assert price_text not in t and URL_PART not in t, (name, f.name)          # 保存禁止・取得禁止・内部利用禁止・未登録・期限切れ・未承認
         elif f not in (priv, priv_hist):
             assert (price_text in t) == public_ok, (name, f.name)
-        if url_banned:
-            assert URL_PART not in t, (name, f.name)
+        if f not in (priv, priv_hist) and not url_ok:
+            assert URL_PART not in t, (name, f.name)                              # URL の公開許可が無ければ、公開側に URL を出さない（根拠URLの登録だけでは出さない）
+        if f in (pub, pub_hist):
+            assert ("prod_z8" in t) == row_ok, (name, f.name)                    # 公開許可が無ければ、商品名・識別子・店舗・状態の行そのものを出さない
+            assert (STORE in t) == row_ok, (name, f.name)
+            assert (URL_PART in t) == url_ok, (name, f.name)
     assert price_text not in logs.out + logs.err and URL_PART not in logs.out + logs.err, name
     # 保存した全ファイルに、生 HTML（取得した本文）は残らない
     assert not any("block-goods-price" in _text(f) for f in _all_files(tmp_path)), name
     # 公開用ファイルは、公開してよい項目だけ（価格の公開が許可されていなければ、価格・時刻・送料の項目名も出さない）
     if not public_ok:
         for f in (pub, pub_hist):
-            for banned in ("price_tax_included", "price_observed_at", "shipping_jpy", "stock_checked_at", "attempted_at"):
+            for banned in ("price_tax_included", "shipping_jpy", "attempted_at") + (() if row_ok else ("stock_checked_at", "price_observed_at")):
                 assert banned not in _text(f), (name, f.name, banned)
 
 
@@ -126,7 +134,7 @@ def test_取得の許可が無い取得元は_キャッシュの本文も再利�
            "entries": [{"product_id": "prod_z8", "store_id": STORE, "url": "https://nij.nikon.com/shop/g/g4960759909947/",
                         "expected_model_number": "Z8", "expected_jan": JAN}]}
     cache_calls = []
-    rows, status = crs.collect(cat, lambda u: pytest.fail("取得してはいけない"), NOW, ledger, cache_get=lambda u: cache_calls.append(u) or HTML)
+    rows, status = crs.collect(cat, lambda u: pytest.fail("取得してはいけない"), NOW, ledger, cache_get=lambda u: cache_calls.append(u) or (HTML, NOW.timestamp() - 60))
     assert rows == [] and not cache_calls and list(status.values()) == ["fetch_not_permitted"], name
 
 

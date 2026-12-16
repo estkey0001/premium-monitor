@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated_at": "2026-12-15T04:11:03+09:00",
+ "generated_at": "2026-12-16T08:02:32+09:00",
  "max_age_days": 14,
  "note": "買取価格の前回との比較の基準（直近の正常な自動取得の値）。手入力・古い値は基準にしない",
  "entries": [
@@ -10,7 +10,7 @@
    "buyback_price": 30500,
    "condition": "new_unopened",
    "url": "https://www.kaitorishouten-co.jp/products/detail/24586",
-   "observed_at": "2026-12-15T04:18:41+09:00",
+   "observed_at": "2026-12-16T08:10:13+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -19,7 +19,7 @@
    "buyback_price": 195000,
    "condition": "new_unopened",
    "url": "https://www.kaitorishouten-co.jp/products/detail/24408",
-   "observed_at": "2026-12-15T04:23:11+09:00",
+   "observed_at": "2026-12-16T08:14:43+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -28,7 +28,7 @@
    "buyback_price": 240000,
    "condition": "new_unopened",
    "url": "https://www.kaitorishouten-co.jp/products/detail/26434",
-   "observed_at": "2026-12-15T04:23:11+09:00",
+   "observed_at": "2026-12-16T08:14:43+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -37,7 +37,7 @@
    "buyback_price": 220000,
    "condition": "new_unopened",
    "url": "https://www.kaitorishouten-co.jp/products/detail/25561",
-   "observed_at": "2026-12-15T04:23:11+09:00",
+   "observed_at": "2026-12-16T08:14:43+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -46,7 +46,7 @@
    "buyback_price": 141000,
    "condition": "new_unopened_simfree",
    "url": "https://www.kaitorishouten-co.jp/products/detail/24693",
-   "observed_at": "2026-12-15T04:17:11+09:00",
+   "observed_at": "2026-12-16T08:08:43+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -55,7 +55,7 @@
    "buyback_price": 196500,
    "condition": "new_unopened_simfree",
    "url": "https://www.1-chome.com/",
-   "observed_at": "2026-12-15T04:14:07+09:00",
+   "observed_at": "2026-12-16T08:05:36+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -64,7 +64,7 @@
    "buyback_price": 196500,
    "condition": "new_unopened_simfree",
    "url": "https://www.kaitorishouten-co.jp/products/detail/24662",
-   "observed_at": "2026-12-15T04:14:07+09:00",
+   "observed_at": "2026-12-16T08:05:36+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -82,7 +82,7 @@
    "buyback_price": 220000,
    "condition": "new_unopened_simfree",
    "url": "https://www.1-chome.com/",
-   "observed_at": "2026-12-15T04:14:07+09:00",
+   "observed_at": "2026-12-16T08:05:36+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -91,16 +91,16 @@
    "buyback_price": 220000,
    "condition": "new_unopened_simfree",
    "url": "https://www.kaitorishouten-co.jp/products/detail/24665",
-   "observed_at": "2026-12-15T04:14:07+09:00",
+   "observed_at": "2026-12-16T08:05:36+09:00",
    "data_source": "auto_scraped"
   },
   {
    "product_alias": "iphone17pro256",
    "buyback_shop": "kaitori_itchome",
-   "buyback_price": 178000,
+   "buyback_price": 184000,
    "condition": "new_unopened_simfree",
    "url": "https://www.1-chome.com/",
-   "observed_at": "2026-12-15T04:12:44+09:00",
+   "observed_at": "2026-12-16T08:04:13+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -109,7 +109,7 @@
    "buyback_price": 178000,
    "condition": "new_unopened_simfree",
    "url": "https://www.kaitorishouten-co.jp/products/detail/24673",
-   "observed_at": "2026-12-15T04:12:37+09:00",
+   "observed_at": "2026-12-16T08:04:06+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -118,7 +118,7 @@
    "buyback_price": 204500,
    "condition": "new_unopened_simfree",
    "url": "https://www.1-chome.com/",
-   "observed_at": "2026-12-15T04:12:58+09:00",
+   "observed_at": "2026-12-16T08:04:29+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -127,16 +127,16 @@
    "buyback_price": 204500,
    "condition": "new_unopened_simfree",
    "url": "https://www.kaitorishouten-co.jp/products/detail/24677",
-   "observed_at": "2026-12-15T04:12:58+09:00",
+   "observed_at": "2026-12-16T08:04:29+09:00",
    "data_source": "auto_scraped"
   },
   {
    "product_alias": "iphoneair_256",
    "buyback_shop": "kaitori_shouten",
-   "buyback_price": 133000,
+   "buyback_price": 133500,
    "condition": "new_unopened_simfree",
    "url": "https://www.kaitorishouten-co.jp/products/detail/24681",
-   "observed_at": "2026-12-15T04:20:11+09:00",
+   "observed_at": "2026-12-16T08:11:43+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -145,7 +145,7 @@
    "buyback_price": 346000,
    "condition": "new_unopened_simfree",
    "url": "https://www.kaitorishouten-co.jp/products/detail/27090",
-   "observed_at": "2026-12-15T04:21:41+09:00",
+   "observed_at": "2026-12-16T08:13:13+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -154,16 +154,16 @@
    "buyback_price": 450000,
    "condition": "new_unopened",
    "url": "https://www.kaitorishouten-co.jp/products/detail/20463",
-   "observed_at": "2026-12-15T04:24:41+09:00",
+   "observed_at": "2026-12-16T08:16:13+09:00",
    "data_source": "auto_scraped"
   },
   {
    "product_alias": "switch2",
    "buyback_shop": "kaitori_shouten",
-   "buyback_price": 54500,
+   "buyback_price": 54000,
    "condition": "new_unopened",
    "url": "https://www.kaitorishouten-co.jp/products/detail/23170",
-   "observed_at": "2026-12-15T04:15:37+09:00",
+   "observed_at": "2026-12-16T08:07:06+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -172,7 +172,7 @@
    "buyback_price": 260000,
    "condition": "new_unopened",
    "url": "https://www.kaitorishouten-co.jp/products/detail/22388",
-   "observed_at": "2026-12-15T04:23:11+09:00",
+   "observed_at": "2026-12-16T08:14:43+09:00",
    "data_source": "auto_scraped"
   },
   {
@@ -181,7 +181,7 @@
    "buyback_price": 420000,
    "condition": "new_unopened",
    "url": "https://www.kaitorishouten-co.jp/products/detail/16562",
-   "observed_at": "2026-12-15T04:24:41+09:00",
+   "observed_at": "2026-12-16T08:16:13+09:00",
    "data_source": "auto_scraped"
   }
  ]

@@ -2,49 +2,112 @@
 from datetime import datetime, timedelta, timezone
 
 from src.collectors import buyback_rudeya_items as br
+from src.market import profit_classes as pc
 
 JST = timezone(timedelta(hours=9))
 NOW = datetime(2026, 12, 16, 12, 0, tzinfo=JST)
+DEFAULTS = {"shipping_jpy": 1000, "transfer_fee_jpy": 300, "transport_jpy": 500, "insurance_jpy": 0}
 
 
-def rows(*items):
-    return "<html><body>" + "".join(
-        f"<div>新品</div><div>{n}</div><div>買取価格</div><div>{p}</div>" for n, p in items) + "</body></html>"
+def anchor(n, name, price, item=True):
+    href = f"https://kaitori-rudeya.com/product/item/{n}" if item else "https://kaitori-rudeya.com/iphone"
+    return (f'<a class="product-item" href="{href}"><span class="product-badge">新品</span><span class="product-name">{name}</span>'
+            f'<span class="product-price">{price}</span></a>')
 
 
-HTML = rows(("iPhone 17 Pro 256GB シルバー MG854J/A 未開封 SIMフリー", "178,000円"),
-            ("iPhone 17 Pro 256GB コズミックオレンジ MG864J/A 未開封 SIMフリー", "175,000円"),
-            ("iPhone Air 256GB ライトゴールド MG294J/A 未開封 SIMフリー", "135,500円"),
-            ("iPhone 16 Pro Max 256GB desert 金 Apple MYWJ3J/A 未開封 SIMフリー", "150,000円"),     # 形式が違う行は読まない
-            ("iPhone 17 256GB ブラック MG674J/A 未開封 SIMフリー", "価格はお問い合わせ"),            # 価格が読めない行は読まない
-            ("iPhone 17 256GB ホワイト MG684J/A 中古 SIMフリー", "100,000円"))                       # 中古・未開封でない行は読まない
+def page(*a):
+    return "<html><body>" + "".join(a) + "</body></html>"
 
 
-def test_商品単位_型番_容量_色_条件を読む_読めない行は推測しない():
+PRO_S = "iPhone 17 Pro 256GB シルバー MG854J/A 未開封 SIMフリー"
+PRO_O = "iPhone 17 Pro 256GB コズミックオレンジ MG864J/A 未開封 SIMフリー"
+AIR = "iPhone Air 256GB ライトゴールド MG294J/A 未開封 SIMフリー"
+T = {"product_id": "p1", "name": "iPhone 17 Pro", "storage": "256GB", "model_number": "MG854J/A", "color": "シルバー"}
+T_ANY = {"product_id": "p1", "name": "iPhone 17 Pro", "storage": "256GB", "model_number": "MG854J/A"}
+HTML = page(anchor(6259, PRO_S, "178,000円"), anchor(6260, PRO_O, "175,000円"), anchor(1, AIR, "135,500円"),
+            anchor(2, "iPhone 16 Pro Max 256GB desert 金 Apple MYWJ3J/A 未開封 SIMフリー", "150,000円"),     # 形式が違う行は読まない
+            anchor(3, "iPhone 17 256GB ブラック MG674J/A 未開封 SIMフリー", "価格はお問い合わせ"),
+            anchor(4, "iPhone 17 256GB ホワイト MG684J/A 中古 SIMフリー", "100,000円"))
+
+
+def obs(html=HTML, at=NOW, **kw):
+    return br.observations(br.parse_items(html), at, **kw)
+
+
+def shouten(model="MG854J/A", price=176000, n=1, **kw):
+    r = {"source_id": "kaitori_shouten", "url": f"https://www.kaitorishouten-co.jp/products/detail/{n}", "name": "iPhone 17 Pro",
+         "storage": "256GB", "color": "シルバー", "model_number": model, "condition": "new_unopened", "sim_free": True, "region": "domestic",
+         "price": price, "price_type": "BUYBACK_CASH", "fetched_at": NOW.isoformat(), "valid_until": (NOW + timedelta(hours=24)).isoformat(),
+         "evidence": "item"}
+    r.update(kw)
+    return r
+
+
+def rudeya(**kw):
+    o = [x for x in obs() if x["model_number"] == "MG854J/A"][0]
+    o.update(kw)
+    return o
+
+
+# ---- 読み取り ----------------------------------------------------------------------------------------------------
+def test_商品別の詳細URLを保持し_読めない行は読まない():
     items = br.parse_items(HTML)
     assert [i["model_number"] for i in items] == ["MG854J/A", "MG864J/A", "MG294J/A"]
-    assert items[0] == {"name": "iPhone 17 Pro", "storage": "256GB", "color": "シルバー", "model_number": "MG854J/A",
-                        "condition": "new_unopened", "sim_free": True, "price": 178000}
+    assert items[0]["item_url"] == "https://kaitori-rudeya.com/product/item/6259" and items[0]["url_kind"] == "item"
+    o = obs()
+    assert o[0]["url"].endswith("/product/item/6259") and o[1]["url"].endswith("/product/item/6260") and o[0]["evidence"] == "item"
+    assert o[0]["site_updated_at"] is None and o[0]["guarantee_until"] is None                   # 更新日時を取得日時で補完しない
 
 
-def test_サイトの更新日時_取得日時_価格保証を別々に持つ_更新日時が無ければNoneのまま():
-    obs = br.observations(br.parse_items(HTML), NOW)
-    o = obs[0]
-    assert o["site_updated_at"] is None and o["fetched_at"] == NOW.isoformat(timespec="seconds")
-    assert o["valid_until"] == (NOW + timedelta(hours=24)).isoformat(timespec="seconds")
-    assert "期限の日時の記載なし" in o["price_guarantee"] and o["price_type"] == "BUYBACK_CASH" and o["region"] == "domestic"
+def test_一覧の行だけの商品は一意なときだけ根拠あり_重複や不足は参考価格():
+    lst = "<div>新品</div><div>%s</div><div>買取価格</div><div>178,000円</div>"
+    only = obs("<html>" + lst % PRO_S + "</html>")
+    assert only[0]["url_kind"] == "list_row" and only[0]["url"] == br.URL and only[0]["evidence"] == "list_row_unique"
+    dup = obs("<html>" + lst % PRO_S + lst % PRO_S + "</html>")
+    assert {o["evidence"] for o in dup} == {"reference"}                                         # 型番が一覧に2回 → 特定できない
+    assert br.executable_price(dup, T, NOW) is None and br.sell_row_for(dup, T, NOW) is None
 
 
-def test_週次の取得で24時間を超えた価格は現在の利益確定に使わない():
-    o = br.observations(br.parse_items(HTML), NOW)[0]
-    assert br.is_current(o, NOW + timedelta(hours=23)) and not br.is_current(o, NOW + timedelta(hours=25))
-    assert not br.is_current({}, NOW)
+def test_一覧ページに型番があるだけで他商品の価格を採用しない():
+    o = obs()
+    assert br.executable_price(o, dict(T, model_number="MG864J/A", color="コズミックオレンジ"), NOW)["price"] == 175000
+    assert br.executable_price(o, dict(T, model_number="MG854J/A"), NOW)["price"] == 178000
+    assert br.executable_price(o, dict(T, model_number="MG000J/A"), NOW) is None
 
 
-def test_色で価格が違う容量の実行可能価格は最も低い色():
-    obs = br.observations(br.parse_items(HTML), NOW)
-    assert br.executable_price_by_storage(obs, "iPhone 17 Pro", "256GB") == 175000
-    assert br.executable_price_by_storage(obs, "iPhone 17 Pro", "512GB") is None
+# ---- 価格の有効期限 ----------------------------------------------------------------------------------------------
+def test_期限の判定_未来_不正_切れ_保証切れ_状態不明は使わない():
+    ok = rudeya()
+    assert br.is_current(ok, NOW + timedelta(hours=23))
+    cases = {
+        "fetched_at_in_future": dict(fetched_at=(NOW + timedelta(hours=1)).isoformat()),
+        "fetched_at_invalid": dict(fetched_at="not-a-date"),
+        "valid_until_invalid": dict(valid_until="xx"),
+        "expired": dict(valid_until=(NOW - timedelta(minutes=1)).isoformat()),
+        "guarantee_expired": dict(guarantee_until=(NOW - timedelta(minutes=1)).isoformat()),
+        "guarantee_until_invalid": dict(guarantee_until="zz"),
+        "condition_unknown": dict(condition="unknown"),
+        "no_price": dict(price=0),
+    }
+    for why, kw in cases.items():
+        assert br.current_reason(rudeya(**kw), NOW) == why, why
+    assert br.current_reason(ok, NOW + timedelta(hours=25)) in ("expired", "older_than_24h")
+    # 店の有効期限が長くても、取得から 24 時間を超えたら使わない
+    longer = rudeya(valid_until=(NOW + timedelta(days=7)).isoformat())
+    assert br.current_reason(longer, NOW + timedelta(hours=25)) == "older_than_24h"
+    # 保証期限が24時間より短ければ、そちらが先に効く
+    short = rudeya(guarantee_until=(NOW + timedelta(hours=3)).isoformat())
+    assert br.is_current(short, NOW + timedelta(hours=2)) and not br.is_current(short, NOW + timedelta(hours=4))
+
+
+def test_色違い_容量違い_型番違いは実行可能価格にしない():
+    o = obs()
+    assert br.executable_price_by_storage(o, "iPhone 17 Pro", "256GB", NOW) == 175000          # 色により違う → 最も低い色
+    assert br.executable_price_by_storage(o, "iPhone 17 Pro", "512GB", NOW) is None             # 容量違い
+    assert br.executable_price(o, dict(T, color="ブラック"), NOW) is None                         # 色違い
+    assert br.executable_price(o, dict(T, storage="512GB"), NOW) is None
+    assert br.executable_price_by_storage(o, "iPhone 17 Pro", "256GB", NOW + timedelta(hours=30)) is None
+    assert br.executable_price_by_storage(o, "iPhone 17 Pro", "256GB", NOW - timedelta(hours=1)) is None     # 取得日時が未来
 
 
 def test_台帳の承認が無ければ取得しない_承認されても取得失敗は観測にしない():
@@ -62,18 +125,66 @@ def test_台帳の承認が無ければ取得しない_承認されても取得�
     assert not bad["ok"] and bad["observations"] == [] and bad["error"] == "site_blocked"
 
 
-def test_独立した2社目は運営会社が判明し商品単位で根拠があり_同じ運営会社でない行だけ数える():
-    a = {"source_id": "kaitori_shouten", "url": "https://x/1", "model_number": "MG854J/A", "price": 178000}
-    b = {"source_id": "src_kaitori_rudeya", "operator": br.OPERATOR, "url": br.URL, "model_number": "MG854J/A", "price": 178000}
-    c = {"source_id": "kaitori_itchome", "url": "https://1-chome.com/", "name": "iPhone 17 Pro", "price": 178000}     # 運営会社不明
-    d = {"source_id": "kaitori_shouten", "url": "https://x/2", "model_number": "MG864J/A", "price": 175000}          # 同じ運営会社
-    assert br.independent_sources([a])["count"] == 1
-    r = br.independent_sources([a, b, c, d])
-    assert r["count"] == 2 and r["reasons"]["kaitori_itchome"] == "operator_unknown"
-    assert br.independent_sources([a, d])["count"] == 1
-    assert br.independent_sources([dict(b, url="")])["reasons"]["src_kaitori_rudeya"] == "no_evidence_url"
+# ---- 独立した買取先 ----------------------------------------------------------------------------------------------
+def test_有効な同一商品で別会社2社は独立した2社():
+    r = br.independent_sources([rudeya(), shouten()], T, NOW)
+    assert r["count"] == 2 and r["sources"] == ["src_kaitori_rudeya", "kaitori_shouten"]
 
 
-def test_一覧ページには更新日時が無いと実ページで確認した_取得日時で代用しない():
-    obs = br.observations(br.parse_items(HTML), NOW)
-    assert all(o["site_updated_at"] is None for o in obs)
+def test_別商品2件_別会社2社は2社と数えない():
+    other = shouten(model="MG864J/A", color="コズミックオレンジ", price=175000)
+    r = br.independent_sources([rudeya(), other], T, NOW)
+    assert r["count"] == 1 and r["reasons"]["kaitori_shouten#1"] == "model_number_mismatch"
+
+
+def test_同一商品_同じ運営会社は1社_自由入力の運営会社名を信用しない():
+    r = br.independent_sources([shouten(n=1), shouten(n=2, price=177000)], T, NOW)
+    assert r["count"] == 1 and r["reasons"]["kaitori_shouten#1"].startswith("same_operator_as")
+    forged = shouten(operator="株式会社ノア商社")                              # 店舗マスターと違う運営会社名を名乗る
+    assert br.independent_sources([forged], T, NOW)["reasons"]["kaitori_shouten#0"] == "operator_mismatch"
+    unknown = shouten(source_id="kaitori_itchome", operator="独立した会社")
+    assert br.independent_sources([unknown], T, NOW)["reasons"]["kaitori_itchome#0"] == "operator_unknown"
+
+
+def test_同一商品_別会社_片方が期限切れなら1社():
+    old = shouten(fetched_at=(NOW - timedelta(hours=30)).isoformat(), valid_until=(NOW - timedelta(hours=6)).isoformat())
+    r = br.independent_sources([rudeya(), old], T, NOW)
+    assert r["count"] == 1 and r["reasons"]["kaitori_shouten#1"] == "expired"
+
+
+def test_一覧URLのみで商品特定不能なら数えない_型番不一致_未来日時_保証切れも数えない():
+    lst = shouten(url="https://www.kaitorishouten-co.jp/kaden", evidence="reference")
+    assert br.independent_sources([rudeya(), lst], T, NOW)["reasons"]["kaitori_shouten#1"] == "no_item_level_evidence"
+    for why, kw in {"model_number_mismatch": dict(model="MG000J/A"), "fetched_at_in_future": dict(fetched_at=(NOW + timedelta(hours=2)).isoformat()),
+                    "guarantee_expired": dict(guarantee_until=(NOW - timedelta(hours=1)).isoformat()),
+                    "color_mismatch": dict(color="ブラック"), "storage_mismatch": dict(storage="512GB"),
+                    "price_type_mismatch": dict(price_type="SELL")}.items():
+        assert br.independent_sources([rudeya(), shouten(**kw)], T, NOW)["reasons"]["kaitori_shouten#1"] == why, why
+    lst_only = br.independent_sources([rudeya(url=br.URL, url_kind="list_row", evidence="reference")], T, NOW)
+    assert lst_only["count"] == 0
+
+
+# ---- 通常の価格選択処理（pick_sell_row → classify）まで通す ------------------------------------------------------------
+def _classify(sell_rows, buy_price=150000):
+    buy = {"product_id": "p1", "price": buy_price, "state": "IN_STOCK", "store": "公式", "source_url": "https://s.example/p", "key": "official:p1:src_a",
+           "membership_required": False, "condition": "new_unopened", "last_checked_at": (NOW - timedelta(hours=1)).isoformat(),
+           "price_observed_at": (NOW - timedelta(hours=1)).isoformat()}
+    brow, bnow = pc.pick_buy_row([buy], NOW, 24)
+    srow, sfresh = pc.pick_sell_row(sell_rows, NOW, 24)
+    return pc.classify(buy_row=brow, buy_now=bnow, sell_row=srow, sell_fresh=sfresh, availability="", retail_ended=False,
+                       costs=pc.build_costs(buy_shipping=0, buy_shipping_basis="official:test", defaults=DEFAULTS), now=NOW, hours=24)
+
+
+def test_有効な同一商品は通常の価格選択を通り利益区分になる():
+    row = br.sell_row_for(obs(), T, NOW)
+    assert row["price"] == 178000 and row["independent_sources"] == 1
+    r = _classify([row])
+    assert r["class"] == "C" and r["net_profit"] == 178000 - 150000 - 1800
+
+
+def test_期限切れ_参考価格_型番不一致は価格選択に渡らず情報不足():
+    o = obs()
+    assert br.sell_row_for(o, T, NOW + timedelta(hours=30)) is None
+    assert br.sell_row_for(o, dict(T, model_number="MG000J/A"), NOW) is None
+    r = _classify([r for r in [br.sell_row_for(o, T, NOW + timedelta(hours=30))] if r])
+    assert r["class"] == "D" and r["net_state"] == pc.NOT_COMPUTABLE

@@ -20,11 +20,19 @@ from typing import Callable, Optional
 
 SOURCE_ID = "src_kaitori_rudeya"
 OPERATOR = "株式会社ノア商社"
-URL = "https://kaitori-rudeya.com/iphone"
-_NAME = re.compile(r"^(iPhone [A-Za-z0-9 ]+?|AirPods Pro 3|Nintendo Switch 2[^ ]*) ?(\d+(?:GB|TB))? ?(\S+)? ?([A-Z0-9]{5,}J/A)? ?(未開封)? ?(SIMフリー)?$")
+URL = "https://kaitori-rudeya.com/iphone"            # 一覧ページ（商品単位の根拠にはならない）
 _ROW = re.compile(r"^(iPhone (?:\d+e?(?: (?:Pro Max|Pro|Plus))?|Air|Duo)) (\d+(?:GB|TB)) (\S+) ([A-Z0-9]{4,8}J/A) (未開封) (SIMフリー)$")
 _YEN = re.compile(r"^([\d,]+)円$")
+_ANCHOR = re.compile(r'<a class="product-item" href="([^"]+)">.*?<span class="product-name">([^<]+)</span>.*?<span class="product-price">([^<]+)</span>', re.S)
 GUARANTEE = "承認メール時点で価格保証。承認後は価格変更・キャンセル不可（期限の日時の記載なし）"
+
+# 信頼できる店舗マスター: 取得元 → 運営会社と、商品単位のURLの形。入力データが運営会社名を自由に指定しても、ここと照合する。
+# 同じ運営会社の複数ブランドは 1 社。運営会社が不明な取得元（買取一丁目など）は載せない（= 数えない）
+STORE_MASTER = {
+    "src_kaitori_rudeya": {"operator": OPERATOR, "item_url": re.compile(r"^https://kaitori-rudeya\.com/product/item/\d+$")},
+    "kaitori_shouten": {"operator": "株式会社エルシーエス", "item_url": re.compile(r"^https://www\.kaitorishouten-co\.jp/products/detail/\d+$")},
+}
+MAX_AGE_HOURS = 24
 
 
 def _lines(html: str) -> list:
@@ -32,51 +40,140 @@ def _lines(html: str) -> list:
     return [x.strip() for x in re.sub(r"<[^>]+>", "\n", t).split("\n") if x.strip()]
 
 
+def _item(name: str, price_text: str, item_url: Optional[str]) -> Optional[dict]:
+    m, y = _ROW.match(name.strip()), _YEN.match(price_text.strip())
+    if not (m and y):
+        return None
+    price = int(y.group(1).replace(",", ""))
+    if price <= 0:
+        return None
+    return {"name": m.group(1), "storage": m.group(2), "color": m.group(3), "model_number": m.group(4), "condition": "new_unopened",
+            "sim_free": True, "region": "domestic", "price": price, "item_url": item_url,
+            "url_kind": "item" if item_url else "list_row"}
+
+
 def parse_items(html: str) -> list:
-    """[{"name","storage","color","model_number","condition","sim_free","price"}]。読めた行だけ（推測しない）。"""
-    t, out = _lines(html), []
-    for i in range(len(t) - 3):
-        if t[i] != "新品" or t[i + 2] != "買取価格":
-            continue
-        m, y = _ROW.match(t[i + 1]), _YEN.match(t[i + 3])
-        if not (m and y):
-            continue
-        price = int(y.group(1).replace(",", ""))
-        if price <= 0:
-            continue
-        out.append({"name": m.group(1), "storage": m.group(2), "color": m.group(3), "model_number": m.group(4),
-                    "condition": "new_unopened", "sim_free": True, "price": price})
+    """商品の行。商品詳細URL（/product/item/N）が行の <a> にあればそれを保持し（url_kind=item）、無い行は一覧内の行（list_row）。
+    読めない行（形式が違う・価格が数字でない・中古）は推測せず読まない。"""
+    out, seen = [], set()
+    for href, name, price in _ANCHOR.findall(html):
+        it = _item(name, price, href if STORE_MASTER[SOURCE_ID]["item_url"].match(href) else None)
+        if it:
+            out.append(it)
+            seen.add((it["model_number"], it["price"]))
+    t = _lines(html)
+    for i in range(len(t) - 3):                          # <a> の構造が変わっても読めた行は、一覧内の行として残す（参考価格）
+        if t[i] == "新品" and t[i + 2] == "買取価格":
+            it = _item(t[i + 1], t[i + 3], None)
+            if it and (it["model_number"], it["price"]) not in seen:
+                out.append(it)
     return out
 
 
-def observations(items: list, fetched_at: datetime, *, site_updated_at: Optional[str] = None, max_age_hours: float = 24) -> list:
-    """商品（型番）単位の観測。価格の有効期限は取得日時 + max_age_hours。site_updated_at が無ければ None のまま（取得日時で代用しない）。"""
+def observations(items: list, fetched_at: datetime, *, site_updated_at: Optional[str] = None, max_age_hours: float = MAX_AGE_HOURS,
+                 guarantee_until: Optional[str] = None) -> list:
+    """商品単位の観測。site_updated_at が無ければ None のまま（取得日時で補完しない）。guarantee_until は店が示した期限（無ければ None）。
+    根拠の強さ: item_url を持つ → evidence=item。無い行は、一覧内で型番が一意で、機種・容量・色・型番が揃うときだけ list_row_unique、
+    それ以外は reference（参考価格。独立した買取先・実行可能価格に使わない）。"""
     stamp = fetched_at.isoformat(timespec="seconds")
     valid_until = (fetched_at + timedelta(hours=max_age_hours)).isoformat(timespec="seconds")
-    return [{"source_id": SOURCE_ID, "operator": OPERATOR, "url": URL, "name": it["name"], "storage": it["storage"], "color": it["color"],
-             "model_number": it["model_number"], "condition": it["condition"], "sim_free": True, "region": "domestic",
-             "price": it["price"], "price_type": "BUYBACK_CASH", "site_updated_at": site_updated_at, "fetched_at": stamp,
-             "valid_until": valid_until, "price_guarantee": GUARANTEE} for it in items]
+    counts: dict = {}
+    for it in items:
+        counts[it["model_number"]] = counts.get(it["model_number"], 0) + 1
+    out = []
+    for it in items:
+        if it.get("item_url"):
+            ev = "item"
+        elif counts[it["model_number"]] == 1 and all(it.get(k) for k in ("name", "storage", "color", "model_number")):
+            ev = "list_row_unique"
+        else:
+            ev = "reference"
+        out.append({"source_id": SOURCE_ID, "operator": OPERATOR, "url": it.get("item_url") or URL, "url_kind": it["url_kind"],
+                    "evidence": ev, "name": it["name"], "storage": it["storage"], "color": it["color"],
+                    "model_number": it["model_number"], "condition": it["condition"], "sim_free": True, "region": "domestic",
+                    "price": it["price"], "price_type": "BUYBACK_CASH", "site_updated_at": site_updated_at, "fetched_at": stamp,
+                    "valid_until": valid_until, "guarantee_until": guarantee_until, "price_guarantee": GUARANTEE})
+    return out
+
+
+def _dt(v) -> Optional[datetime]:
+    try:
+        return datetime.fromisoformat(str(v))
+    except (TypeError, ValueError):
+        return None
+
+
+def current_reason(obs: dict, now: datetime) -> Optional[str]:
+    """利益計算に使えない理由（使えるなら None）。取得日時が未来・不正、有効期限が不正・切れ、価格保証期限切れ、取得から 24 時間超、
+    状態が新品未開封でない・SIMフリー/国内版でない、価格が無い、は使わない。"""
+    f, v = _dt(obs.get("fetched_at")), _dt(obs.get("valid_until"))
+    if f is None or f.tzinfo is None:
+        return "fetched_at_invalid"
+    if v is None or v.tzinfo is None:
+        return "valid_until_invalid"
+    if f > now:
+        return "fetched_at_in_future"
+    if obs.get("guarantee_until") is not None:
+        g = _dt(obs["guarantee_until"])
+        if g is None or g.tzinfo is None:
+            return "guarantee_until_invalid"
+        if now > g:
+            return "guarantee_expired"
+    if now > v:
+        return "expired"
+    if now - f > timedelta(hours=MAX_AGE_HOURS):
+        return "older_than_24h"
+    if obs.get("condition") != "new_unopened" or obs.get("sim_free") is not True or obs.get("region") != "domestic":
+        return "condition_unknown"
+    if not (isinstance(obs.get("price"), int) and not isinstance(obs.get("price"), bool) and obs["price"] > 0):
+        return "no_price"
+    return None
 
 
 def is_current(obs: dict, now: datetime) -> bool:
-    """現在の利益確定に使える価格か。取得から有効期限（valid_until）を超えたら使わない。"""
-    try:
-        return now <= datetime.fromisoformat(obs["valid_until"])
-    except (KeyError, ValueError):
-        return False
+    return current_reason(obs, now) is None
 
 
-def executable_price_by_storage(obs_list: list, name: str, storage: str) -> Optional[int]:
-    """同じ機種・容量で色が複数あるとき、最も低い色の価格（保守的）。"""
-    ps = [o["price"] for o in obs_list if o["name"] == name and o["storage"] == storage]
+def _strong(obs: dict) -> bool:
+    """商品単位の根拠がある観測（商品詳細URL、または一覧内で一意に特定できる行）。参考価格は含まない。"""
+    return obs.get("evidence") in ("item", "list_row_unique")
+
+
+def match_target(obs: dict, target: dict) -> Optional[str]:
+    """観測が対象商品と一致するか。一致しなければ理由。型番・容量は必須、色は target にあるときだけ照合、国内版・SIMフリー・新品未開封・価格種別も照合。"""
+    if target.get("product_id") and obs.get("product_id") and obs["product_id"] != target["product_id"]:
+        return "product_id_mismatch"
+    if not target.get("model_number") or obs.get("model_number") != target["model_number"]:
+        return "model_number_mismatch"
+    if target.get("storage") and obs.get("storage") != target["storage"]:
+        return "storage_mismatch"
+    if target.get("name") and obs.get("name") != target["name"]:
+        return "name_mismatch"
+    if target.get("color") and obs.get("color") != target["color"]:
+        return "color_mismatch"
+    if obs.get("price_type") != "BUYBACK_CASH":
+        return "price_type_mismatch"
+    return None
+
+
+def executable_price(obs_list: list, target: dict, now: datetime) -> Optional[dict]:
+    """対象商品の、いま利益計算に使える買取価格の観測（最も低い価格＝保守的）。色を指定しなければ、同じ型番の中で最も低い色。
+    期限切れ・状態不明・型番不一致・参考価格（商品単位の根拠が不十分）は使わない。"""
+    ok = [o for o in obs_list if match_target(o, target) is None and is_current(o, now) and _strong(o)]
+    return min(ok, key=lambda o: o["price"]) if ok else None
+
+
+def executable_price_by_storage(obs_list: list, name: str, storage: str, now: datetime, model_numbers=None) -> Optional[int]:
+    """同じ機種・容量の中で最も低い色の価格。model_numbers を渡せばその型番だけ。期限切れなどは使わない。"""
+    ps = [o["price"] for o in obs_list if o.get("name") == name and o.get("storage") == storage and is_current(o, now) and _strong(o)
+          and (model_numbers is None or o.get("model_number") in model_numbers)]
     return min(ps) if ps else None
 
 
-def fetch_shop(*, fetch: Optional[Callable] = None, now: datetime, ledger=None, max_age_hours: float = 24) -> dict:
+def fetch_shop(*, fetch: Optional[Callable] = None, now: datetime, ledger=None, max_age_hours: float = MAX_AGE_HOURS) -> dict:
     """台帳で fetch_allowed が承認された場合だけ取得する。承認がなければ取得しない（自動実行を有効化しない）。"""
     from src.market import publication_guard as pg
-    if not pg.can_fetch(ledger, "src_kaitori_rudeya", now):
+    if not pg.can_fetch(ledger, SOURCE_ID, now):
         return {"ok": False, "error": "fetch_not_permitted", "observations": []}
     body, why = (fetch or (lambda u: (None, "no_fetch")))(URL)
     if not body:
@@ -87,28 +184,44 @@ def fetch_shop(*, fetch: Optional[Callable] = None, now: datetime, ledger=None, 
     return {"ok": True, "error": None, "observations": observations(items, now, max_age_hours=max_age_hours)}
 
 
-# ---- 独立した2社目の判定 -----------------------------------------------------------------------------------------
-OPERATORS = {"kaitori_shouten": "株式会社エルシーエス", "src_kaitori_rudeya": OPERATOR, "kaitori_itchome": None}
-
-
-def independent_sources(rows: list) -> dict:
-    """{"count": 独立した買取先の数, "reasons": {source: 理由}}。次の全てを満たした行だけ数える:
-    運営会社が判明している／商品ページ（商品単位のURL）である／型番または商品名の根拠がある／価格が正。
-    運営会社が不明（買取一丁目など）・一覧URLだけ・同じ運営会社は数えない。"""
-    seen, reasons = {}, {}
-    for r in rows:
-        sid = str(r.get("source_id") or "")
-        op = r.get("operator") or OPERATORS.get(sid)
-        if not op:
-            reasons[sid] = "operator_unknown"
-        elif not (r.get("model_number") or r.get("name")):
-            reasons[sid] = "product_not_identified"
-        elif not r.get("url"):
-            reasons[sid] = "no_evidence_url"
-        elif not (isinstance(r.get("price"), int) and r["price"] > 0):
-            reasons[sid] = "no_price"
-        elif op in seen:
-            reasons[sid] = f"same_operator_as:{seen[op]}"
+# ---- 独立した買取先 -----------------------------------------------------------------------------------------------
+def independent_sources(rows: list, target: dict, now: datetime) -> dict:
+    """同一商品（target）について独立した買取先を数える。{"count", "sources": [source_id], "reasons": {"source_id#i": 理由}}。
+    数える条件（すべて）: 取得元が店舗マスターにある／行の運営会社がマスターと一致（自由入力を信用しない）／対象と一致（型番・容量・色・
+    商品ID・価格種別）／国内版・SIMフリー・新品未開封／取得日時と有効期限・価格保証期限が有効／商品単位の根拠（店舗マスターの
+    商品詳細URLの形に合う URL、または一覧内で一意に特定できる行）。同じ運営会社は、ブランドが違っても 1 社。"""
+    seen: dict = {}
+    reasons: dict = {}
+    for i, r in enumerate(rows):
+        sid, key = str(r.get("source_id") or ""), None
+        key = f"{sid}#{i}"
+        m = STORE_MASTER.get(sid)
+        why = None
+        if not m:
+            why = "operator_unknown"
+        elif r.get("operator") and r["operator"] != m["operator"]:
+            why = "operator_mismatch"
         else:
-            seen[op] = sid
-    return {"count": len(seen), "reasons": reasons}
+            why = match_target(r, target) or current_reason(r, now)
+            if not why:
+                url_ok = bool(m["item_url"].match(str(r.get("url") or "")))
+                if not (url_ok or r.get("evidence") == "list_row_unique"):
+                    why = "no_item_level_evidence"
+        if why:
+            reasons[key] = why
+        elif m["operator"] in seen:
+            reasons[key] = f"same_operator_as:{seen[m['operator']]}"
+        else:
+            seen[m["operator"]] = sid
+    return {"count": len(seen), "sources": list(seen.values()), "reasons": reasons}
+
+
+def sell_row_for(obs_list: list, target: dict, now: datetime) -> Optional[dict]:
+    """通常の価格選択（profit_classes.classify の sell_row）に渡す行。使える観測が無ければ None（参考価格は渡さない）。"""
+    o = executable_price(obs_list, target, now)
+    if not o:
+        return None
+    ind = independent_sources(obs_list, target, now)
+    return {"product_id": target.get("product_id"), "price": o["price"], "source_name": "買取ルデヤ", "store": "買取ルデヤ",
+            "observed_at": o["fetched_at"], "condition": o["condition"], "item_url": o["url"], "source_url": o["url"],
+            "model_number": o["model_number"], "independent_sources": ind["count"]}

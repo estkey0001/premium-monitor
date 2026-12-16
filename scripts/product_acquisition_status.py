@@ -147,15 +147,21 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
     stock = [e for e in (_load("exports/stock_history/latest.json").get("entries") or {}).values() if isinstance(e, dict)]
     # 販売店別の購入側の観測のうち、公開できないもの（非公開の履歴 .private/stock_history_retail.json）も計算には使う（公開はしない）
     stock += [e for e in (_load(".private/stock_history_retail.json").get("entries") or {}).values() if isinstance(e, dict)]
+    # 販売店の観測は、使う時点でも許可（取得・内部利用・保存）を確かめる。許可が失効した取得元・台帳に無い取得元の履歴は、新しい判定に使わない
+    # （既存の非公開の履歴ファイルは消さない。使わないだけ）
+    from src.market import publication_guard as pg
+    ledger = pg.load_ledger()
+    stock = [e for e in stock if e.get("source_type") != "retail_store" or pg.can_store(ledger, str(e.get("store_id") or ""), now)]
     camera_fail = _camera_failures()
     retail = {p["product_id"]: p for p in (diag.get("retail_prices") or {}).get("products") or [] if isinstance(p, dict)}
     cand = {c["product_id"]: c for c in diag.get("candidates") or [] if isinstance(c, dict)}
     act = {a["product_id"]: a for a in (diag.get("actionability") or {}).get("products") or [] if isinstance(a, dict)}
 
     from src.market import retail_observations as ro
-    stock = ro.attach_latest_attempts(stock, ro.load(ROOT / ".private" / "retail_observations" / "latest.json"))
+    stock = ro.attach_latest_attempts(stock, [o for o in ro.load(ROOT / ".private" / "retail_observations" / "latest.json")
+                                              if pg.can_store(ledger, str(o.get("store_id") or ""), now)])
     cond_registry = _condition_registry()
-    rows = []
+    rows, candidates = [], []
     for p in products:
         pid = p["id"]
         model = p.get("model_number") or ""
@@ -185,6 +191,9 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
                                   registry=cond_registry, now=now, hours=fresh_hours,
                                   ship_fn=official_shipping.purchase_shipping, defaults=DEFAULT_COSTS, category=p.get("category"))
         buy_row, buy_now = res.pop("buy_row"), res.pop("buy_now")
+        cnd = pp.candidate(res, pid)                      # LP・通知の候補（配信しない: notify=False。ここでは内部の集計に載せるだけ）
+        if cnd:
+            candidates.append(cnd)
         buy_url = (buy_row or {}).get("source_url") or (buy_row or {}).get("url") or ""
         # 理論上の利益: 確認済みの公式定価 × 有効な買取（14日以内）
         official_ok = r.get("evidence") in ("VERIFIED_CURRENT", "VERIFIED_DATED") and pc._money(r.get("price"))
@@ -233,6 +242,7 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
             "buyback_zero_rows": sum(1 for o in bb_all if not pc._money(o.get("price"))),
         })
     return {"generated_at": now.isoformat(), "fresh_hours": fresh_hours, "rows": rows, "summary": summarize(rows, now),
+            "purchase_candidates": candidates, "candidates_delivered": False,
             "tcg": tcg_summary(now), "sources": {"observations": npo.get("generated_at"), "diagnostics": diag.get("generated_at")}}
 
 

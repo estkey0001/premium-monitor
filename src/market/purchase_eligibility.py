@@ -102,7 +102,7 @@ def evaluate(row: dict, *, now: datetime, price_hours: float = PRICE_HOURS_DEFAU
     member = row.get("membership_required")
     if member is True:
         reasons.append("membership_required")
-    elif member is not False and not _registry_no_membership(row, registry):
+    elif member is not False and not _registry_no_membership(row, registry, now, product):
         reasons.append("purchase_condition_unconfirmed")       # 会員限定・購入条件が不明なら確認済みと扱わない
     if anomaly(price, all_prices):
         reasons.append("price_anomaly")
@@ -110,9 +110,15 @@ def evaluate(row: dict, *, now: datetime, price_hours: float = PRICE_HOURS_DEFAU
             "landed_cost": landed_cost(row)}
 
 
-def _registry_no_membership(row, registry) -> bool:
+def _registry_no_membership(row, registry, now: datetime | None = None, product: dict | None = None) -> bool:
+    """登録が「会員登録なしで買える」の根拠になるか。membership_required=False と書いてあるだけでは足りず、
+    承認状態・確認日（期限内・未来でない）・確認方法・対象商品／カテゴリ・URLパス・公式ドメイン・除外パスをすべて検証した登録だけ。
+    未承認・期限切れ・別商品向け・対象範囲外の登録は、会員条件の根拠にしない。"""
     e = (registry or {}).get(_pc().channel_id(row))
-    return isinstance(e, dict) and e.get("membership_required") is False
+    if not isinstance(e, dict) or e.get("membership_required") is not False:
+        return False
+    ok, _why = _pc().validate_registry_entry(e, row, now, product)
+    return ok
 
 
 def choose(rows: list, **kw) -> tuple[dict | None, list[dict]]:

@@ -82,16 +82,57 @@ def can_publish_price(ledger, source_id: str, now: datetime | None = None) -> bo
     return can_store(ledger, source_id, now) and permissions(ledger, source_id, now)["price_republish_allowed"]
 
 
-PRICE_FIELDS = ("price", "price_tax_included", "price_observed_at", "url", "source_url", "shipping_jpy", "shipping_basis",
-                "stock_checked_at", "last_checked_at", "observed_at")
+def can_use_internally(ledger, source_id: str, now: datetime | None = None) -> bool:
+    """内部の計算（利益判定）に使ってよいか。取得と内部利用の両方の許可が有効なときだけ。保存や公開の許可とは別。"""
+    p = permissions(ledger, source_id, now)
+    return p["fetch_allowed"] and p["internal_use_allowed"]
+
+
+def sources_for_url(ledger, url: str) -> list:
+    """URL のドメインが公式ドメインに含まれる台帳の取得元の一覧（source_id）。台帳なし・一致なしは空。"""
+    if ledger is None:
+        return []
+    h = _handoff()
+    return [e["source_id"] for e in ledger.get("sources") or [] if h._domain_ok(url, e.get("official_domains") or [])]
+
+
+def url_matches_source(ledger, source_id: str, url: str) -> bool:
+    """URL が、その取得元の台帳の公式ドメインに属するか（取得元の名前と URL の食い違いを許さない）。"""
+    return source_id in sources_for_url(ledger, url)
+
+
+def url_publishable(ledger, source_id: str, url: str, now: datetime | None = None) -> bool:
+    """根拠URLとして載せてよいか。保存が許可され、URL が台帳の公式ドメインのもので、台帳に規約などの根拠URLがあるときだけ。"""
+    if not url or not can_store(ledger, source_id, now) or not url_matches_source(ledger, source_id, url):
+        return False
+    e = next((x for x in ledger["sources"] if x["source_id"] == source_id), None)
+    return bool(e and e.get("evidence_urls"))
+
+
+# 公開側に出してよい項目は、ここに列挙したものだけ（除外方式にしない。列挙にない項目は元の行にあっても出さない）。
+# 価格の公開が許可されていない取得元（保存だけ許可）は PUBLIC_BASE_FIELDS だけ。価格・時刻・送料・識別の詳細は出さない。
+PUBLIC_BASE_FIELDS = ("key", "product_id", "product_name", "category", "store_id", "store", "source_type", "event_type",
+                      "variant", "condition", "state", "stock_state", "identity_status", "purchase_limit")
+PUBLIC_PRICE_FIELDS = ("price", "price_tax_included", "price_tax_basis", "price_observed_at", "stock_checked_at",
+                       "attempted_at", "attempt_ok", "observed_at", "last_checked_at", "shipping_jpy", "shipping_basis",
+                       "membership_required", "stock_evidence", "model_number", "jan") + tuple(
+    f"{p}_{k}" for p in ("expected", "observed") for k in ("model_number", "jan", "capacity", "color"))
+PUBLIC_URL_FIELDS = ("url", "source_url")
+# 後方互換（価格・時刻の項目の一覧）
+PRICE_FIELDS = PUBLIC_PRICE_FIELDS + ("stock_checked_at",)
 
 
 def public_row(row: dict, ledger, source_id: str, now: datetime | None = None) -> dict | None:
-    """公開リポジトリに入れてよい形の行。個別価格の公開が許可されていなければ価格・URL・時刻を落とす。
-    保存の許可すら無い取得元は None（公開側に何も出さない）。"""
+    """公開リポジトリに入れてよい形の行（公開してよい項目を明示的に選ぶ）。
+    保存の許可が無い取得元は None（公開側に何も出さない）。URL は公式ドメインで根拠URLがあるときだけ出す。
+    価格・時刻・送料は、個別価格の公開が許可された取得元だけ。"""
     if not can_store(ledger, source_id, now):
         return None
+    allowed = list(PUBLIC_BASE_FIELDS)
     if can_publish_price(ledger, source_id, now):
-        return dict(row)
-    keep_url = ("url", "source_url")        # 根拠URL（参照リンク）は載せてよいが、価格・時刻・送料は載せない
-    return {k: v for k, v in row.items() if k not in PRICE_FIELDS or k in keep_url}
+        allowed += PUBLIC_PRICE_FIELDS
+    out = {k: row[k] for k in allowed if k in row}
+    for k in PUBLIC_URL_FIELDS:
+        if k in row and url_publishable(ledger, source_id, row[k], now):
+            out[k] = row[k]
+    return out

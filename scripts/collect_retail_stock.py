@@ -6,7 +6,8 @@
   キャッシュが無いときだけ polite 経由で取るが、それも公開許可台帳（data/publication_ledger.json）で fetch_allowed・
   internal_use_allowed が承認済みの取得元だけ。台帳に無い・未承認の取得元は、新しい取得をしない（fetch_not_permitted）
 - 設定値（カタログの型番・JAN）と、ページに書かれていた値（observed）を分ける。一致が確認できなければ価格を採用しない
-- 全件は非公開（.private/retail_observations/latest.json）にだけ書く。公開リポジトリに入る exports/retail_observations/latest.json は、
+- 取得前に取得許可、内部利用前に内部利用許可、永続保存前に保存許可、公開前に個別価格の公開許可を確認する。許可の無い行は書かない（件数だけ記録する）
+- 保存してよい行は非公開（.private/retail_observations/latest.json）にだけ書く。公開リポジトリに入る exports/retail_observations/latest.json は、
   台帳で個別価格の公開が承認された取得元だけ価格・URL・時刻を出し、承認のない取得元は出さない（保存の許可すら無ければ行ごと出さない）
 - 取得に失敗した行は attempt_ok=False の観測として残す（在庫の確認時刻にしない。過去の在庫ありを復活させない根拠になる）
 - 生 HTML・Cookie・認証情報は保存しない
@@ -47,7 +48,7 @@ def collect(catalog: dict, fetch, now: datetime, ledger=None, cache_get=None) ->
     from src.market import publication_guard as pg
     from src.market import retail_observations as ro
     from src.market import store_page_parsers as sp
-    cache_get = cache_get or (lambda u: run_cache.get(u)[0])
+    cache_get = cache_get or (lambda u: run_cache.get(u, ledger=ledger)[0])
     rows, status = [], {}
     stamp = now.isoformat(timespec="seconds")
     for e in catalog.get("entries") or []:
@@ -60,11 +61,11 @@ def collect(catalog: dict, fetch, now: datetime, ledger=None, cache_get=None) ->
         if parser is None:
             status[key] = "no_parser"
             continue
+        if not pg.can_fetch(ledger, e["store_id"], now) or not pg.url_matches_source(ledger, e["store_id"], e["url"]):
+            status[key] = "fetch_not_permitted"        # 取得・内部利用の許可が無い（未登録・未承認・期限切れ・URL が台帳の公式ドメインでない）取得元は、取得もキャッシュの再利用もしない
+            continue
         html, why = cache_get(e["url"]), ""
         if html is None:
-            if not pg.can_fetch(ledger, e["store_id"], now):
-                status[key] = "fetch_not_permitted"                 # 台帳に承認が無い取得元は新しく取りに行かない
-                continue
             html, why = fetch(e["url"])
         if html is None:
             status[key] = why or "fetch_failed"                      # 403・429・robots 禁止・失敗は観測にしない（失敗の記録だけ残す）
@@ -114,8 +115,11 @@ def main(fetch=None, now: datetime | None = None, private_out: Path = PRIVATE_OU
     now = now or now_jst()
     ledger = pg.load_ledger() if ledger == "load" else ledger
     rows, status = collect(yaml.safe_load(CATALOG.read_text(encoding="utf-8")) or {}, fetch, now, ledger)
-    ro.save(private_out, rows, now)
-    ro.save(public_out, public_rows(rows, ledger, now), now)
+    # 保存の許可（取得・内部利用・保存）がある取得元の行だけ永続保存する。許可の無い行は、価格・URL・商品情報をファイルに残さず、件数だけ記録する
+    storable = [r for r in rows if pg.can_store(ledger, r["store_id"], now)]
+    suppressed = {"not_storable": len(rows) - len(storable)} if len(rows) != len(storable) else None
+    ro.save(private_out, storable, now, suppressed)
+    ro.save(public_out, public_rows(storable, ledger, now), now)
     kinds: dict = {}
     for s in status.values():
         k = s.split(" ")[0]

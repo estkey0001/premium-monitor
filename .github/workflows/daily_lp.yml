@@ -525,6 +525,14 @@ jobs:
         env:
           PYTHONPATH: .
 
+      # 13.92 購入側の利益判定（内部の集計。購入側の適格性 → 買取の照合 → 経費 → 利益判定 → 通知候補）。
+      # 出力は .private/ だけ（gitignore 済み。公開リポジトリ・LP・通知の送信には渡さない）。許可（取得・内部利用・保存）が失効した取得元の観測は使わない
+      - name: Purchase-side profit status (internal only)
+        run: mkdir -p .private && python scripts/product_acquisition_status.py --json .private/product_acquisition_status.json --md .private/product_acquisition_status.md
+        continue-on-error: true
+        env:
+          PYTHONPATH: .
+
       # 13.95 価格の履歴（商品詳細）。実際に観測した値だけを前回の履歴に足す（補間しない・時刻を書き換えない）
       - name: Update price history
         run: mkdir -p exports/price_history && python scripts/update_price_history.py

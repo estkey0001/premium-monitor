@@ -53,7 +53,7 @@ def _collect_one(html, store, expected, parser):
         "price_republish_allowed": False, "aggregate_publish_allowed": False, "aggregate_kinds": [],
         "evidence_urls": ["https://x.example/terms"], "verified_at": "2026-12-01T00:00:00+09:00",
         "expires_at": "2099-01-01T00:00:00+09:00", "approval_status": "approved"}]}
-    rows, status = crs.collect(cat, lambda u: (html, ""), NOW, led, cache_get=lambda u: html)
+    rows, status = crs.collect(cat, lambda u: (html, ""), NOW, led, cache_get=lambda u: (html, NOW.timestamp() - 60))
     return rows[0], status
 
 

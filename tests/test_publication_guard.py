@@ -54,13 +54,20 @@ def test_公開の許可だけがtrueでも取得_保存の禁止を打ち消さ
     assert not pg.can_publish_price(no_storage, "shop", NOW)
 
 
-def test_公開用の行は許可のない価格_時刻を落とし_根拠URLだけ残す():
+def test_公開用の行は_公開許可ごとに独立して項目を選ぶ():
     row = {"product_id": "p", "price": 100, "price_tax_included": 100, "price_observed_at": "x", "url": "https://shop.example/p",
            "stock_checked_at": "x", "shipping_jpy": 0, "state": "IN_STOCK"}
-    pub = pg.public_row(row, led(entry()), "shop", NOW)
-    assert pub == {"product_id": "p", "url": "https://shop.example/p", "state": "IN_STOCK"}
-    full = pg.public_row(row, led(entry(price_republish_allowed=True)), "shop", NOW)
-    assert full["price"] == 100
+    assert pg.public_row(row, led(entry()), "shop", NOW) is None                        # 内部保存のみ: 行そのものを出さない
+    assert pg.public_row(row, led(entry(evidence_url_publish_allowed=True)), "shop", NOW) is None    # URL の許可だけでは出さない
+    assert pg.public_row(row, led(entry(aggregate_publish_allowed=True, aggregate_kinds=["max"])), "shop", NOW) is None
+    stock = pg.public_row(row, led(entry(stock_publish_allowed=True)), "shop", NOW)     # 在庫・商品情報だけ
+    assert stock == {"product_id": "p", "state": "IN_STOCK", "stock_checked_at": "x"}
+    price = pg.public_row(row, led(entry(price_republish_allowed=True)), "shop", NOW)   # 価格だけ（URL の許可なし）
+    assert price["price"] == 100 and "url" not in price and "shipping_jpy" in price
+    full = pg.public_row(row, led(entry(price_republish_allowed=True, evidence_url_publish_allowed=True)), "shop", NOW)
+    assert full["url"] == "https://shop.example/p"
+    other = dict(row, url="https://evil.example/p")
+    assert "url" not in pg.public_row(other, led(entry(price_republish_allowed=True, evidence_url_publish_allowed=True)), "shop", NOW)
 
 
 def test_実際の台帳は承認済みの取得元が0件でこのPRは価格を公開しない():

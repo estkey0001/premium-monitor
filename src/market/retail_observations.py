@@ -22,7 +22,7 @@ IDENT = ("model_number", "jan", "capacity", "color")
 OBS_KEYS = (("product_id", "store_id") + tuple(f"expected_{k}" for k in IDENT) + tuple(f"observed_{k}" for k in IDENT) +
             ("identity_status", "condition", "price_tax_included", "price_tax_basis", "shipping_jpy", "shipping_basis",
              "purchase_limit", "membership_required", "stock_state", "stock_evidence", "price_observed_at",
-             "stock_checked_at", "attempted_at", "attempt_ok", "url"))
+             "stock_checked_at", "attempted_at", "attempt_ok", "url", "fetched_at", "parsed_at", "from_cache"))
 
 
 def make_observation(**kw) -> dict:
@@ -49,7 +49,7 @@ def to_history_observation(o: dict, store_name: str = "") -> dict | None:
          "price": o.get("price_tax_included"), "price_observed_at": o.get("price_observed_at") or "",
          "url": o.get("url") or "", "source_url": o.get("url") or "", "purchase_limit": o.get("purchase_limit") or ""}
     for k in ("store_id", "identity_status", "price_tax_basis", "shipping_jpy", "shipping_basis", "membership_required",
-              "stock_evidence") + tuple(f"expected_{k}" for k in IDENT) + tuple(f"observed_{k}" for k in IDENT):
+              "stock_evidence", "fetched_at", "parsed_at", "from_cache") + tuple(f"expected_{k}" for k in IDENT) + tuple(f"observed_{k}" for k in IDENT):
         h[k] = o.get(k)
     return h
 

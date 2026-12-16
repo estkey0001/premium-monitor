@@ -400,16 +400,22 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None                       # たどらない（HTTPError として受け取る）
 
 
+FETCHED_AT: dict = {}     # url -> その本文を実際に取得した時刻（epoch 秒）。キャッシュ再利用のときは元の取得時刻
+
+
 def _fetch(url: str) -> tuple[str | None, str]:
     """取得（polite 経由）。同じ実行内で同じ URL を既に取っていれば、その本文を再利用する（二重アクセスの防止）。
     成功した本文だけを非公開のキャッシュ（run_cache。公開リポジトリには入らない）に残す。失敗は残さない。"""
     from src.collectors import run_cache
+    import time as _t
     cached, _at = run_cache.get(url)
     if cached is not None:
+        FETCHED_AT[url] = _at                  # キャッシュの再利用は、元の取得時刻のまま（現在時刻にして鮮度を延ばさない）
         return cached, ""
     body, why = _fetch_uncached(url)
     if body is not None:
-        run_cache.put(url, body)
+        FETCHED_AT[url] = _t.time()            # 直接取得した実時刻
+        run_cache.put(url, body, now=FETCHED_AT[url])
     return body, why
 
 
@@ -484,7 +490,10 @@ def recheck(now: datetime, fetch=_fetch, sleep=None, wait_first: bool | None = N
         seen_hosts.add(host)
         h, why = fetch(t["fetch_url"])
         # 取得した時刻（実行の開始時刻ではない）。テストで now を渡したときは now
-        at = datetime.now(tz=JST) if fetch is _fetch else now
+        if fetch is _fetch and isinstance(FETCHED_AT.get(t["fetch_url"]), (int, float)) and h is not None:
+            at = datetime.fromtimestamp(FETCHED_AT[t["fetch_url"]], tz=JST)      # 取得した時刻（キャッシュ再利用なら元の取得時刻）
+        else:
+            at = datetime.now(tz=JST) if fetch is _fetch else now
         base = {"product_id": t["product_id"], "url": t["url"], "model": t["model"], "match": t["match"],
                 "recorded_price": t["price"], "observed_at": at.isoformat(timespec="seconds")}
         if t["fetch_url"] != t["url"]:

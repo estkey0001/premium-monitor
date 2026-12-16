@@ -76,7 +76,7 @@ def test_黒字_現在購入可能で候補が作られるが通知は配信さ�
     cand = pp.candidate(res, "p")
     assert cand["net_profit"] == 28200 and cand["notify"] is False
     assert "retail:p:s1" in hist["entries"] and obs[0]["observed_jan"] == JAN and obs[0]["identity_status"] == "match"
-    assert public == [{k: v for k, v in public[0].items()}] and "price_tax_included" not in public[0]   # 公開許可なし: 価格は公開側に出ない
+    assert public == []                                                    # 公開許可なし: 公開側に行そのものを出さない
 
 
 def test_赤字():
@@ -153,11 +153,11 @@ def test_台帳に承認の無い取得元は新しく取得しない_公開も�
     assert obs == [] and called == [] and status["p@s1"] == "fetch_not_permitted"
     # キャッシュの本文も、取得・内部利用の許可が無ければ再利用しない（許可の失効後に前の本文で観測を作らない）
     cached = []
-    obs, _ = crs.collect(catalog, lambda u: called.append(u) or (None, "x"), NOW, None, cache_get=lambda u: cached.append(u) or page())
+    obs, _ = crs.collect(catalog, lambda u: called.append(u) or (None, "x"), NOW, None, cache_get=lambda u: cached.append(u) or (page(), NOW.timestamp() - 60))
     assert called == [] and cached == [] and obs == []
     # 許可があれば、同じ実行で既に取った本文（キャッシュ）を再利用する（二重アクセスをしない）
     led = ledger("s1")
-    obs, _ = crs.collect(catalog, lambda u: called.append(u) or (None, "x"), NOW, led, cache_get=lambda u: page())
+    obs, _ = crs.collect(catalog, lambda u: called.append(u) or (None, "x"), NOW, led, cache_get=lambda u: (page(), NOW.timestamp() - 60))
     assert called == [] and obs[0]["price_tax_included"] == 100000
     assert crs.public_rows(obs, None, NOW) == []                                     # 台帳なしは公開側に何も出ない
 

@@ -1,0 +1,318 @@
+{
+ "schema": "purchase_channel_conditions_proposed/2",
+ "_note": "AI・プログラムが公式の一次情報を調べて作った登録案（確認日 2026-12-16）。status は proposed のまま、判定（purchase_channel_conditions.json）には読み込まない。確認方法は programmatic_verified（機械可読な一次情報をプログラムで確認）か、証拠が足りないもの（new_basis が null）。human_confirmed は常に false。人が根拠URLの文言を確認し、status=approved・confirmation.method=human・human_confirmed=true にして purchase_channel_conditions.json の channels へ移したものだけが有効になる。新品（new）と新品未開封（unopened_basis）は別。",
+ "proposals": [
+  {
+   "channel_id": "src_apple_jp",
+   "seller": "Apple",
+   "domains": [
+    "apple.com"
+   ],
+   "applicable_paths": [
+    "/jp/shop/buy-iphone/",
+    "/jp/shop/buy-airpods/"
+   ],
+   "excluded_paths": [
+    "/jp/shop/refurbished"
+   ],
+   "scope": {
+    "product_ids": [
+     "prod_iphone17_256",
+     "prod_iphoneair_256",
+     "prod_iphoneduo_256",
+     "prod_airpods_pro3"
+    ],
+    "skus": [
+     "MG674J/A",
+     "MG684J/A",
+     "MG694J/A",
+     "MG6A4J/A",
+     "MG6C4J/A",
+     "MG274J/A",
+     "MG284J/A",
+     "MG294J/A",
+     "MG2A4J/A",
+     "MK244J/A",
+     "MK254J/A",
+     "MFHP4J/A"
+    ]
+   },
+   "proposed_condition": "new",
+   "new_basis": {
+    "kind": "machine_readable",
+    "evidence_url": "https://www.apple.com/jp/shop/buy-iphone/iphone-duo",
+    "statement": "購入ページの商品データに、各部品番号の refurbProduct=false（整備済製品ではない）。整備済製品は別パス /jp/shop/refurbished",
+    "checked_on": "2026-12-16",
+    "coverage": "iPhone 17(20件)・Air(24件)・Duo(16件)・AirPods Pro 3(1件)で true は 0 件"
+   },
+   "unopened_basis": null,
+   "confirmation": {
+    "method": "programmatic_verified",
+    "human_confirmed": false
+   },
+   "membership_required": false,
+   "human_needed": [
+    "「整備済みでない=新品」と読んでよいか",
+    "新品が『未開封』で出荷される公式の説明が無い（買取の条件が新品未開封のため、Cに届くには未開封の根拠か人の判断が要る）"
+   ],
+   "status": "proposed",
+   "valid_days": 90,
+   "verified_at": "2026-12-16",
+   "condition": "new"
+  },
+  {
+   "channel_id": "src_canon_official",
+   "seller": "Canon",
+   "domains": [
+    "store.canon.jp"
+   ],
+   "applicable_paths": [
+    "/online/g/"
+   ],
+   "excluded_paths": [
+    "/online/c/c010102/"
+   ],
+   "scope": {
+    "product_ids": [
+     "prod_r5ii"
+    ],
+    "skus": [
+     "6536C001"
+    ]
+   },
+   "proposed_condition": "new",
+   "new_basis": {
+    "kind": "page_category",
+    "evidence_url": "https://store.canon.jp/online/g/g6536C001/",
+    "statement": "商品ページの現在位置が レンズ交換式カメラ > ハイアマチュア/ミドルモデル > EOS R5 Mark II（アウトレット/再調整品の c010102 ではない）。新品と明言した文言は未確認",
+    "checked_on": "2026-12-16"
+   },
+   "unopened_basis": null,
+   "confirmation": {
+    "method": "programmatic_verified",
+    "human_confirmed": false
+   },
+   "membership_required": null,
+   "human_needed": [
+    "カメラ本体の商品ページが新品のみか（規約・ご利用ガイドの文言）",
+    "会員限定ではないか（Canon ID は購入に必須か）",
+    "規約本文の自動取得の条項（未取得）"
+   ],
+   "status": "proposed",
+   "valid_days": 90,
+   "verified_at": "2026-12-16",
+   "condition": "new"
+  },
+  {
+   "channel_id": "src_nikon_direct",
+   "seller": "ニコンイメージングジャパン",
+   "domains": [
+    "nij.nikon.com",
+    "shop.nikon-image.com"
+   ],
+   "applicable_paths": [
+    "/shop/g/"
+   ],
+   "excluded_paths": [
+    "/shop/r/r8080/"
+   ],
+   "scope": {
+    "product_ids": [
+     "prod_z8"
+    ],
+    "skus": [
+     "4960759909947"
+    ]
+   },
+   "proposed_condition": "new",
+   "new_basis": {
+    "kind": "page_category",
+    "evidence_url": "https://nij.nikon.com/shop/g/g4960759909947/",
+    "statement": "商品ページの現在位置が ミラーレスカメラ > フルサイズ > ボディー（アウトレット /shop/r/r8080/ は新品アウトレットと整備済製品が同居するため除外）。新品と明言した文言は未確認",
+    "checked_on": "2026-12-16"
+   },
+   "unopened_basis": null,
+   "confirmation": {
+    "method": "programmatic_verified",
+    "human_confirmed": false
+   },
+   "membership_required": false,
+   "human_needed": [
+    "アウトレット以外の商品ページが新品のみか",
+    "3年安心サポート等の付帯オプションが価格に含まれないか"
+   ],
+   "status": "proposed",
+   "valid_days": 90,
+   "verified_at": "2026-12-16",
+   "condition": "new"
+  },
+  {
+   "channel_id": "src_fujifilm_official",
+   "seller": "富士フイルム",
+   "domains": [
+    "mall-jp.fujifilm.com"
+   ],
+   "applicable_paths": [
+    "/shop/g/"
+   ],
+   "excluded_paths": [
+    "/shop/c/crefurbish/"
+   ],
+   "scope": {
+    "product_ids": [
+     "prod_x100vi"
+    ]
+   },
+   "proposed_condition": "new",
+   "new_basis": null,
+   "unopened_basis": null,
+   "confirmation": {
+    "method": "programmatic_verified",
+    "human_confirmed": false
+   },
+   "membership_required": true,
+   "human_needed": [
+    "会員限定・本人確認が必要（membership_required=true のため購入側の候補にならない）",
+    "整備品 /shop/c/crefurbish/ と新品の商品ページの区別"
+   ],
+   "status": "proposed",
+   "valid_days": 90,
+   "verified_at": "2026-12-16",
+   "condition": "new"
+  },
+  {
+   "channel_id": "src_ricoh_imaging",
+   "seller": "リコーイメージング",
+   "domains": [
+    "ricohimagingstore.com"
+   ],
+   "applicable_paths": [
+    "/Form/Product/"
+   ],
+   "excluded_paths": [
+    "/Form/Product/ProductList.aspx?shop=0&cat=006"
+   ],
+   "scope": {
+    "product_ids": [
+     "prod_gr4",
+     "prod_gr4_hdf"
+    ],
+    "skus": [
+     "S0001551",
+     "S0001566"
+    ]
+   },
+   "proposed_condition": "new",
+   "new_basis": null,
+   "unopened_basis": null,
+   "confirmation": {
+    "method": "programmatic_verified",
+    "human_confirmed": false
+   },
+   "membership_required": null,
+   "human_needed": [
+    "通常商品と訳アリ（cat=006・中古は【中古品】表記）の区別",
+    "抽選販売（購入の条件）の扱い"
+   ],
+   "status": "proposed",
+   "valid_days": 90,
+   "verified_at": "2026-12-16",
+   "condition": "new"
+  },
+  {
+   "channel_id": "src_sony_store",
+   "seller": "ソニー",
+   "domains": [
+    "sony.jp",
+    "store.sony.jp"
+   ],
+   "applicable_paths": null,
+   "excluded_paths": [
+    "/ss_pur_select/products/comp_acc_0000013/"
+   ],
+   "scope": {
+    "product_ids": [
+     "prod_a1ii",
+     "prod_a7rv"
+    ]
+   },
+   "proposed_condition": "new",
+   "new_basis": null,
+   "unopened_basis": null,
+   "confirmation": {
+    "method": "programmatic_verified",
+    "human_confirmed": false
+   },
+   "membership_required": null,
+   "human_needed": [
+    "新品のみと明言する文言（未確認）",
+    "アウトレット経路の分離"
+   ],
+   "status": "proposed",
+   "valid_days": 90,
+   "verified_at": "2026-12-16",
+   "condition": "new"
+  },
+  {
+   "channel_id": "src_nintendo_store",
+   "seller": "任天堂",
+   "domains": [
+    "store-jp.nintendo.com"
+   ],
+   "applicable_paths": [
+    "/item/"
+   ],
+   "excluded_paths": [],
+   "scope": {
+    "product_ids": [
+     "prod_switch2"
+    ]
+   },
+   "proposed_condition": "new",
+   "new_basis": null,
+   "unopened_basis": null,
+   "confirmation": {
+    "method": "programmatic_verified",
+    "human_confirmed": false
+   },
+   "membership_required": true,
+   "human_needed": [
+    "日本側の公式ページに新品のみの明言が無い",
+    "購入は待機室・会員（My Nintendo）。取得しない"
+   ],
+   "status": "proposed",
+   "valid_days": 90,
+   "verified_at": "2026-12-16",
+   "condition": "new"
+  },
+  {
+   "channel_id": "src_playstation_official",
+   "seller": "ソニー・インタラクティブエンタテインメント",
+   "domains": [
+    "direct.playstation.com"
+   ],
+   "applicable_paths": null,
+   "excluded_paths": [],
+   "scope": {
+    "product_ids": [
+     "prod_ps5_pro"
+    ]
+   },
+   "proposed_condition": "new",
+   "new_basis": null,
+   "unopened_basis": null,
+   "confirmation": {
+    "method": "programmatic_verified",
+    "human_confirmed": false
+   },
+   "membership_required": null,
+   "human_needed": [
+    "403 のため確認できない（回避しない）"
+   ],
+   "status": "proposed",
+   "valid_days": 90,
+   "verified_at": "2026-12-16",
+   "condition": "new"
+  }
+ ]
+}

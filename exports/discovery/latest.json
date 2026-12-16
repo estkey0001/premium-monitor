@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T05:42:52+09:00",
+  "generated_at": "2026-12-16T09:34:33+09:00",
   "apple": {
     "source": "apple_jp_official",
     "list_status": "ok",
@@ -12,13 +12,13 @@
       "iphone-duo"
     ],
     "checked": [
-      "iphone-16",
-      "iphone-17"
+      "iphone-air",
+      "iphone-duo"
     ],
     "errors": {},
     "unknown_parts": 10,
-    "matched": 1,
-    "pending": 2,
+    "matched": 4,
+    "pending": 3,
     "requests": 3,
     "cutoff": "",
     "saved": true
@@ -322,9 +322,9 @@
     "unknown_official_products": 58,
     "apple_candidates": 15,
     "tcg_products": 56,
-    "event_candidates": 225,
+    "event_candidates": 226,
     "review_required_announcements": 4,
-    "matched_events": 60,
+    "matched_events": 61,
     "stale_events": 161,
     "approved_events": 0,
     "registered_events": 0

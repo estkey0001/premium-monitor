@@ -96,3 +96,17 @@ def test_公式の再確認で直接取得したら_実際の取得時刻を記�
 
 
 import pytest  # noqa: E402
+
+
+def test_時計のずれの許容内の未来は今に丸める_許容を超えると採らない():
+    """未来の取得時刻の許容は5分（時計のずれ）。許容内でも「いまより新しい確認時刻」にはならず、超えるものは採らない。"""
+    assert crs.CLOCK_SKEW.total_seconds() == 300
+    for offset, adopted in ((120, True), (299, True), (301, False), (3600, False)):
+        called = []
+        o = _collect(lambda u, off=offset: (page(), NOW.timestamp() + off),
+                     fetch=lambda u: called.append(u) or (None, "site_blocked"))
+        if adopted:
+            assert not called and o["from_cache"] is True
+            assert datetime.fromisoformat(o["fetched_at"]) == NOW and datetime.fromisoformat(o["stock_checked_at"]) == NOW
+        else:
+            assert called and o["attempt_ok"] is False                           # キャッシュを採らず取り直した

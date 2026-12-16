@@ -65,6 +65,10 @@ def _outlier_reason(item, median) -> str:
                        ("ジャンク", "for_parts"), ("bundle", "bundle"), ("セット", "bundle")]:
         if kw in title:
             return reason
+    if item.get("price_tax_included") is False:
+        return "price_tax_excluded"          # 税抜の価格は税込の相場と混ぜない
+    if item.get("condition_known") is False and ("中古" in title or "未使用品" in title or "used" in title):
+        return "used_suspected"              # 楽天は新品/中古を絞れない。商品名に中古の語があるものは相場に入れない
     if median and price:
         if price < median * 0.5:
             return "below_50pct_median"
@@ -113,6 +117,11 @@ def collect_for_api(api: str, products: dict, resolver: ProductIdentityResolver,
                     or cross_product or res.variant_conflict):
                 health.rejected += 1
                 continue
+            # 新品の仕入れ価格だけを見る。中古と分かるもの・在庫なしは参考にも入れない（在庫不明は除外しない。理由に残す）
+            # （販売店の出品価格だけ。eBay の海外成約価格は従来どおり中古も含めて扱う）
+            if api != "ebay" and (it.get("condition") == "used" or it.get("availability") == "out_of_stock"):
+                health.rejected += 1
+                continue
             # 価格 JPY 換算（eBay は通貨分離、他は JPY）
             price_jpy = _price_jpy(api, it)
             it["_price_jpy"] = price_jpy
@@ -132,13 +141,22 @@ def collect_for_api(api: str, products: dict, resolver: ProductIdentityResolver,
         # Main 昇格判定（API観測を NPO 形式に写して gate に通す）
         for it in kept:
             obs = _to_observation(api, pid, it, ref, agg, dry_run)
-            if is_main_promotable(obs):
+            # 販売店の出品価格（楽天・Yahoo）は、取引可能な確定価格（在庫・税・新品・送料・販売条件がそろう）でなければ
+            # Main に昇格させない。eBay は海外の成約価格（売値側）で別の判定のまま。購入側の条件を当てはめない
+            if is_main_promotable(obs) and _promotion_conditions_met(api, obs):
                 health.main_eligible += 1
             observations.append(obs)
     if health.success:
         health.last_success = NOW.strftime("%Y-%m-%d %H:%M JST")
     return {"api": api, "status": "collected", "configured": status,
             "dry_run": dry_run, "observations": observations, "health": health.as_dict()}
+
+
+def _promotion_conditions_met(api: str, obs: dict) -> bool:
+    """API ごとの追加条件。価格の種類が違うので、販売店の購入条件（trade_confirmed）は楽天・Yahoo だけに当てる。"""
+    if api == "ebay":
+        return True                      # eBay は従来どおり is_main_promotable だけで判定する（成約価格の処理は変えない）
+    return bool(obs.get("trade_confirmed"))
 
 
 def _price_jpy(api, it):
@@ -192,6 +210,17 @@ def _to_observation(api, pid, it, ref, agg, dry_run) -> dict:
         "aggregate": agg,
         "excluded_from_reference": it.get("excluded_from_reference", False),
         "manual_review_required": ident.get("identity_confidence") == "low",
+        # 在庫・送料・ポイントは分けて残す。送料不明を 0 円にしない・ポイントを現金に足さない（利益ロジックはここで確定しない）
+        "stock_state": it.get("availability"),
+        "shipping_status": it.get("shipping_status"),
+        "shipping_jpy": it.get("shipping"),
+        "points_reference": it.get("points"),
+        "point_rate": it.get("point_rate"),
+        "price_tax_included": it.get("price_tax_included"),
+        "condition_known": it.get("condition_known"),
+        "price_kind": "overseas_sold" if api == "ebay" else "retail_listing",
+        # 販売店の出品価格（楽天・Yahoo）だけ、送料の判定・費用の充足・確定価格を分けて残す。eBay（海外の成約価格）には当てはめない
+        **({} if api == "ebay" else market_apis.trade_readiness(it)),
     }
 
 

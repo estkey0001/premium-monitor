@@ -29,6 +29,8 @@ from src.pipeline.normalizer import Normalizer
 logger = logging.getLogger(__name__)
 
 
+from src.market.price_text import parse_price_guarded_why  # noqa: E402
+
 class IosysCollector(BaseCollector):
     """イオシス Collector。"""
 
@@ -61,6 +63,8 @@ class IosysCollector(BaseCollector):
             bp = self._fetch_buyback(buyback_url, product)
             if bp:
                 result["buyback_price"] = bp
+            if getattr(self, "last_buyback_rejects", None):
+                result["raw"]["buyback_rejects"] = self.last_buyback_rejects   # 拒否した理由（再採用しない）
 
         now = datetime.now()
         obs_type = "buyback" if result.get("buyback_price") else "price"
@@ -119,9 +123,11 @@ class IosysCollector(BaseCollector):
             # 価格抽出
             price_el = item.select_one("span.price, div.price, [class*='price']")
             if price_el:
-                price = Normalizer.parse_price(price_el.get_text())
+                price, why, rej = parse_price_guarded_why(price_el.get_text())
                 if price and price > 5000:
                     matched_prices.append(price)
+                elif why != "ok" or rej:
+                    result["raw"].setdefault("price_rejects", []).append({"reason": why, "rejected": rej})
 
             # 在庫数
             stock_match = re.search(r"在庫数[：:]\s*(\d+)", text)
@@ -135,35 +141,34 @@ class IosysCollector(BaseCollector):
             result["is_in_stock"] = True
             result["raw"]["matched_prices"] = sorted(matched_prices)
 
-        # フォールバック: ページ全体から価格スキャン
+        # ページ全体から価格を拾うフォールバックは置かない。商品との対応を確認できない金額
+        # （別機種・複数商品・送料・ポイントなど）を used_price に採用してしまうため。取れなければ None のまま。
         if not matched_prices:
-            all_prices = Normalizer.parse_price_multiple(soup.get_text())
-            reasonable = [p for p in all_prices if 10000 < p < 500000]
-            if reasonable:
-                result["used_price"] = min(reasonable)
-                result["raw"]["fallback_prices"] = reasonable[:5]
+            result["raw"]["used_price_unresolved"] = True
 
         return result
 
     def _fetch_buyback(self, url: str, product: ProductModel) -> Optional[int]:
+        """対象商品の名前（キーワード）を含む価格要素の中だけから、買取価格を取る。
+
+        厳格版が決められなかった要素は、拒否した理由を last_buyback_rejects に残して取らない。
+        ページ全体の正規表現で再取得するフォールバックは置かない（別機種・複数商品の金額の再採用を防ぐ）。
+        """
+        self.last_buyback_rejects = []
         try:
             html = self.fetch_page(url)
             if not html:
                 return None
             soup = self.parse_html(html)
-            # 買取価格テキストを探す
             for el in soup.select("[class*='price'], [class*='kaitori']"):
                 text = el.get_text()
-                if any(kw.lower() in text.lower() for kw in product.keywords):
-                    price = Normalizer.parse_price(text)
-                    if price and 1000 < price < 500000:
-                        return price
-            # regexフォールバック
-            m = re.search(r"買取[^¥￥\d]*[¥￥]?\s*([\d,]+)", soup.get_text())
-            if m:
-                price = Normalizer.parse_price(m.group(1))
+                if not any(kw.lower() in text.lower() for kw in product.keywords):
+                    continue
+                price, why, rej = parse_price_guarded_why(text)
                 if price and 1000 < price < 500000:
                     return price
+                self.last_buyback_rejects.append(
+                    {"reason": why if not price else "price_out_of_allowed_range", "rejected": rej})
         except Exception as e:
             self.logger.debug("Buyback fetch failed: %s", e)
         return None

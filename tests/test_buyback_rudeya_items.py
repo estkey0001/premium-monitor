@@ -254,3 +254,52 @@ def test_取得の許可が無ければ取得しない_保存の許可だけあ�
     r = br.fetch_shop(fetch=lambda u: called.append(u) or (HTML, ""), now=NOW, ledger=_ledger(fetch_allowed=False))
     assert not r["ok"] and r["error"] == "fetch_not_permitted" and called == []
     assert br.persist(tmp_path / "x.json", {"observations": obs()}, _ledger(fetch_allowed=False), NOW)["stored"] == 0
+
+
+# ---- 一覧の行の根拠URL: 公式の一覧ページの許可パスだけ ----
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("url,reason", [
+    ("https://kaitori-rudeya.com/", "list_url_path_not_allowed"),                         # トップページ
+    ("https://kaitori-rudeya.com/about", "list_url_path_not_allowed"),                    # 同一ドメインの無関係なページ
+    ("https://kaitori-rudeya.com/camera", "list_url_path_not_allowed"),                   # 別カテゴリの一覧
+    ("https://kaitori-rudeya.com/iphone?page=2", "list_url_path_not_allowed"),            # クエリつき（許可パスの完全一致ではない）
+    ("https://kaitori-rudeya.com/iphone#x", "list_url_path_not_allowed"),
+    ("https://kaitori-rudeya.com/product/item/6259", "list_url_is_item_page"),            # 商品詳細ページは一覧の行の根拠ではない
+    ("http://kaitori-rudeya.com/iphone", "list_url_domain_mismatch"),                     # HTTPS でない
+    ("https://evil.example/iphone", "list_url_domain_mismatch"),
+    ("https://kaitori-rudeya.com.evil.example/iphone", "list_url_domain_mismatch"),
+])
+def test_一覧の行は_許可された公式の一覧ページ以外では根拠にしない(url, reason):
+    o = _list_row(url=url)
+    assert br.evidence_reason(o) == reason and br.executable_price([o], T, NOW) is None
+    assert br.independent_sources([o], T, NOW)["count"] == 0
+
+
+def test_正規の一覧ページの行は使え_別カテゴリの行は使わない():
+    ok = _list_row()
+    assert br.evidence_reason(ok) is None
+    assert br.evidence_reason(_list_row(name="Canon EOS R5 Mark II")) == "list_category_mismatch"      # iPhone の一覧に無い名前
+
+
+def test_別型番へ同じ商品詳細URLが付くと_どちらも使わない_一覧内の型番の重複も使わない():
+    a, b = obs(page(anchor(7, PRO_S, "178,000円"), anchor(7, PRO_O, "175,000円")))[:2]
+    assert br.executable_price([a, b], T, NOW) is None
+    l1 = _list_row()
+    l2 = dict(l1, price=177000)                                                          # 同じ一覧・同じ取得時刻で同じ型番が2行
+    assert br.executable_price([l1, l2], T, NOW) is None
+    assert br.independent_sources([l1, l2], T, NOW)["reasons"]["src_kaitori_rudeya#0"] == "list_model_duplicated"
+    assert br.executable_price_by_storage([l1, l2], "iPhone 17 Pro", "256GB", NOW) is None
+
+
+def test_台帳の公式ドメインと取得先が違えば_取得も保存もしない(tmp_path):
+    led = _ledger(official_domains=["other.example"])
+    called = []
+    r = br.fetch_shop(fetch=lambda u: called.append(u) or (HTML, ""), now=NOW, ledger=led)
+    assert not called and r["error"] == "url_not_in_ledger_domains"
+    out = tmp_path / "o.json"
+    res = br.persist(out, {"observations": obs()}, led, NOW)
+    assert res["stored"] == 0 and not out.exists()
+    mixed = obs() + [dict(obs()[0], url="https://evil.example/product/item/1")]
+    assert br.persist(out, {"observations": mixed}, _ledger(), NOW)["stored"] == 0 and not out.exists()    # 食い違う観測があれば全体を保存しない

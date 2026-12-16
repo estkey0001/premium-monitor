@@ -71,20 +71,34 @@
     "lot-f25e0b5541a5:deadline_24h": "2026-12-13T04:34:03.584049+09:00",
     "lot-3ef727444a49:deadline_24h": "2026-12-13T04:34:03.584049+09:00",
     "lot-c8dda63f68f3:lottery_open": "2026-12-14T04:02:20.090955+09:00",
-    "lot-b867627fd64e:deadline_24h": "2026-12-15T05:36:47.628614+09:00"
+    "lot-b867627fd64e:deadline_24h": "2026-12-15T05:36:47.628614+09:00",
+    "lot-f3ed077846b6:lottery_open": "2026-12-16T09:28:28.201872+09:00",
+    "lot-c8dda63f68f3:deadline_24h": "2026-12-16T09:28:28.201872+09:00"
   },
   "candidates": [
     {
-      "lottery_id": "lot-b867627fd64e",
+      "lottery_id": "lot-f3ed077846b6",
+      "milestone": "lottery_open",
+      "label": "抽選開始",
+      "fires_at": "2026-12-15T12:00:00+09:00",
+      "tcg": "POKEMON",
+      "product_name": "ポケモンカードゲームMEGA 拡張パック30th CELEBRATION（再販）",
+      "retailer": "ホビーステーション",
+      "entry_url": null,
+      "source_url": "https://www.hbst.net/?p=412389",
+      "message": "ポケモンカードゲームMEGA 拡張パック30th CELEBRATION（再販）（ホビーステーション） 抽選開始"
+    },
+    {
+      "lottery_id": "lot-c8dda63f68f3",
       "milestone": "deadline_24h",
       "label": "締切24時間前",
-      "fires_at": "2026-12-14T23:59:00+09:00",
-      "tcg": "ONE_PIECE",
-      "product_name": "プレミアムカードコレクション -熊本県スペシャル-",
-      "retailer": "ONE PIECEカードゲーム公式ショップ",
+      "fires_at": "2026-12-16T00:00:00+09:00",
+      "tcg": "POKEMON",
+      "product_name": "再販商品のポケモンカードゲームMEGA 拡張パック各種",
+      "retailer": "CARD BOX（加盟店）",
       "entry_url": null,
-      "source_url": "https://bandainamco-am.co.jp/official_shop/onepiece-cardgame/news/important/20261210.html",
-      "message": "プレミアムカードコレクション -熊本県スペシャル-（ONE PIECEカードゲーム公式ショップ・ONE PIECEカードゲーム公式ショップ 熊本店） 締切24時間前"
+      "source_url": "https://cardbox.online/news/detail/?id=1907",
+      "message": "再販商品のポケモンカードゲームMEGA 拡張パック各種（CARD BOX（加盟店）・北国書林辰口店） 締切24時間前"
     }
   ]
 }

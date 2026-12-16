@@ -1,6 +1,35 @@
 {
-  "generated_at": "2026-12-15T05:36:47.651071+09:00",
+  "generated_at": "2026-12-16T09:28:28.219407+09:00",
   "items": [
+    {
+      "first_seen_at": "2026-12-16T09:28:28.201872+09:00",
+      "lottery_id": "lot-f3ed077846b6",
+      "tcg": "POKEMON",
+      "product_name": "ポケモンカードゲームMEGA 拡張パック30th CELEBRATION（再販）",
+      "product_id": "pokemon-拡張パック-30th-celebration",
+      "retailer": "HOBBY_STATION",
+      "retailer_name": "ホビーステーション",
+      "store_name": null,
+      "store_specific": false,
+      "event_type": "LOTTERY",
+      "application_start": "2026-12-15T12:00:00+09:00",
+      "application_end": "2026-12-17T23:59:00+09:00",
+      "winner_announcement_at": null,
+      "purchase_start": null,
+      "purchase_end": null,
+      "application_start_date": null,
+      "application_end_date": null,
+      "winner_announcement_date": "2026-12-24",
+      "purchase_start_date": "2026-12-28",
+      "purchase_end_date": "2027-01-07",
+      "retail_price": null,
+      "source_url": "https://www.hbst.net/?p=412389",
+      "source_type": "STORE_OFFICIAL",
+      "confidence": "medium",
+      "published_at": "2026-12-15T00:00:00+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
+      "status": "OPEN"
+    },
     {
       "first_seen_at": "2026-12-14T04:02:20.090955+09:00",
       "lottery_id": "lot-c8dda63f68f3",
@@ -27,8 +56,8 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-13T22:32:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
-      "status": "OPEN"
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
+      "status": "ENDING_SOON"
     },
     {
       "first_seen_at": "2026-12-11T04:32:27.647619+09:00",
@@ -56,8 +85,8 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": "2026-12-10T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
-      "status": "ENDING_SOON"
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
+      "status": "CLOSED"
     },
     {
       "first_seen_at": "2026-12-11T04:32:27.647619+09:00",
@@ -114,7 +143,7 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": "2026-12-08T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "CLOSED"
     },
     {
@@ -143,7 +172,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-05T18:10:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -230,7 +259,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-30T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "WINNER_ANNOUNCED"
     },
     {
@@ -259,7 +288,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-30T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "WINNER_PURCHASE_PERIOD"
     },
     {
@@ -346,7 +375,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-24T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "WINNER_ANNOUNCED"
     },
     {
@@ -375,7 +404,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-24T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "WINNER_ANNOUNCED"
     },
     {
@@ -549,7 +578,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-13T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -665,7 +694,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-10T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -723,7 +752,7 @@
       "source_type": "MANUAL_VERIFIED",
       "confidence": "medium",
       "published_at": null,
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -752,7 +781,7 @@
       "source_type": "MANUAL_VERIFIED",
       "confidence": "medium",
       "published_at": null,
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -868,7 +897,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-10-20T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -897,7 +926,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-10-16T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -1042,7 +1071,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-10-06T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -1158,7 +1187,7 @@
       "source_type": "MANUAL_VERIFIED",
       "confidence": "medium",
       "published_at": null,
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -1216,7 +1245,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-10-02T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -1245,7 +1274,7 @@
       "source_type": "MANUAL_VERIFIED",
       "confidence": "medium",
       "published_at": null,
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -1390,7 +1419,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-09-18T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -4870,7 +4899,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-16T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -4928,7 +4957,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-16T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5131,7 +5160,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-18T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5160,7 +5189,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-18T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5247,7 +5276,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-20T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5363,7 +5392,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-16T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5392,7 +5421,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-16T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5479,7 +5508,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-14T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5508,7 +5537,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-14T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5537,7 +5566,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-14T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5682,7 +5711,7 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": null,
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5711,7 +5740,7 @@
       "source_type": "MANUFACTURER_OFFICIAL",
       "confidence": "high",
       "published_at": null,
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "UNKNOWN"
     },
     {
@@ -5769,7 +5798,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-11-23T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5798,7 +5827,7 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": null,
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5885,7 +5914,7 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": "2026-11-23T20:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5914,7 +5943,7 @@
       "source_type": "RETAILER_OFFICIAL",
       "confidence": "high",
       "published_at": null,
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5943,7 +5972,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-03T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "ENDED"
     },
     {
@@ -5972,7 +6001,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-06T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "WINNER_PURCHASE_PERIOD"
     },
     {
@@ -6001,7 +6030,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-06T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "WINNER_PURCHASE_PERIOD"
     },
     {
@@ -6030,7 +6059,7 @@
       "source_type": "MANUFACTURER_OFFICIAL",
       "confidence": "high",
       "published_at": null,
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "UNKNOWN"
     },
     {
@@ -6059,7 +6088,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-10T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "WINNER_ANNOUNCED"
     },
     {
@@ -6088,7 +6117,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-11T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "OPEN"
     },
     {
@@ -6117,7 +6146,7 @@
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-13T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "OPEN"
     },
     {
@@ -6142,15 +6171,22 @@
       "purchase_start_date": "2026-12-25",
       "purchase_end_date": "2026-12-31",
       "retail_price": null,
-      "source_url": "https://www.c-labo.jp/shop/namba2nd/blog/628949/",
+      "source_url": "https://www.c-labo.jp/shop/namba2nd/blog/628951/",
       "source_type": "STORE_OFFICIAL",
       "confidence": "medium",
       "published_at": "2026-12-14T00:00:00+09:00",
-      "last_seen_at": "2026-12-15T05:36:47.628614+09:00",
+      "last_seen_at": "2026-12-16T09:28:28.201872+09:00",
       "status": "OPEN"
     }
   ],
   "frequency_by_retailer": {
+    "HOBBY_STATION": {
+      "events_total": 24,
+      "events_last_30d": 6,
+      "events_last_90d": 19,
+      "average_lead_time_hours": 15.0,
+      "average_application_window_hours": 60.0
+    },
     "CARDBOX": {
       "events_total": 5,
       "events_last_30d": 5,
@@ -6171,13 +6207,6 @@
       "events_last_90d": 13,
       "average_lead_time_hours": 24.0,
       "average_application_window_hours": 72.0
-    },
-    "HOBBY_STATION": {
-      "events_total": 23,
-      "events_last_30d": 5,
-      "events_last_90d": 18,
-      "average_lead_time_hours": 15.1,
-      "average_application_window_hours": 60.0
     },
     "SURUGAYA": {
       "events_total": 2,
@@ -6209,7 +6238,7 @@
     },
     "CARD_LABO": {
       "events_total": 140,
-      "events_last_30d": 28,
+      "events_last_30d": 18,
       "events_last_90d": 140,
       "average_lead_time_hours": 0.2,
       "average_application_window_hours": 59.0

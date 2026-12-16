@@ -23,7 +23,9 @@ ORIGIN_MANUAL = "manual"
 API_DEFS = {
     "ebay": {"keys": ("EBAY_APP_ID", "EBAY_CLIENT_ID"), "enable": "ENABLE_EBAY_API",
              "ttl_sec": 3600},
-    "rakuten": {"keys": ("RAKUTEN_APP_ID",), "enable": "ENABLE_RAKUTEN_API", "ttl_sec": 3600},
+    # 楽天は 2026-02-10 の新認証で applicationId と accessKey の両方が必須（旧ドメインは 2026-05-14 停止）。片方だけは未設定扱い
+    "rakuten": {"keys": ("RAKUTEN_APP_ID", "RAKUTEN_ACCESS_KEY"), "require_all": True,
+                "enable": "ENABLE_RAKUTEN_API", "ttl_sec": 3600},
     "yahoo": {"keys": ("YAHOO_SHOPPING_APP_ID",), "enable": "ENABLE_YAHOO_API", "ttl_sec": 3600},
 }
 
@@ -34,7 +36,8 @@ PERMANENT_STATUS = {400, 401, 403}
 
 def is_configured(api: str) -> bool:
     d = API_DEFS.get(api, {})
-    return any(bool(os.environ.get(k)) for k in d.get("keys", ()))
+    check = all if d.get("require_all") else any
+    return check(bool(os.environ.get(k)) for k in d.get("keys", ()))
 
 
 def configured_status(api: str) -> str:

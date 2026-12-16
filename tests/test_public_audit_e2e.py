@@ -38,14 +38,21 @@ def entry(**kw):
     return e
 
 
+# (台帳の登録, 非公開側に価格が残ってよいか, 公開側に価格が出てよいか, どこにも URL が出てはいけないか)
 CASES = {
-    "保存禁止の店舗": (entry(storage_allowed=False), False, False),
-    "公開禁止の店舗": (entry(), True, False),
-    "集計のみ許可": (entry(aggregate_publish_allowed=True, aggregate_kinds=["max"]), True, False),
-    "台帳未登録": (None, False, False),
-    "期限切れ": (entry(expires_at="2026-01-01T00:00:00+09:00"), False, False),
-    "個別の価格公開許可あり": (entry(price_republish_allowed=True), True, True),
+    "保存禁止": (entry(storage_allowed=False), False, False, True),
+    "取得禁止": (entry(fetch_allowed=False), False, False, True),
+    "内部利用禁止": (entry(internal_use_allowed=False), False, False, True),
+    "台帳未登録": (None, False, False, True),
+    "期限切れ": (entry(expires_at="2026-01-01T00:00:00+09:00"), False, False, True),
+    "未承認": (entry(approval_status="pending"), False, False, True),
+    "公開禁止": (entry(), True, False, False),
+    "集計のみ許可": (entry(aggregate_publish_allowed=True, aggregate_kinds=["max"]), True, False, False),
+    "個別の価格公開許可あり": (entry(price_republish_allowed=True), True, True, False),
 }
+URL_PART = "nij.nikon.com/shop/g/"
+fetched: list = []                                # 取得関数が呼ばれた URL（取得の許可が無いのに取りに行っていないことの検査）
+FETCH_OK = ("保存禁止", "公開禁止", "集計のみ許可", "個別の価格公開許可あり")     # 取得・内部利用が許可されている
 
 
 def run_chain(tmp_path, monkeypatch, ent):
@@ -56,7 +63,8 @@ def run_chain(tmp_path, monkeypatch, ent):
     priv, pub = tmp_path / "priv" / "retail.json", tmp_path / "exports" / "retail.json"
     import yaml as _y
     monkeypatch.setattr(_y, "safe_load", lambda s: cat)
-    crs.main(fetch=lambda u: (HTML, ""), now=NOW, private_out=priv, public_out=pub, ledger=ledger)
+    fetched.clear()
+    crs.main(fetch=lambda u: fetched.append(u) or (HTML, ""), now=NOW, private_out=priv, public_out=pub, ledger=ledger)
     # 在庫履歴（公開 / 非公開）
     pub_hist, priv_hist = tmp_path / "exports" / "stock_history.json", tmp_path / "priv" / "history_retail.json"
     monkeypatch.setattr(ush, "RETAIL_PRIVATE_PATH", priv)
@@ -70,20 +78,89 @@ def run_chain(tmp_path, monkeypatch, ent):
     return ledger, priv, pub, pub_hist, priv_hist
 
 
+def _text(f: Path) -> str:
+    return f.read_text(encoding="utf-8") if f.exists() else ""
+
+
+def _all_files(root: Path):
+    return [f for f in root.rglob("*") if f.is_file()]
+
+
 @pytest.mark.parametrize("name", list(CASES))
-def test_公開許可台帳を迂回できない_生成物に価格が混ざらない(tmp_path, monkeypatch, name):
-    ent, internal_ok, public_ok = CASES[name]
+def test_公開許可台帳を迂回できない_生成物に価格が混ざらない(tmp_path, monkeypatch, capsys, name):
+    ent, private_ok, public_ok, url_banned = CASES[name]
     ledger, priv, pub, pub_hist, priv_hist = run_chain(tmp_path, monkeypatch, ent)
     price_text = str(PRICE)
-    public_files = [pub, pub_hist]
-    for f in public_files:
-        txt = f.read_text(encoding="utf-8") if f.exists() else ""
-        assert (price_text in txt) == public_ok, (name, f.name)                    # 公開側に価格が出るのは、個別の価格公開許可があるときだけ
-        if not public_ok:
-            assert "nij.nikon.com/shop/g/" not in txt or name in ("公開禁止の店舗", "集計のみ許可"), (name, f.name)   # 保存禁止・未登録・期限切れは URL も出さない
-    # 非公開の側（.private 相当）には、内部利用が許されるときだけ価格が残る（保存・取得が禁止なら残さない）
-    priv_txt = priv.read_text(encoding="utf-8") if priv.exists() else ""
-    assert (price_text in priv_txt) == (internal_ok or public_ok) or name == "保存禁止の店舗", name
+    assert bool(fetched) == (name in FETCH_OK), (name, fetched)            # 取得の許可が無い取得元には、取りに行かない
+    # 公開側（価格の観測・在庫の履歴）: 価格が出てよいのは、個別の価格公開許可があるときだけ
+    for f in (pub, pub_hist):
+        assert (price_text in _text(f)) == public_ok, (name, f.name)
+    # 非公開側（観測・履歴）: 取得・内部利用・保存がすべて許可されているときだけ価格が残る。保存禁止の行は価格が1文字も残らない
+    assert (price_text in _text(priv)) == private_ok, name
+    assert (price_text in _text(priv_hist)) == (private_ok and not public_ok), name       # 公開できる価格は公開の履歴にだけある（非公開の履歴に二重に持たない）
+    # 保存した全ファイル（JSON・履歴・キャッシュ・生成物）と、実行のログに、許可の無い価格・URL が出ない
+    logs = capsys.readouterr()
+    for f in _all_files(tmp_path):
+        t = _text(f)
+        if not private_ok:
+            assert price_text not in t and URL_PART not in t, (name, f.name)          # 保存禁止・取得禁止・内部利用禁止・未登録・期限切れ・未承認
+        elif f not in (priv, priv_hist):
+            assert (price_text in t) == public_ok, (name, f.name)
+        if url_banned:
+            assert URL_PART not in t, (name, f.name)
+    assert price_text not in logs.out + logs.err and URL_PART not in logs.out + logs.err, name
+    # 保存した全ファイルに、生 HTML（取得した本文）は残らない
+    assert not any("block-goods-price" in _text(f) for f in _all_files(tmp_path)), name
+    # 公開用ファイルは、公開してよい項目だけ（価格の公開が許可されていなければ、価格・時刻・送料の項目名も出さない）
+    if not public_ok:
+        for f in (pub, pub_hist):
+            for banned in ("price_tax_included", "price_observed_at", "shipping_jpy", "stock_checked_at", "attempted_at"):
+                assert banned not in _text(f), (name, f.name, banned)
+
+
+@pytest.mark.parametrize("name", [n for n in CASES if n not in FETCH_OK])
+def test_取得の許可が無い取得元は_キャッシュの本文も再利用しない(name):
+    ent = CASES[name][0]
+    ledger = {"schema": "publication_ledger/1", "sources": [ent] if ent else []}
+    cat = {"stores": {STORE: {"parser": "parse_nikon_direct"}},
+           "entries": [{"product_id": "prod_z8", "store_id": STORE, "url": "https://nij.nikon.com/shop/g/g4960759909947/",
+                        "expected_model_number": "Z8", "expected_jan": JAN}]}
+    cache_calls = []
+    rows, status = crs.collect(cat, lambda u: pytest.fail("取得してはいけない"), NOW, ledger, cache_get=lambda u: cache_calls.append(u) or HTML)
+    assert rows == [] and not cache_calls and list(status.values()) == ["fetch_not_permitted"], name
+
+
+def test_保存禁止の行は件数と匿名の理由だけが残る(tmp_path, monkeypatch):
+    ledger, priv, pub, pub_hist, priv_hist = run_chain(tmp_path, monkeypatch, entry(storage_allowed=False))
+    d = json.loads(priv.read_text(encoding="utf-8"))
+    assert d["observations"] == [] and d["suppressed_counts"] == {"not_storable": 1}
+    assert "prod_z8" not in _text(priv) and STORE not in _text(priv)                     # 商品・取得元の情報も残さない
+
+
+def test_許可が失効した後の観測は新しい履歴にも利益判定にも使わない(tmp_path, monkeypatch):
+    # 許可があるうちに保存 → 失効後に履歴の更新を実行 → 非公開の履歴は作られず、既存の非公開の観測ファイルは消さない
+    ledger, priv, pub, pub_hist, priv_hist = run_chain(tmp_path, monkeypatch, entry())
+    assert str(PRICE) in _text(priv)
+    priv_hist.unlink()
+    expired = {"schema": "publication_ledger/1", "sources": [entry(expires_at="2026-01-01T00:00:00+09:00")]}
+    monkeypatch.setattr(pg, "load_ledger", lambda *a, **k: expired)
+    ush.main()
+    assert not priv_hist.exists() and str(PRICE) not in _text(pub_hist)
+    assert str(PRICE) in _text(priv)                                                    # 既存のファイルは無断で消さない（使わないだけ）
+
+
+def test_既存の非公開の履歴は許可が失効したら利益判定の集計に使わない(tmp_path, monkeypatch):
+    import product_acquisition_status as pas
+    entries = {f"retail:prod_z8:{STORE}": {"key": f"retail:prod_z8:{STORE}", "product_id": "prod_z8", "store_id": STORE,
+                                           "source_type": "retail_store", "price": PRICE, "state": "IN_STOCK"},
+               "official:x": {"key": "official:x", "product_id": "prod_z8", "source_type": "official_store"}}
+    kept = lambda led: [e for e in entries.values()            # noqa: E731
+                        if e.get("source_type") != "retail_store" or pg.can_store(led, str(e.get("store_id") or ""), NOW)]
+    ok = {"schema": "publication_ledger/1", "sources": [entry()]}
+    gone = {"schema": "publication_ledger/1", "sources": [entry(approval_status="revoked")]}
+    assert len(kept(ok)) == 2 and len(kept(gone)) == 1
+    src = Path(pas.__file__).read_text(encoding="utf-8")
+    assert "pg.can_store(ledger" in src and 'source_type") != "retail_store"' in src      # 集計の読み出しが、この判定を実際に使う
 
 
 def test_収集_履歴_利益判定_通知候補が1本で繋がる(tmp_path, monkeypatch):
@@ -112,4 +189,3 @@ def test_公開側の出力経路と_gitのステージ対象に非公開の場�
     assert adds and not any(".private" in ln for ln in adds)
     for rel in (".private/retail_observations/latest.json", ".private/stock_history_retail.json", ".private/run_cache/x"):
         assert subprocess.run(["git", "check-ignore", "-q", rel], cwd=ROOT).returncode == 0, rel
-    assert True                                                         # 非公開の出力先は .gitignore 済み

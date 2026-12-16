@@ -145,19 +145,28 @@ def main() -> int:
     from src.market import retail_observations as ro
     ledger = pg.load_ledger()
     private_obs = []
+    suppressed = 0
     for r in ro.load(RETAIL_PRIVATE_PATH):
+        # 使う時点でも許可を確かめる（保存後に許可が失効した取得元の観測は、新しい履歴にも利益判定にも使わない）
+        if not pg.can_store(ledger, str(r.get("store_id") or ""), now):
+            suppressed += 1                   # 価格・URL・商品は残さない。件数だけ数える
+            continue
         h = ro.to_history_observation(r)
         if not h:
             continue
         if pg.can_publish_price(ledger, r["store_id"], now):
-            obs.append(h)
+            pub = pg.public_row(h, ledger, r["store_id"], now)      # 公開してよい項目だけを明示的に選ぶ
+            if pub is not None:
+                obs.append(pub)
         else:
-            private_obs.append(h)             # 内部計算に使う非公開の履歴（許可の有無にかかわらず非公開）
+            private_obs.append(h)             # 保存は許可されているが価格の公開は許可されていない。非公開の履歴にだけ書く
     if private_obs:
         priv = sh.load(RETAIL_PRIVATE_HISTORY)
         sh.apply(priv, private_obs, now=now)
         RETAIL_PRIVATE_HISTORY.parent.mkdir(parents=True, exist_ok=True)
         sh.save(RETAIL_PRIVATE_HISTORY, priv)
+    if suppressed:
+        print(f"[update_stock_history] 保存の許可が無い販売店の観測 {suppressed} 件は履歴に入れていない（件数のみ）")
     before = len(history.get("events") or [])
     sh.apply(history, obs, now=now)
     sh.save(OUT_PATH, history)

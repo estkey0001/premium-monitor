@@ -1,15 +1,33 @@
 # -*- coding: utf-8 -*-
 import sys
+import time
 from pathlib import Path
 
+import pytest
+
 from src.collectors import run_cache
+from src.market import publication_guard as pg
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 
-def test_成功した本文だけを保存し_古いものは使わない(tmp_path, monkeypatch):
+def _ledger(**kw):
+    e = {"source_id": "a", "official_domains": ["a.example", "s.example"], "fetch_allowed": True, "internal_use_allowed": True,
+         "storage_allowed": True, "price_republish_allowed": False, "aggregate_publish_allowed": False, "aggregate_kinds": [],
+         "evidence_urls": ["https://a.example/terms"], "verified_at": "2026-12-01T00:00:00+09:00",
+         "expires_at": "2099-06-01T00:00:00+09:00", "approval_status": "approved"}
+    e.update(kw)
+    return {"schema": "publication_ledger/1", "sources": [e]}
+
+
+@pytest.fixture
+def permitted(monkeypatch):
+    monkeypatch.setattr(pg, "load_ledger", lambda *a, **k: _ledger())
+
+
+def test_成功した本文だけを保存し_古いものは使わない(tmp_path, monkeypatch, permitted):
     monkeypatch.setenv("RUN_CACHE_DIR", str(tmp_path))
-    run_cache.put("https://a.example/x", "<html>ok</html>", now=1000.0)
+    assert run_cache.put("https://a.example/x", "<html>ok</html>", now=1000.0)
     assert run_cache.get("https://a.example/x", now=1100.0)[0] == "<html>ok</html>"
     assert run_cache.get("https://a.example/x", now=1000.0 + 4000)[0] is None            # 30分を超えたら使わない
     assert run_cache.get("https://a.example/y", now=1100.0)[0] is None
@@ -17,7 +35,31 @@ def test_成功した本文だけを保存し_古いものは使わない(tmp_pa
     assert run_cache.get("https://a.example/z")[0] is None
 
 
-def test_recheck_official_は同じ実行で同じURLを二重に取らない(tmp_path, monkeypatch):
+@pytest.mark.parametrize("kw", [dict(storage_allowed=False), dict(fetch_allowed=False), dict(internal_use_allowed=False),
+                                dict(approval_status="pending"), dict(expires_at="2026-01-01T00:00:00+09:00")])
+def test_許可の無い取得元の本文は保存しない(tmp_path, monkeypatch, kw):
+    monkeypatch.setenv("RUN_CACHE_DIR", str(tmp_path))
+    led = _ledger(**kw)
+    assert run_cache.put("https://a.example/x", "<html>ok</html>", ledger=led) is False
+    assert not list(tmp_path.glob("*.json"))                                                # 原本をファイルに残さない
+
+
+def test_台帳に載らない取得元は保存も再利用もしない(tmp_path, monkeypatch):
+    monkeypatch.setenv("RUN_CACHE_DIR", str(tmp_path))
+    assert run_cache.put("https://unknown.example/x", "<html>ok</html>", ledger=_ledger()) is False
+    assert run_cache.put("https://a.example/x", "<html>ok</html>", ledger=None) is False
+    assert not list(tmp_path.glob("*.json"))
+
+
+def test_許可が失効したら既存のキャッシュも再利用しない(tmp_path, monkeypatch):
+    monkeypatch.setenv("RUN_CACHE_DIR", str(tmp_path))
+    assert run_cache.put("https://a.example/x", "<html>ok</html>", ledger=_ledger())
+    assert run_cache.get("https://a.example/x", ledger=_ledger())[0] == "<html>ok</html>"
+    assert run_cache.get("https://a.example/x", ledger=_ledger(internal_use_allowed=False))[0] is None
+    assert run_cache.get("https://a.example/x", ledger=_ledger(approval_status="revoked"))[0] is None
+
+
+def test_recheck_official_は同じ実行で同じURLを二重に取らない(tmp_path, monkeypatch, permitted):
     import recheck_official as ro
     monkeypatch.setenv("RUN_CACHE_DIR", str(tmp_path))
     calls = []

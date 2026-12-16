@@ -76,10 +76,13 @@ def pick_cheapest(observations: list, target: dict, now: datetime, hours: float 
     return chosen, skipped
 
 
-def save(path: Path, observations: list, now: datetime) -> None:
+def save(path: Path, observations: list, now: datetime, suppressed: dict | None = None) -> None:
+    """保存する。suppressed は保存しなかった行の件数（理由の区分 → 件数）だけ。価格・URL・商品の情報は入れない。"""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"schema": SCHEMA, "generated_at": now.isoformat(timespec="seconds"),
-                                "observations": observations}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    d = {"schema": SCHEMA, "generated_at": now.isoformat(timespec="seconds"), "observations": observations}
+    if suppressed:
+        d["suppressed_counts"] = {str(k): int(v) for k, v in suppressed.items()}
+    path.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def load(path: Path) -> list:

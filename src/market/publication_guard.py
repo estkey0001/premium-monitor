@@ -121,13 +121,18 @@ def url_publishable(ledger, source_id: str, url: str, now: datetime | None = Non
 # 公開側に出してよい項目は、ここに列挙したものだけ（除外方式にしない。列挙にない項目は元の行にあっても出さない）。
 # 在庫・商品情報の公開（stock_publish_allowed）か個別価格の公開（price_republish_allowed）の、どちらかが許可された取得元だけ行が出る。
 # 内部保存だけ・集計だけ・未登録・未承認・期限切れは、行そのものを出さない（集計は別の経路で、許可された集計だけを出す）。
-PUBLIC_BASE_FIELDS = ("key", "product_id", "product_name", "category", "store_id", "store", "source_type", "event_type",
-                      "variant", "condition", "state", "stock_state", "identity_status", "purchase_limit", "observed_at",
-                      "last_checked_at", "stock_checked_at")
-PUBLIC_PRICE_FIELDS = ("price", "price_tax_included", "price_tax_basis", "price_observed_at",
-                       "attempted_at", "attempt_ok", "shipping_jpy", "shipping_basis",
-                       "membership_required", "stock_evidence", "model_number", "jan") + tuple(
+# 公開してよい項目は「許可の種類ごと」に分ける（ある許可が別の種類の項目を開けない）。
+# 商品識別情報（価格・在庫のどちらかの公開許可があるときだけ）
+PUBLIC_IDENT_FIELDS = ("key", "product_id", "product_name", "category", "store_id", "store", "source_type", "event_type",
+                       "variant", "identity_status", "model_number", "jan") + tuple(
     f"{p}_{k}" for p in ("expected", "observed") for k in ("model_number", "jan", "capacity", "color"))
+# 価格情報（個別価格の公開許可 price_republish_allowed）
+PUBLIC_PRICE_FIELDS = ("price", "price_tax_included", "price_tax_basis", "price_observed_at",
+                       "attempted_at", "attempt_ok", "shipping_jpy", "shipping_basis")
+# 在庫・購入条件・商品状態（在庫・商品情報の公開許可 stock_publish_allowed）
+PUBLIC_STOCK_FIELDS = ("state", "stock_state", "stock_checked_at", "observed_at", "last_checked_at", "stock_evidence",
+                       "condition", "purchase_limit", "membership_required")
+PUBLIC_BASE_FIELDS = PUBLIC_IDENT_FIELDS  # 後方互換（識別情報だけ）
 PUBLIC_URL_FIELDS = ("url", "source_url")
 # 後方互換（価格・時刻の項目の一覧）
 PRICE_FIELDS = PUBLIC_PRICE_FIELDS + ("stock_checked_at",)
@@ -142,7 +147,9 @@ def public_row(row: dict, ledger, source_id: str, now: datetime | None = None) -
     price_ok = can_publish_price(ledger, source_id, now)
     if not (price_ok or can_publish_stock(ledger, source_id, now)):
         return None
-    allowed = list(PUBLIC_BASE_FIELDS) + (list(PUBLIC_PRICE_FIELDS) if price_ok else [])
+    stock_ok = can_publish_stock(ledger, source_id, now)
+    allowed = (list(PUBLIC_IDENT_FIELDS) + (list(PUBLIC_PRICE_FIELDS) if price_ok else [])
+               + (list(PUBLIC_STOCK_FIELDS) if stock_ok else []))
     out = {k: row[k] for k in allowed if k in row}
     for k in PUBLIC_URL_FIELDS:
         if k in row and url_publishable(ledger, source_id, row[k], now):

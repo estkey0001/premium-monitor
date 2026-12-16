@@ -42,6 +42,10 @@ def identity_status(expected: dict, observed: dict) -> str:
     return "match" if matched else "unverified"
 
 
+# 保存した時刻と今の時計のずれの許容（同じ Mac の時計でも秒単位でずれる）。これを超える未来は採らず、許容内でも「今」に丸める
+CLOCK_SKEW = timedelta(minutes=5)
+
+
 def collect(catalog: dict, fetch, now: datetime, ledger=None, cache_get=None, clock=None) -> tuple[list, dict]:
     from src.collectors import run_cache
     from src.market import availability_classifier as ac
@@ -73,8 +77,10 @@ def collect(catalog: dict, fetch, now: datetime, ledger=None, cache_get=None, cl
             at = got[1] if isinstance(got, tuple) else None
             from_cache = True
             fetched_at = datetime.fromtimestamp(at, JST) if isinstance(at, (int, float)) else None
-            if fetched_at is None or fetched_at > now + timedelta(minutes=5):
-                html, from_cache = None, False          # 取得時刻が分からない・未来のキャッシュは採らない（現在時刻で補わない）
+            if fetched_at is None or fetched_at > now + CLOCK_SKEW:
+                html, from_cache = None, False          # 取得時刻が分からない・時計のずれの許容（5分）を超える未来のキャッシュは採らない（現在時刻で補わない）
+            else:
+                fetched_at = min(fetched_at, now)       # 許容内のずれでも「いまより新しい取得時刻」にはしない（鮮度が実際より延びない）
         if html is None:
             html, why = fetch(e["url"])
             fetched_at = clock() if html is not None else None

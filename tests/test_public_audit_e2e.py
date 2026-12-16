@@ -51,11 +51,12 @@ CASES = {
     "在庫と商品情報だけ公開許可": (entry(stock_publish_allowed=True), True, False, True, False),
     "個別の価格公開許可あり_URL公開許可なし": (entry(price_republish_allowed=True), True, True, True, False),
     "価格とURLの公開許可あり": (entry(price_republish_allowed=True, evidence_url_publish_allowed=True), True, True, True, True),
+    "価格・在庫・URLすべて公開許可": (entry(price_republish_allowed=True, stock_publish_allowed=True, evidence_url_publish_allowed=True), True, True, True, True),
     "URLの公開許可だけ": (entry(evidence_url_publish_allowed=True), True, False, False, False),    # 行が出ないのでURLも出ない
 }
 URL_PART = "nij.nikon.com/shop/g/"
 fetched: list = []                                # 取得関数が呼ばれた URL（取得の許可が無いのに取りに行っていないことの検査）
-FETCH_OK = ("保存禁止", "内部保存のみ", "集計のみ許可", "在庫と商品情報だけ公開許可", "個別の価格公開許可あり_URL公開許可なし",
+FETCH_OK = ("価格・在庫・URLすべて公開許可", "保存禁止", "内部保存のみ", "集計のみ許可", "在庫と商品情報だけ公開許可", "個別の価格公開許可あり_URL公開許可なし",
             "価格とURLの公開許可あり", "URLの公開許可だけ")     # 取得・内部利用が許可されている
 
 
@@ -97,8 +98,10 @@ def test_公開許可台帳を迂回できない_生成物に価格が混ざら�
     price_text = str(PRICE)
     assert bool(fetched) == (name in FETCH_OK), (name, fetched)            # 取得の許可が無い取得元には、取りに行かない
     # 公開側（価格の観測・在庫の履歴）: 価格が出てよいのは、個別の価格公開許可があるときだけ
-    for f in (pub, pub_hist):
-        assert (price_text in _text(f)) == public_ok, (name, f.name)
+    # 公開の在庫履歴には、在庫の公開許可がある取得元の行だけが入る（価格だけの許可では在庫の状態を出さない）
+    hist_ok = bool(ent and ent.get("stock_publish_allowed")) and row_ok
+    assert (price_text in _text(pub)) == public_ok, (name, pub.name)
+    assert (price_text in _text(pub_hist)) == (public_ok and hist_ok), (name, pub_hist.name)
     # 非公開側（観測・履歴）: 取得・内部利用・保存がすべて許可されているときだけ価格が残る。保存禁止の行は価格が1文字も残らない
     assert (price_text in _text(priv)) == private_ok, name
     assert (price_text in _text(priv_hist)) == private_ok, name       # 保存が許可されていれば、内部の履歴（非公開）に残る
@@ -109,13 +112,14 @@ def test_公開許可台帳を迂回できない_生成物に価格が混ざら�
         if not private_ok:
             assert price_text not in t and URL_PART not in t, (name, f.name)          # 保存禁止・取得禁止・内部利用禁止・未登録・期限切れ・未承認
         elif f not in (priv, priv_hist):
-            assert (price_text in t) == public_ok, (name, f.name)
+            assert (price_text in t) == (public_ok and (hist_ok or f != pub_hist)), (name, f.name)
         if f not in (priv, priv_hist) and not url_ok:
             assert URL_PART not in t, (name, f.name)                              # URL の公開許可が無ければ、公開側に URL を出さない（根拠URLの登録だけでは出さない）
         if f in (pub, pub_hist):
-            assert ("prod_z8" in t) == row_ok, (name, f.name)                    # 公開許可が無ければ、商品名・識別子・店舗・状態の行そのものを出さない
-            assert (STORE in t) == row_ok, (name, f.name)
-            assert (URL_PART in t) == url_ok, (name, f.name)
+            want = row_ok if f == pub else hist_ok
+            assert ("prod_z8" in t) == want, (name, f.name)                      # 公開許可が無ければ、商品名・識別子・店舗・状態の行そのものを出さない
+            assert (STORE in t) == want, (name, f.name)
+            assert (URL_PART in t) == (url_ok and want), (name, f.name)
     assert price_text not in logs.out + logs.err and URL_PART not in logs.out + logs.err, name
     # 保存した全ファイルに、生 HTML（取得した本文）は残らない
     assert not any("block-goods-price" in _text(f) for f in _all_files(tmp_path)), name

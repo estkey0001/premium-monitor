@@ -2418,7 +2418,7 @@ def check() -> list[dict]:
     _has_auto_cam = False
     try:
         import sqlite3 as _sq498
-        _c = _sq498.connect(_os468.path.join(_root, 'data', 'premium_monitor.db'))
+        _c = _open_db_readonly(_os468.path.join(_root, 'data', 'premium_monitor.db'))
         _r = _c.execute("SELECT COUNT(*) FROM buyback_prices WHERE data_source='auto_scraped' "
                         "AND is_active=1 AND product_id IN "
                         "('prod_x100vi','prod_gr4','prod_gr3x','prod_gr4_mono','prod_gr4_hdf')").fetchone()
@@ -10005,10 +10005,20 @@ def _check_runtime_freshness_cam_iphone_home() -> list[dict]:
     return out
 
 
+def _open_db_readonly(path):
+    """DB を読み取り専用で開く。無ければ FileNotFoundError（読むだけの処理が空の DB ファイルを作らない）。"""
+    import os as _os
+    import sqlite3 as _sq
+    p = str(path)
+    if not _os.path.isfile(p):
+        raise FileNotFoundError(p)
+    return _sq.connect("file:" + p.replace("?", "%3f").replace("#", "%23") + "?mode=ro", uri=True)
+
+
 def _load_products_for_ref():
     """商品IDと参照価格(official or retail)のリストを返す（#563 用）。"""
     import sqlite3 as _sq
-    _con = _sq.connect(str(PROJECT_ROOT / "data" / "premium_monitor.db"))
+    _con = _open_db_readonly(PROJECT_ROOT / "data" / "premium_monitor.db")
     out = []
     for r in _con.execute("SELECT id, COALESCE(official_price,0), COALESCE(retail_price,0) FROM products"):
         out.append((r[0], r[1] or r[2]))

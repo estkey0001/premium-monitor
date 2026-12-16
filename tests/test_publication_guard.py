@@ -64,6 +64,7 @@ def test_公開用の行は_公開許可ごとに独立して項目を選ぶ():
     assert stock == {"product_id": "p", "state": "IN_STOCK", "stock_checked_at": "x"}
     price = pg.public_row(row, led(entry(price_republish_allowed=True)), "shop", NOW)   # 価格だけ（URL の許可なし）
     assert price["price"] == 100 and "url" not in price and "shipping_jpy" in price
+    assert not ({"state", "stock_state", "stock_checked_at", "purchase_limit", "condition"} & set(price))  # 価格だけなら在庫・条件は出ない
     full = pg.public_row(row, led(entry(price_republish_allowed=True, evidence_url_publish_allowed=True)), "shop", NOW)
     assert full["url"] == "https://shop.example/p"
     other = dict(row, url="https://evil.example/p")
@@ -106,3 +107,30 @@ def test_新規の公開ファイルに許可のない買取店の個別価格�
             if SHOPS.search(ln) and (YEN.search(ln) or "kaitorishouten-co.jp/products/detail" in ln) and not allowed:
                 bad.append(f"{f.relative_to(ROOT)}:{i}")
     assert not bad, bad
+
+
+SENT = {"key": "K", "product_id": "P", "product_name": "N", "price": 111, "shipping_jpy": 222, "price_observed_at": "T1",
+        "state": "IN_STOCK", "stock_state": "S", "stock_checked_at": "T2", "purchase_limit": "LIM", "condition": "COND",
+        "membership_required": True, "stock_evidence": "EVID", "url": "https://shop.example/p", "source_url": "https://shop.example/p",
+        "extra_note": "価格111円・在庫あり"}
+PRICE_ONLY = {"price", "shipping_jpy", "price_observed_at"}
+STOCK_ONLY = {"state", "stock_state", "stock_checked_at", "purchase_limit", "condition", "membership_required", "stock_evidence"}
+
+
+@pytest.mark.parametrize("price,stock,url", [(p, s, u) for p in (0, 1) for s in (0, 1) for u in (0, 1)])
+def test_許可の組み合わせごとに公開される項目の種類が決まる(price, stock, url):
+    e = entry(price_republish_allowed=bool(price), stock_publish_allowed=bool(stock), evidence_url_publish_allowed=bool(url))
+    out = pg.public_row(dict(SENT), led(e), "shop", NOW)
+    if not (price or stock):
+        assert out is None
+        return
+    keys = set(out)
+    assert (PRICE_ONLY <= keys) == bool(price) and not (not price and PRICE_ONLY & keys)
+    assert (STOCK_ONLY <= keys) == bool(stock) and not (not stock and STOCK_ONLY & keys)
+    assert ("url" in keys) == bool(url) and ("source_url" in keys) == bool(url)
+    assert "extra_note" not in keys                                                       # 未知の項目は出さない
+    dumped = json.dumps(out, ensure_ascii=False)
+    if not price:
+        assert "111" not in dumped and "222" not in dumped and "T1" not in dumped          # 他の項目へ埋め込まれない
+    if not stock:
+        assert "EVID" not in dumped and "LIM" not in dumped and "COND" not in dumped and "T2" not in dumped

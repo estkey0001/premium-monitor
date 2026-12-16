@@ -26,8 +26,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 JST = timezone(timedelta(hours=9))
 NOW = datetime.now(tz=JST)
-OUT = ROOT / "exports" / "api_automation"
-DB = ROOT / "data" / "premium_monitor.db"
+import os as _os
+# 環境変数で DB と出力先を差し替えられる（テストが本体の DB・exports に触れないように。既定は本体）
+OUT = Path(_os.environ.get("API_AUTOMATION_OUT") or ROOT / "exports" / "api_automation")
+DB = Path(_os.environ.get("PREMIUM_MONITOR_DB") or ROOT / "data" / "premium_monitor.db")
 
 from src.collectors.api.api_runtime import (
     API_DEFS, is_configured, configured_status, api_enabled, kill_switch_on,

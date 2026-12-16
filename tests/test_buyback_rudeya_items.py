@@ -92,9 +92,10 @@ def test_期限の判定_未来_不正_切れ_保証切れ_状態不明は使わ
     for why, kw in cases.items():
         assert br.current_reason(rudeya(**kw), NOW) == why, why
     assert br.current_reason(ok, NOW + timedelta(hours=25)) in ("expired", "older_than_24h")
-    # 店の有効期限が長くても、取得から 24 時間を超えたら使わない
+    # 取得日時から 24 時間を超える有効期限は、サイトが期限を示していないので認めない（取得日時と有効期限の整合）
     longer = rudeya(valid_until=(NOW + timedelta(days=7)).isoformat())
-    assert br.current_reason(longer, NOW + timedelta(hours=25)) == "older_than_24h"
+    assert br.current_reason(longer, NOW + timedelta(hours=1)) == "valid_until_beyond_policy"
+    assert br.current_reason(longer, NOW + timedelta(hours=25)) == "valid_until_beyond_policy"
     # 保証期限が24時間より短ければ、そちらが先に効く
     short = rudeya(guarantee_until=(NOW + timedelta(hours=3)).isoformat())
     assert br.is_current(short, NOW + timedelta(hours=2)) and not br.is_current(short, NOW + timedelta(hours=4))
@@ -188,3 +189,68 @@ def test_期限切れ_参考価格_型番不一致は価格選択に渡らず情
     assert br.sell_row_for(o, dict(T, model_number="MG000J/A"), NOW) is None
     r = _classify([r for r in [br.sell_row_for(o, T, NOW + timedelta(hours=30))] if r])
     assert r["class"] == "D" and r["net_state"] == pc.NOT_COMPUTABLE
+
+
+# ---- 根拠URLのドメイン照合・URLと商品の対応・取得許可と保存許可の分離 -------------------------------------------
+def _list_row(**kw):
+    o = obs(page(anchor(5, PRO_S, "178,000円", item=False)))[0]
+    o.update(kw)
+    return o
+
+
+def test_list_row_uniqueでも_一覧URLのドメインが店舗マスターと違えば使わない():
+    ok = _list_row()
+    assert ok["evidence"] == "list_row_unique" and br.executable_price([ok], T, NOW)["price"] == 178000
+    other = _list_row(url="https://evil.example/iphone")
+    assert br.executable_price([other], T, NOW) is None
+    assert br.independent_sources([other], T, NOW)["reasons"]["src_kaitori_rudeya#0"] == "list_url_domain_mismatch"
+
+
+def test_商品詳細URLが店舗マスターの形でなければ使わない_別ドメイン_別パス():
+    for bad in ("https://evil.example/product/item/1", "https://kaitori-rudeya.com/other/1", "https://kaitori-rudeya.com.evil.example/product/item/1"):
+        o = obs()[0]
+        o["url"] = bad
+        assert br.executable_price([o], T, NOW) is None, bad
+        assert br.independent_sources([o], T, NOW)["count"] == 0
+
+
+def test_同じ商品詳細URLが違う型番に付いていれば_どちらも使わない():
+    a, b = obs()[0], obs()[1]                         # シルバー MG854J/A と オレンジ MG864J/A
+    b["url"] = a["url"]                               # URL と商品の対応が崩れた
+    assert br.conflicting_item_urls([a, b]) == {a["url"]}
+    assert br.executable_price([a, b], T, NOW) is None
+    assert br.independent_sources([a, b], T, NOW)["count"] == 0
+
+
+def test_取得日時と有効期限の整合_24時間を超える有効期限は認めない():
+    o = obs()[0]
+    assert br.is_current(o, NOW)
+    o2 = dict(o, valid_until=(NOW + timedelta(hours=48)).isoformat())
+    assert br.current_reason(o2, NOW) == "valid_until_beyond_policy" and br.executable_price([o2], T, NOW) is None
+
+
+def _ledger(**kw):
+    e = {"source_id": br.SOURCE_ID, "official_domains": ["kaitori-rudeya.com"], "fetch_allowed": True, "internal_use_allowed": True,
+         "storage_allowed": True, "price_republish_allowed": False, "aggregate_publish_allowed": False, "aggregate_kinds": [],
+         "evidence_urls": ["https://kaitori-rudeya.com/terms"], "verified_at": "2026-12-01T00:00:00+09:00",
+         "expires_at": "2099-01-01T00:00:00+09:00", "approval_status": "approved"}
+    e.update(kw)
+    return {"schema": "publication_ledger/1", "sources": [e]}
+
+
+def test_取得の許可と保存の許可は別_取得できても保存の許可が無ければ何も書かない(tmp_path):
+    fetch = lambda u: (HTML, "")                                         # noqa: E731
+    r = br.fetch_shop(fetch=fetch, now=NOW, ledger=_ledger(storage_allowed=False))
+    assert r["ok"] and r["storable"] is False and r["observations"]       # 取得して内部で使うことはできる
+    out = tmp_path / "rudeya.json"
+    assert br.persist(out, r, _ledger(storage_allowed=False), NOW) == {"stored": 0, "suppressed_not_storable": len(r["observations"])}
+    assert not out.exists()                                                # 価格・URL・商品をファイルに残さない
+    r2 = br.fetch_shop(fetch=fetch, now=NOW, ledger=_ledger())
+    assert r2["storable"] is True and br.persist(out, r2, _ledger(), NOW)["stored"] == len(r2["observations"]) and out.exists()
+
+
+def test_取得の許可が無ければ取得しない_保存の許可だけあっても同じ(tmp_path):
+    called = []
+    r = br.fetch_shop(fetch=lambda u: called.append(u) or (HTML, ""), now=NOW, ledger=_ledger(fetch_allowed=False))
+    assert not r["ok"] and r["error"] == "fetch_not_permitted" and called == []
+    assert br.persist(tmp_path / "x.json", {"observations": obs()}, _ledger(fetch_allowed=False), NOW)["stored"] == 0

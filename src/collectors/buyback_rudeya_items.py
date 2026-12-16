@@ -29,8 +29,8 @@ GUARANTEE = "承認メール時点で価格保証。承認後は価格変更・�
 # 信頼できる店舗マスター: 取得元 → 運営会社と、商品単位のURLの形。入力データが運営会社名を自由に指定しても、ここと照合する。
 # 同じ運営会社の複数ブランドは 1 社。運営会社が不明な取得元（買取一丁目など）は載せない（= 数えない）
 STORE_MASTER = {
-    "src_kaitori_rudeya": {"operator": OPERATOR, "item_url": re.compile(r"^https://kaitori-rudeya\.com/product/item/\d+$")},
-    "kaitori_shouten": {"operator": "株式会社エルシーエス", "item_url": re.compile(r"^https://www\.kaitorishouten-co\.jp/products/detail/\d+$")},
+    "src_kaitori_rudeya": {"operator": OPERATOR, "domain": "kaitori-rudeya.com", "item_url": re.compile(r"^https://kaitori-rudeya\.com/product/item/\d+$")},
+    "kaitori_shouten": {"operator": "株式会社エルシーエス", "domain": "www.kaitorishouten-co.jp", "item_url": re.compile(r"^https://www\.kaitorishouten-co\.jp/products/detail/\d+$")},
 }
 MAX_AGE_HOURS = 24
 
@@ -113,6 +113,8 @@ def current_reason(obs: dict, now: datetime) -> Optional[str]:
         return "valid_until_invalid"
     if f > now:
         return "fetched_at_in_future"
+    if v - f > timedelta(hours=MAX_AGE_HOURS):
+        return "valid_until_beyond_policy"                      # 取得日時から 24 時間を超える有効期限は認めない（サイトが期限を示していないため）
     if obs.get("guarantee_until") is not None:
         g = _dt(obs["guarantee_until"])
         if g is None or g.tzinfo is None:
@@ -134,9 +136,36 @@ def is_current(obs: dict, now: datetime) -> bool:
     return current_reason(obs, now) is None
 
 
+def evidence_reason(obs: dict) -> Optional[str]:
+    """商品単位の根拠として使えない理由（使えるなら None）。
+    item: 根拠URLが、その取得元の店舗マスターの商品詳細URLの形（ドメイン・パス）に合うこと。
+    list_row_unique: 一覧URLのドメインが店舗マスターのドメインと一致し、一覧内で型番が一意（観測を作る時点で確認済み）。
+    reference・その他は商品単位の根拠にならない。取得元が店舗マスターに無い観測も使わない。"""
+    from urllib.parse import urlparse
+    m = STORE_MASTER.get(str(obs.get("source_id") or ""))
+    if not m:
+        return "operator_unknown"
+    url, ev = str(obs.get("url") or ""), obs.get("evidence")
+    if ev == "item":
+        return None if m["item_url"].match(url) else "item_url_not_matching_store"
+    if ev == "list_row_unique":
+        host = (urlparse(url).hostname or "").lower()
+        return None if host == m["domain"] else "list_url_domain_mismatch"
+    return "no_item_level_evidence"
+
+
 def _strong(obs: dict) -> bool:
-    """商品単位の根拠がある観測（商品詳細URL、または一覧内で一意に特定できる行）。参考価格は含まない。"""
-    return obs.get("evidence") in ("item", "list_row_unique")
+    """商品単位の根拠がある観測（商品詳細URL、または一覧内で一意に特定できる行）。参考価格は含まない。根拠URLのドメインも照合する。"""
+    return evidence_reason(obs) is None
+
+
+def conflicting_item_urls(obs_list: list) -> set:
+    """同じ商品詳細URLが、違う型番の観測に付いている（URL と商品の対応が崩れている）ときの URL の集合。どの商品の根拠にも使わない。"""
+    seen: dict = {}
+    for o in obs_list:
+        if o.get("evidence") == "item":
+            seen.setdefault(o.get("url"), set()).add(o.get("model_number"))
+    return {u for u, ms in seen.items() if len(ms) > 1}
 
 
 def match_target(obs: dict, target: dict) -> Optional[str]:
@@ -159,14 +188,16 @@ def match_target(obs: dict, target: dict) -> Optional[str]:
 def executable_price(obs_list: list, target: dict, now: datetime) -> Optional[dict]:
     """対象商品の、いま利益計算に使える買取価格の観測（最も低い価格＝保守的）。色を指定しなければ、同じ型番の中で最も低い色。
     期限切れ・状態不明・型番不一致・参考価格（商品単位の根拠が不十分）は使わない。"""
-    ok = [o for o in obs_list if match_target(o, target) is None and is_current(o, now) and _strong(o)]
+    bad = conflicting_item_urls(obs_list)
+    ok = [o for o in obs_list if match_target(o, target) is None and is_current(o, now) and _strong(o) and o.get("url") not in bad]
     return min(ok, key=lambda o: o["price"]) if ok else None
 
 
 def executable_price_by_storage(obs_list: list, name: str, storage: str, now: datetime, model_numbers=None) -> Optional[int]:
     """同じ機種・容量の中で最も低い色の価格。model_numbers を渡せばその型番だけ。期限切れなどは使わない。"""
+    bad = conflicting_item_urls(obs_list)
     ps = [o["price"] for o in obs_list if o.get("name") == name and o.get("storage") == storage and is_current(o, now) and _strong(o)
-          and (model_numbers is None or o.get("model_number") in model_numbers)]
+          and o.get("url") not in bad and (model_numbers is None or o.get("model_number") in model_numbers)]
     return min(ps) if ps else None
 
 
@@ -181,7 +212,24 @@ def fetch_shop(*, fetch: Optional[Callable] = None, now: datetime, ledger=None, 
     items = parse_items(body)
     if not items:
         return {"ok": False, "error": "no_rows_parsed", "observations": []}
-    return {"ok": True, "error": None, "observations": observations(items, now, max_age_hours=max_age_hours)}
+    from src.market import publication_guard as pg2
+    return {"ok": True, "error": None, "observations": observations(items, now, max_age_hours=max_age_hours),
+            "storable": pg2.can_store(ledger, SOURCE_ID, now)}              # 取得の許可と保存の許可は別。取得できても保存してよいとは限らない
+
+
+def persist(path, result: dict, ledger, now: datetime) -> dict:
+    """観測を永続保存する。保存の許可（取得・内部利用・保存）が無ければ何も書かない（価格・URL・商品を残さず、件数だけ返す）。"""
+    import json
+    from pathlib import Path
+
+    from src.market import publication_guard as pg
+    obs = result.get("observations") or []
+    if not pg.can_store(ledger, SOURCE_ID, now):
+        return {"stored": 0, "suppressed_not_storable": len(obs)}
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"schema": "buyback_rudeya/1", "observations": obs}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return {"stored": len(obs), "suppressed_not_storable": 0}
 
 
 # ---- 独立した買取先 -----------------------------------------------------------------------------------------------
@@ -192,6 +240,7 @@ def independent_sources(rows: list, target: dict, now: datetime) -> dict:
     商品詳細URLの形に合う URL、または一覧内で一意に特定できる行）。同じ運営会社は、ブランドが違っても 1 社。"""
     seen: dict = {}
     reasons: dict = {}
+    bad = conflicting_item_urls(rows)
     for i, r in enumerate(rows):
         sid, key = str(r.get("source_id") or ""), None
         key = f"{sid}#{i}"
@@ -204,9 +253,7 @@ def independent_sources(rows: list, target: dict, now: datetime) -> dict:
         else:
             why = match_target(r, target) or current_reason(r, now)
             if not why:
-                url_ok = bool(m["item_url"].match(str(r.get("url") or "")))
-                if not (url_ok or r.get("evidence") == "list_row_unique"):
-                    why = "no_item_level_evidence"
+                why = evidence_reason(r) or ("item_url_conflict" if r.get("url") in bad else None)
         if why:
             reasons[key] = why
         elif m["operator"] in seen:

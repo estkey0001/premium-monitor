@@ -47,7 +47,13 @@ def test_Nikon_在庫欄に文言が入れば判定に使う():
 
 def _collect_one(html, store, expected, parser):
     cat = {"stores": {store: {"parser": parser}}, "entries": [{"product_id": "p", "store_id": store, "url": "https://x.example/p", **expected}]}
-    rows, status = crs.collect(cat, lambda u: (html, ""), NOW, None, cache_get=lambda u: html)
+    # 商品識別の検査が目的。取得・内部利用の許可がある取得元として扱う（許可の確認そのものは test_public_audit_e2e / test_purchase_pipeline）
+    led = {"schema": "publication_ledger/1", "sources": [{
+        "source_id": store, "official_domains": ["x.example"], "fetch_allowed": True, "internal_use_allowed": True, "storage_allowed": True,
+        "price_republish_allowed": False, "aggregate_publish_allowed": False, "aggregate_kinds": [],
+        "evidence_urls": ["https://x.example/terms"], "verified_at": "2026-12-01T00:00:00+09:00",
+        "expires_at": "2099-01-01T00:00:00+09:00", "approval_status": "approved"}]}
+    rows, status = crs.collect(cat, lambda u: (html, ""), NOW, led, cache_get=lambda u: html)
     return rows[0], status
 
 

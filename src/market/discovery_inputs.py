@@ -13,6 +13,7 @@ import csv
 import io
 import json
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from urllib.parse import urljoin
@@ -33,7 +34,7 @@ def _sig(**k) -> dict:
 
 def _price(v) -> int | None:
     try:
-        s = str(v).replace(",", "").replace("¥", "").replace("￥", "").strip()
+        s = unicodedata.normalize("NFKC", str(v)).replace(",", "").replace("¥", "").replace("円", "").strip()      # 全角の数字・カンマ（１２，８００円）も読む
         f = float(s)
     except (TypeError, ValueError):
         return None
@@ -42,7 +43,23 @@ def _price(v) -> int | None:
 
 def _date(s: str) -> str:
     m = _DATE.search(str(s or ""))
-    return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else ""
+    if m:
+        return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    try:                                            # RSS の RFC822 形式（Thu, 17 Dec 2026 09:00:00 +0900）
+        from email.utils import parsedate_to_datetime
+        return parsedate_to_datetime(str(s)).strftime("%Y-%m-%d")
+    except (TypeError, ValueError, IndexError):
+        return ""
+
+
+def valid_jan(code: str) -> bool:
+    """JAN/EAN（8・13 桁）のチェックディジット検証。依存を足さず自前で行う（OSS 実比較: python-stdnum と同じ結果）。"""
+    c = re.sub(r"\D", "", str(code or ""))
+    if len(c) not in (8, 13):
+        return False
+    d = [int(x) for x in c]
+    tot = sum(v * (3 if i % 2 == 0 else 1) for i, v in enumerate(reversed(d[:-1])))
+    return (10 - tot % 10) % 10 == d[-1]
 
 
 def _xml(text: str):

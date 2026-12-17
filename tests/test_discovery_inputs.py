@@ -105,3 +105,10 @@ def test_処理速度_1万行のサイトマップとCSV():
 
 def test_対応形式の一覧():
     assert len(di.FORMATS) == 10 and {"rss", "atom", "xml_sitemap", "sitemap_index", "product_list", "jsonld_product", "jsonld_offer", "csv", "manual_url", "official_api_json"} == set(di.FORMATS)
+
+
+def test_全角の価格_RFC822日付_JANのチェックディジット():
+    from src.market import discovery_inputs as di
+    assert di._price("１２，８００円") == 12800 and di._price("¥20,800") == 20800 and di._price("価格未定") is None
+    assert di._date("Thu, 17 Dec 2026 09:00:00 +0900") == "2026-12-17" and di._date("2026-12-17") == "2026-12-17" and di._date("不明") == ""
+    assert di.valid_jan("4901234567894") and not di.valid_jan("4901234567895") and not di.valid_jan("123")

@@ -132,8 +132,8 @@ def _condition_registry() -> dict:
     return {c["channel_id"]: c for c in d.get("channels") or [] if isinstance(c, dict) and c.get("channel_id")}
 
 
-def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOURS) -> dict:
-    """集計を作る（読むだけ）。購入側・買取側とも、選んだ「1行」から価格・店・日時・URL を取る（pc 参照）。"""
+def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOURS, extra_stock=None) -> dict:
+    """集計を作る（読むだけ）。extra_stock は軽量確認（stock_probe）が今回取得した販売店の履歴の行（同じキーなら新しい確認時刻のものを使う）。購入側・買取側とも、選んだ「1行」から価格・店・日時・URL を取る（pc 参照）。"""
     import yaml
     from src.market import normalized_prices as npx
     from src.market import official_shipping
@@ -152,6 +152,15 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
     from src.market import publication_guard as pg
     ledger = pg.load_ledger()
     stock = [e for e in stock if e.get("source_type") != "retail_store" or pg.can_store(ledger, str(e.get("store_id") or ""), now)]
+    if extra_stock:
+        by_key = {e.get("key"): e for e in stock}
+        for e in extra_stock:
+            if not isinstance(e, dict) or (e.get("source_type") == "retail_store" and not pg.can_store(ledger, str(e.get("store_id") or ""), now)):
+                continue
+            old = by_key.get(e.get("key"))
+            if old is None or str(e.get("last_checked_at") or "") >= str(old.get("last_checked_at") or ""):
+                by_key[e.get("key")] = e
+        stock = list(by_key.values())
     camera_fail = _camera_failures()
     retail = {p["product_id"]: p for p in (diag.get("retail_prices") or {}).get("products") or [] if isinstance(p, dict)}
     cand = {c["product_id"]: c for c in diag.get("candidates") or [] if isinstance(c, dict)}

@@ -4514,6 +4514,25 @@
       "discovered_at": "2026-12-16T09:34:33+09:00",
       "last_seen_on": "2026-12-17",
       "updated_at": "2026-12-17T00:53:33+09:00"
+    },
+    "tcg-event-8e34da8e4327": {
+      "source": "ONEPIECE_CARD_OFFICIAL_SHOP",
+      "kind": "LOTTERY",
+      "tcg": "ONE_PIECE",
+      "title": "ブースターパック 神の支配【OP-18】",
+      "official_url": "https://bandainamco-am.co.jp/official_shop/onepiece-cardgame/news/important/20261217.html",
+      "product_code": "OP-18",
+      "product_mapping": "code",
+      "application_start": "2026-12-18T10:00:00+09:00",
+      "application_end": "2026-12-22T23:59:00+09:00",
+      "event_status": "UPCOMING",
+      "missing_fields": [],
+      "candidate_id": "tcg-event-8e34da8e4327",
+      "status": "MATCHED_EVENT",
+      "reasons": [],
+      "discovered_at": "2026-12-17T20:17:04+09:00",
+      "last_seen_on": "2026-12-17",
+      "updated_at": "2026-12-17T20:17:04+09:00"
     }
   }
 }

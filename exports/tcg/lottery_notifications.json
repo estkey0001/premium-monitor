@@ -74,20 +74,21 @@
     "lot-b867627fd64e:deadline_24h": "2026-12-15T05:36:47.628614+09:00",
     "lot-f3ed077846b6:lottery_open": "2026-12-16T09:28:28.201872+09:00",
     "lot-c8dda63f68f3:deadline_24h": "2026-12-16T09:28:28.201872+09:00",
-    "lot-f3ed077846b6:deadline_24h": "2026-12-17T00:47:28.774599+09:00"
+    "lot-f3ed077846b6:deadline_24h": "2026-12-17T00:47:28.774599+09:00",
+    "lot-f3ed077846b6:deadline_6h": "2026-12-17T20:10:59.638739+09:00"
   },
   "candidates": [
     {
       "lottery_id": "lot-f3ed077846b6",
-      "milestone": "deadline_24h",
-      "label": "締切24時間前",
-      "fires_at": "2026-12-16T23:59:00+09:00",
+      "milestone": "deadline_6h",
+      "label": "締切6時間前",
+      "fires_at": "2026-12-17T17:59:00+09:00",
       "tcg": "POKEMON",
       "product_name": "ポケモンカードゲームMEGA 拡張パック30th CELEBRATION（再販）",
       "retailer": "ホビーステーション",
       "entry_url": null,
       "source_url": "https://www.hbst.net/?p=412389",
-      "message": "ポケモンカードゲームMEGA 拡張パック30th CELEBRATION（再販）（ホビーステーション） 締切24時間前"
+      "message": "ポケモンカードゲームMEGA 拡張パック30th CELEBRATION（再販）（ホビーステーション） 締切6時間前"
     }
   ]
 }

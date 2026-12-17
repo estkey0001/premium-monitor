@@ -31,7 +31,7 @@ def _load(p: Path) -> dict:
 
 
 def run(catalog: dict, fetch, now: datetime, ledger, state: dict, history: dict, *, min_interval_min: float = 30.0,
-        profit_fn=None, clock=None) -> dict:
+        profit_fn=None, clock=None, product_intervals: dict | None = None) -> dict:
     from src.collectors import polite
     from src.market import retail_observations as ro
     from src.market import stock_history as sh
@@ -39,7 +39,11 @@ def run(catalog: dict, fetch, now: datetime, ledger, state: dict, history: dict,
     from src.market import publication_guard as pg
     import collect_retail_stock as crs
     attempts = dict(state.get("attempts") or {})
-    due_entries = [e for e in catalog.get("entries") or [] if sp.due(attempts, e["store_id"], now, min_interval_min)]
+    # 商品ごとの取得間隔（優先順位。None は取得しない）。指定の無い商品は既定の最短間隔。どの商品も最短間隔（polite）を下回らない
+    iv = product_intervals or {}
+    due_entries = [e for e in catalog.get("entries") or []
+                   if iv.get(e.get("product_id"), min_interval_min) is not None
+                   and sp.due(attempts, e["store_id"], now, max(min_interval_min, iv.get(e.get("product_id"), min_interval_min)))]
     skipped = sorted({e["store_id"] for e in catalog.get("entries") or []} - {e["store_id"] for e in due_entries})
     guarded = sp.StopOnFailures(fetch, polite.source_id_for_url)
     rows, status = crs.collect({**catalog, "entries": due_entries}, guarded, now, ledger, clock=clock)

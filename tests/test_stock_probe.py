@@ -169,3 +169,41 @@ def test_通し_販売価格_在庫_購入条件_買取照合_経費_利益_通�
     late = NOW + timedelta(hours=4)
     r3 = probe.run(cat, lambda u: (None, "site_blocked"), late, ledger("s1"), r2["_state"], hist, profit_fn=profit_fn)
     assert r3["candidates"] == [] and not r3["groups"]["buy_now"] and r3["groups"]["seen_in_stock_24h"]   # 取得に失敗しても古い在庫を最新にしない
+
+
+def test_取得の優先順位_利益候補は短い間隔_通常は長い間隔_休止は取らない_最短間隔を下回らない():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    import stock_probe as probe
+    from tests.test_purchase_pipeline import JAN, ledger, page
+    from src.market import stock_history as sh
+    from src.market import watch_priority as wp
+    cat = {"stores": {"s1": {"name": "s1", "parser": "parse_nikon_direct"}},
+           "entries": [{"product_id": pid, "store_id": "s1", "url": f"https://s1.example/{pid}", "expected_model_number": "Z8", "expected_jan": JAN}
+                       for pid in ("hot", "norm", "off")]}
+    iv = {"hot": 90.0, "norm": 360.0, "off": None}
+    calls = []
+    r1 = probe.run(cat, lambda u: calls.append(u) or (page(), ""), NOW, ledger("s1"), {}, sh.empty(), product_intervals=iv, clock=lambda: NOW)
+    assert sorted(u.rsplit("/", 1)[1] for u in calls) == ["hot", "norm"]            # 休止（None）は取らない
+    calls.clear()
+    probe.run(cat, lambda u: calls.append(u) or (page(), ""), NOW + timedelta(minutes=60), ledger("s1"), r1["_state"], sh.empty(), product_intervals=iv)
+    assert calls == []                                                                # 60分後: どれも間隔内
+    r3 = probe.run(cat, lambda u: calls.append(u) or (page(), ""), NOW + timedelta(minutes=100), ledger("s1"), r1["_state"], sh.empty(), product_intervals=iv, clock=lambda: NOW)
+    assert [u.rsplit("/", 1)[1] for u in calls] == ["hot"]                            # 100分後: 90分間隔の利益候補だけ（norm は360分）
+    assert all((v is None or v >= wp.MIN_INTERVAL_MIN) for v in wp.intervals([{"product_id": "x", "status": "参考", "net_estimated": 9000}]).values())
+
+
+def test_優先区分():
+    from src.market import watch_priority as wp
+    R = lambda **k: {"product_id": "p", **k}  # noqa: E731
+    assert wp.classify(R(status="実行可能A", net_estimated=12000, purchasable_now=True)) == wp.PROFIT
+    assert wp.classify(R(status="監視", net_estimated=16200, availability="LOTTERY_OPEN")) == wp.LOTTERY
+    assert wp.classify(R(status="監視", net_estimated=8000, purchasable_now=False)) == wp.RESTOCK
+    assert wp.classify(R(status="除外", net_estimated=-3600)) == wp.PAUSED                      # 赤字は取らない
+    assert wp.classify(R(status="除外", net_estimated=None)) == wp.NORMAL                        # 買取が古いだけなら通常の頻度
+    assert wp.classify(R(status="除外", net_estimated=20000, resale_sourcing="NG")) == wp.PAUSED  # 転売仕入れ不可の経路
+    assert wp.classify(R(status="参考", net_estimated=6000)) == wp.PROFIT
+    assert wp.classify(R(status="参考", net_estimated=100)) == wp.NORMAL
+    plan = wp.plan([R(product_id="a", status="参考", net_estimated=100), R(product_id="b", status="実行可能S", net_estimated=40000, purchasable_now=True)])
+    assert [x["product_id"] for x in plan] == ["b", "a"]

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17 01:09 JST",
+  "generated_at": "2026-12-17 20:33 JST",
   "route_type_beginner": "primary_to_secondary",
   "top_camera_buyback_opportunities": [
     {
@@ -227,7 +227,7 @@
       "product_id": "prod_a7rv",
       "product_name": "SONY α7R V",
       "shop_name": "フジヤカメラ",
-      "buyback_price": 184000,
+      "buyback_price": 183000,
       "official_price": 533500,
       "reference_price": 533500,
       "reference_source": "official",
@@ -235,7 +235,7 @@
       "condition": "used_s",
       "condition_label": "中古S（新品同様）",
       "comparable_to_retail": false,
-      "matched_item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ￥202,400 良品 ￥201,300 買取申し込み 買取検討リストへ",
+      "matched_item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥183,000 良品 ￥182,000 下取は10%UP 新品同様 ￥201,300 良品 ￥200,200 買取申し込み 買取検討リストへ",
       "confidence": "high",
       "source": "auto_scraped",
       "age_days": 0.1
@@ -261,7 +261,7 @@
       "product_id": "prod_a7cr",
       "product_name": "SONY α7CR",
       "shop_name": "フジヤカメラ",
-      "buyback_price": 222000,
+      "buyback_price": 218000,
       "official_price": 449900,
       "reference_price": 449900,
       "reference_source": "retail_concept",
@@ -269,7 +269,7 @@
       "condition": "used_s",
       "condition_label": "中古S（新品同様）",
       "comparable_to_retail": false,
-      "matched_item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ",
+      "matched_item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ",
       "confidence": "high",
       "source": "auto_scraped",
       "age_days": 0.1
@@ -295,7 +295,7 @@
       "product_id": "prod_r5ii",
       "product_name": "Canon EOS R5 Mark II",
       "shop_name": "フジヤカメラ",
-      "buyback_price": 374000,
+      "buyback_price": 362000,
       "official_price": 654500,
       "reference_price": 654500,
       "reference_source": "official",
@@ -303,7 +303,7 @@
       "condition": "used_s",
       "condition_label": "中古S（新品同様）",
       "comparable_to_retail": false,
-      "matched_item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様 ￥411,400 良品 ￥410,300 買取申し込み 買取検討リストへ",
+      "matched_item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥362,000 良品 ￥361,000 下取は10%UP 新品同様 ￥398,200 良品 ￥397,100 買取申し込み 買取検討リストへ",
       "confidence": "high",
       "source": "auto_scraped",
       "age_days": 0.1

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T23:35:22+09:00",
+  "generated_at": "2026-12-17T18:58:52+09:00",
   "summary": {
     "total": 60,
     "ok": 16,
@@ -178,7 +178,7 @@
       "price": 213000,
       "reason": "",
       "html_saved": false,
-      "html_size": 357961,
+      "html_size": 358202,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -186,7 +186,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 357961,
+      "rendered_html_size": 358202,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -438,7 +438,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=X100VI&search=検索",
-      "buyback_page_html_size": 357961,
+      "buyback_page_html_size": 358202,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -782,7 +782,7 @@
       "price": 474000,
       "reason": "",
       "html_saved": false,
-      "html_size": 345198,
+      "html_size": 345428,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -790,7 +790,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 345198,
+      "rendered_html_size": 345428,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -1042,7 +1042,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=GFX100RF&search=検索",
-      "buyback_page_html_size": 345198,
+      "buyback_page_html_size": 345428,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -1349,7 +1349,7 @@
       "price": 165000,
       "reason": "",
       "html_saved": false,
-      "html_size": 373312,
+      "html_size": 373466,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -1357,7 +1357,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 373312,
+      "rendered_html_size": 373466,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -1609,7 +1609,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=X-T5&search=検索",
-      "buyback_page_html_size": 373312,
+      "buyback_page_html_size": 373466,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -1996,7 +1996,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 370665,
+      "rendered_html_size": 370712,
       "selector_waited": true,
       "extraction_strategy": "requests",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -2249,7 +2249,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=RICOH%20GR%20III&search=検索",
-      "buyback_page_html_size": 370665,
+      "buyback_page_html_size": 370712,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -2664,7 +2664,7 @@
       "price": 138000,
       "reason": "",
       "html_saved": false,
-      "html_size": 347315,
+      "html_size": 347426,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -2672,7 +2672,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 347315,
+      "rendered_html_size": 347426,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -2924,7 +2924,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=RICOH%20GR%20IIIx&search=検索",
-      "buyback_page_html_size": 347315,
+      "buyback_page_html_size": 347426,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -3294,7 +3294,7 @@
       "price": 151000,
       "reason": "",
       "html_saved": false,
-      "html_size": 357695,
+      "html_size": 358033,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -3302,7 +3302,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 357695,
+      "rendered_html_size": 358033,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -3554,7 +3554,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=RICOH%20GR%20IV&search=検索",
-      "buyback_page_html_size": 357695,
+      "buyback_page_html_size": 358033,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -3951,7 +3951,7 @@
       "price": 194000,
       "reason": "",
       "html_saved": false,
-      "html_size": 357695,
+      "html_size": 358033,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -3959,7 +3959,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 357695,
+      "rendered_html_size": 358033,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -4211,7 +4211,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=RICOH%20GR%20IV&search=検索",
-      "buyback_page_html_size": 357695,
+      "buyback_page_html_size": 358033,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -4608,7 +4608,7 @@
       "price": 194000,
       "reason": "",
       "html_saved": false,
-      "html_size": 357695,
+      "html_size": 358033,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -4616,7 +4616,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 357695,
+      "rendered_html_size": 358033,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -4868,7 +4868,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=RICOH%20GR%20IV&search=検索",
-      "buyback_page_html_size": 357695,
+      "buyback_page_html_size": 358033,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -5262,18 +5262,18 @@
       "shop_id": "src_fujiya",
       "status": "OK",
       "brand": "SONY",
-      "price": 184000,
+      "price": 183000,
       "reason": "",
       "html_saved": false,
-      "html_size": 349398,
+      "html_size": 349770,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
-      "extracted_price": 184000,
+      "extracted_price": 183000,
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 349398,
+      "rendered_html_size": 349770,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -5326,29 +5326,29 @@
         {
           "selector": "[class*='assess']",
           "text": "α7R V ボディ ILCE-7RM5\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t\t",
-          "price": 184000,
+          "price": 183000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ￥202,400 良品 ￥201,300 買取申し込み 買取検討リストへ"
+          "item_text": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥183,000 良品 ￥182,000 下取は10%UP 新品同様 ￥201,300 良品 ￥200,200 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥184,000\n\t\t\t\t\t\t\n",
-          "price": 184000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥183,000\n\t\t\t\t\t\t\n",
+          "price": 183000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ￥202,400 良品 ￥201,300 買取申し込み 買取検討リストへ"
+          "item_text": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥183,000 良品 ￥182,000 下取は10%UP 新品同様 ￥201,300 良品 ￥200,200 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥184,000\n\t\t\t\t\t\t\n",
-          "price": 184000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥183,000\n\t\t\t\t\t\t\n",
+          "price": 183000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ￥202,400 良品 ￥201,300 買取申し込み 買取検討リストへ"
+          "item_text": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥183,000 良品 ￥182,000 下取は10%UP 新品同様 ￥201,300 良品 ￥200,200 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
@@ -5380,29 +5380,29 @@
         {
           "selector": "[class*='assess']",
           "text": "α7R IV ボディ ILCE-7RM4\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t",
-          "price": 102000,
+          "price": 103000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様 ￥112,200 良品 ￥111,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥103,000 良品 ￥102,000 下取は10%UP 新品同様 ￥113,300 良品 ￥112,200 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥102,000\n\t\t\t\t\t\t\n",
-          "price": 102000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥103,000\n\t\t\t\t\t\t\n",
+          "price": 103000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様 ￥112,200 良品 ￥111,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥103,000 良品 ￥102,000 下取は10%UP 新品同様 ￥113,300 良品 ￥112,200 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥102,000\n\t\t\t\t\t\t\n",
-          "price": 102000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥103,000\n\t\t\t\t\t\t\n",
+          "price": 103000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様 ￥112,200 良品 ￥111,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥103,000 良品 ￥102,000 下取は10%UP 新品同様 ￥113,300 良品 ￥112,200 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "table td",
@@ -5525,7 +5525,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=SONY%20%CE%B17R%20V&search=検索",
-      "buyback_page_html_size": 349398,
+      "buyback_page_html_size": 349770,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -5558,29 +5558,29 @@
         {
           "selector": "[class*='assess']",
           "text": "α7R V ボディ ILCE-7RM5\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t\t",
-          "price": 184000,
+          "price": 183000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ￥202,400 良品 ￥201,300 買取申し込み 買取検討リストへ"
+          "item_text": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥183,000 良品 ￥182,000 下取は10%UP 新品同様 ￥201,300 良品 ￥200,200 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥184,000\n\t\t\t\t\t\t\n",
-          "price": 184000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥183,000\n\t\t\t\t\t\t\n",
+          "price": 183000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ￥202,400 良品 ￥201,300 買取申し込み 買取検討リストへ"
+          "item_text": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥183,000 良品 ￥182,000 下取は10%UP 新品同様 ￥201,300 良品 ￥200,200 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥184,000\n\t\t\t\t\t\t\n",
-          "price": 184000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥183,000\n\t\t\t\t\t\t\n",
+          "price": 183000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ￥202,400 良品 ￥201,300 買取申し込み 買取検討リストへ"
+          "item_text": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥183,000 良品 ￥182,000 下取は10%UP 新品同様 ￥201,300 良品 ￥200,200 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
@@ -5612,29 +5612,29 @@
         {
           "selector": "[class*='assess']",
           "text": "α7R IV ボディ ILCE-7RM4\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t",
-          "price": 102000,
+          "price": 103000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様 ￥112,200 良品 ￥111,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥103,000 良品 ￥102,000 下取は10%UP 新品同様 ￥113,300 良品 ￥112,200 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥102,000\n\t\t\t\t\t\t\n",
-          "price": 102000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥103,000\n\t\t\t\t\t\t\n",
+          "price": 103000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様 ￥112,200 良品 ￥111,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥103,000 良品 ￥102,000 下取は10%UP 新品同様 ￥113,300 良品 ￥112,200 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥102,000\n\t\t\t\t\t\t\n",
-          "price": 102000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥103,000\n\t\t\t\t\t\t\n",
+          "price": 103000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様 ￥112,200 良品 ￥111,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥103,000 良品 ￥102,000 下取は10%UP 新品同様 ￥113,300 良品 ￥112,200 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "table td",
@@ -5648,7 +5648,7 @@
       ],
       "buyback_extracted_price": 481800,
       "confidence": "high",
-      "matched_item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ￥202,400 良品 ￥201,300 買取申し込み 買取検討リストへ",
+      "matched_item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥183,000 良品 ￥182,000 下取は10%UP 新品同様 ￥201,300 良品 ￥200,200 買取申し込み 買取検討リストへ",
       "all_price_candidates": [
         {
           "price": 438000,
@@ -5666,23 +5666,18 @@
           "near_buyback": true
         },
         {
-          "price": 184000,
-          "item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ",
+          "price": 183000,
+          "item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥183,000 良品 ￥182,000 下取は10%UP 新品同様 ",
           "near_buyback": true
         },
         {
-          "price": 184000,
-          "item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ",
+          "price": 183000,
+          "item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥183,000 良品 ￥182,000 下取は10%UP 新品同様 ",
           "near_buyback": true
         },
         {
-          "price": 184000,
-          "item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥184,000 良品 ￥183,000 下取は10%UP 新品同様 ",
-          "near_buyback": true
-        },
-        {
-          "price": 112000,
-          "item": "α7R IV ボディ ILCE-7RM4A SONY 買取金額 新品同様 ￥112,000 良品 ￥111,000 下取は10%UP 新品同",
+          "price": 183000,
+          "item": "α7R V ボディ ILCE-7RM5 SONY 買取金額 新品同様 ￥183,000 良品 ￥182,000 下取は10%UP 新品同様 ",
           "near_buyback": true
         },
         {
@@ -5696,18 +5691,23 @@
           "near_buyback": true
         },
         {
-          "price": 102000,
-          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様",
+          "price": 112000,
+          "item": "α7R IV ボディ ILCE-7RM4A SONY 買取金額 新品同様 ￥112,000 良品 ￥111,000 下取は10%UP 新品同",
           "near_buyback": true
         },
         {
-          "price": 102000,
-          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様",
+          "price": 103000,
+          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥103,000 良品 ￥102,000 下取は10%UP 新品同様",
           "near_buyback": true
         },
         {
-          "price": 102000,
-          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様",
+          "price": 103000,
+          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥103,000 良品 ￥102,000 下取は10%UP 新品同様",
+          "near_buyback": true
+        },
+        {
+          "price": 103000,
+          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥103,000 良品 ￥102,000 下取は10%UP 新品同様",
           "near_buyback": true
         },
         {
@@ -5764,20 +5764,20 @@
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 102000,
-          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様",
+          "price": 103000,
+          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥103,000 良品 ￥102,000 下取は10%UP 新品同様",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 102000,
-          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様",
+          "price": 103000,
+          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥103,000 良品 ￥102,000 下取は10%UP 新品同様",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 102000,
-          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥102,000 良品 ￥101,000 下取は10%UP 新品同様",
+          "price": 103000,
+          "item": "α7R IV ボディ ILCE-7RM4 SONY 買取金額 新品同様 ￥103,000 良品 ￥102,000 下取は10%UP 新品同様",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
@@ -5904,7 +5904,7 @@
       "price": 550000,
       "reason": "",
       "html_saved": false,
-      "html_size": 343026,
+      "html_size": 343413,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -5912,7 +5912,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 343026,
+      "rendered_html_size": 343413,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -6164,7 +6164,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=SONY%20%CE%B11%20II&search=検索",
-      "buyback_page_html_size": 343026,
+      "buyback_page_html_size": 343413,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -6462,18 +6462,18 @@
       "shop_id": "src_fujiya",
       "status": "OK",
       "brand": "SONY",
-      "price": 222000,
+      "price": 218000,
       "reason": "",
       "html_saved": false,
-      "html_size": 345278,
+      "html_size": 345513,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
-      "extracted_price": 222000,
+      "extracted_price": 218000,
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 345278,
+      "rendered_html_size": 345513,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -6499,137 +6499,137 @@
         {
           "selector": "[class*='assess']",
           "text": "α7CR ボディ ブラック ILCE-7CRB\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t",
-          "price": 222000,
+          "price": 218000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥222,000\n\t\t\t\t\t\t\n",
-          "price": 222000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥218,000\n\t\t\t\t\t\t\n",
+          "price": 218000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥222,000\n\t\t\t\t\t\t\n",
-          "price": 222000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥218,000\n\t\t\t\t\t\t\n",
+          "price": 218000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
           "text": "α7CR ボディ シルバー ILCE-7CRS\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t",
-          "price": 222000,
+          "price": 218000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥222,000\n\t\t\t\t\t\t\n",
-          "price": 222000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥218,000\n\t\t\t\t\t\t\n",
+          "price": 218000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥222,000\n\t\t\t\t\t\t\n",
-          "price": 222000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥218,000\n\t\t\t\t\t\t\n",
+          "price": 218000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "table td",
-          "text": "￥244,200",
-          "price": 244200,
+          "text": "￥239,800",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": false,
-          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "table td",
-          "text": "￥244,200",
-          "price": 244200,
+          "text": "￥239,800",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": false,
-          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": ".price",
-          "text": "￥244,200",
-          "price": 244200,
+          "text": "￥239,800",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": false,
           "is_tradein": false,
-          "item_text": "￥244,200"
+          "item_text": "￥239,800"
         },
         {
           "selector": ".price",
-          "text": "￥244,200",
-          "price": 244200,
+          "text": "￥239,800",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": false,
           "is_tradein": false,
-          "item_text": "￥244,200"
+          "item_text": "￥239,800"
         },
         {
           "selector": "[class*='price']",
-          "text": "￥244,200",
-          "price": 244200,
+          "text": "￥239,800",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": false,
           "is_tradein": false,
-          "item_text": "￥244,200"
+          "item_text": "￥239,800"
         },
         {
           "selector": "[class*='price']",
-          "text": "￥244,200",
-          "price": 244200,
+          "text": "￥239,800",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": false,
           "is_tradein": false,
-          "item_text": "￥244,200"
+          "item_text": "￥239,800"
         },
         {
           "selector": "[class*='assess']",
-          "text": "新品同様\n\t\t\t\t\t\t\t￥244,200\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t良品\n\t",
-          "price": 244200,
+          "text": "新品同様\n\t\t\t\t\t\t\t￥239,800\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t良品\n\t",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "￥244,200",
-          "price": 244200,
+          "text": "￥239,800",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": false,
           "is_tradein": false,
-          "item_text": "￥244,200"
+          "item_text": "￥239,800"
         },
         {
           "selector": "[class*='assess']",
-          "text": "新品同様\n\t\t\t\t\t\t\t￥244,200\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t良品\n\t",
-          "price": 244200,
+          "text": "新品同様\n\t\t\t\t\t\t\t￥239,800\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t良品\n\t",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         }
       ],
       "iframe_count": 1,
@@ -6641,7 +6641,7 @@
       },
       "best_keyword": "SONY α7CR",
       "has_buyback_context": true,
-      "sales_price_sample": 222000,
+      "sales_price_sample": 218000,
       "buyback_link_candidates": [
         {
           "text": "買取金額を調べる",
@@ -6725,208 +6725,208 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=SONY%20%CE%B17CR&search=検索",
-      "buyback_page_html_size": 345278,
+      "buyback_page_html_size": 345513,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
           "selector": "[class*='assess']",
           "text": "α7CR ボディ ブラック ILCE-7CRB\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t",
-          "price": 222000,
+          "price": 218000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥222,000\n\t\t\t\t\t\t\n",
-          "price": 222000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥218,000\n\t\t\t\t\t\t\n",
+          "price": 218000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥222,000\n\t\t\t\t\t\t\n",
-          "price": 222000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥218,000\n\t\t\t\t\t\t\n",
+          "price": 218000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
           "text": "α7CR ボディ シルバー ILCE-7CRS\n\t\t\t\n\t\t\t\tSONY\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t",
-          "price": 222000,
+          "price": 218000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥222,000\n\t\t\t\t\t\t\n",
-          "price": 222000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥218,000\n\t\t\t\t\t\t\n",
+          "price": 218000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥222,000\n\t\t\t\t\t\t\n",
-          "price": 222000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥218,000\n\t\t\t\t\t\t\n",
+          "price": 218000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "table td",
-          "text": "￥244,200",
-          "price": 244200,
+          "text": "￥239,800",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": false,
-          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "table td",
-          "text": "￥244,200",
-          "price": 244200,
+          "text": "￥239,800",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": false,
-          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "新品同様\n\t\t\t\t\t\t\t￥244,200\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t良品\n\t",
-          "price": 244200,
+          "text": "新品同様\n\t\t\t\t\t\t\t￥239,800\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t良品\n\t",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "新品同様\n\t\t\t\t\t\t\t￥244,200\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t良品\n\t",
-          "price": 244200,
+          "text": "新品同様\n\t\t\t\t\t\t\t￥239,800\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t良品\n\t",
+          "price": 239800,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ"
+          "item_text": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ"
         }
       ],
-      "buyback_extracted_price": 244200,
+      "buyback_extracted_price": 239800,
       "confidence": "high",
-      "matched_item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新品同様 ￥244,200 良品 ￥243,100 買取申し込み 買取検討リストへ",
+      "matched_item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新品同様 ￥239,800 良品 ￥238,700 買取申し込み 買取検討リストへ",
       "all_price_candidates": [
         {
-          "price": 222000,
-          "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+          "price": 218000,
+          "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新",
           "near_buyback": true
         },
         {
-          "price": 222000,
-          "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+          "price": 218000,
+          "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新",
           "near_buyback": true
         },
         {
-          "price": 222000,
-          "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+          "price": 218000,
+          "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新",
           "near_buyback": true
         },
         {
-          "price": 222000,
-          "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+          "price": 218000,
+          "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新",
           "near_buyback": true
         },
         {
-          "price": 222000,
-          "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+          "price": 218000,
+          "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新",
           "near_buyback": true
         },
         {
-          "price": 222000,
-          "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+          "price": 218000,
+          "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新",
           "near_buyback": true
         },
         {
-          "price": 244200,
-          "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+          "price": 239800,
+          "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新",
           "near_buyback": true
         },
         {
-          "price": 244200,
-          "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+          "price": 239800,
+          "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新",
           "near_buyback": true
         },
         {
-          "price": 244200,
-          "item": "￥244,200",
+          "price": 239800,
+          "item": "￥239,800",
           "near_buyback": false
         },
         {
-          "price": 244200,
-          "item": "￥244,200",
+          "price": 239800,
+          "item": "￥239,800",
           "near_buyback": false
         },
         {
-          "price": 244200,
-          "item": "￥244,200",
+          "price": 239800,
+          "item": "￥239,800",
           "near_buyback": false
         },
         {
-          "price": 244200,
-          "item": "￥244,200",
+          "price": 239800,
+          "item": "￥239,800",
           "near_buyback": false
         },
         {
-          "price": 244200,
-          "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+          "price": 239800,
+          "item": "α7CR ボディ ブラック ILCE-7CRB SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新",
           "near_buyback": true
         },
         {
-          "price": 244200,
-          "item": "￥244,200",
+          "price": 239800,
+          "item": "￥239,800",
           "near_buyback": false
         },
         {
-          "price": 244200,
-          "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥222,000 良品 ￥221,000 下取は10%UP 新",
+          "price": 239800,
+          "item": "α7CR ボディ シルバー ILCE-7CRS SONY 買取金額 新品同様 ￥218,000 良品 ￥217,000 下取は10%UP 新",
           "near_buyback": true
         }
       ],
       "rejected_candidates": [
         {
-          "price": 244200,
-          "item": "￥244,200",
+          "price": 239800,
+          "item": "￥239,800",
           "near_buyback": false,
           "rejection_reason": "not_buyback_context"
         },
         {
-          "price": 244200,
-          "item": "￥244,200",
+          "price": 239800,
+          "item": "￥239,800",
           "near_buyback": false,
           "rejection_reason": "not_buyback_context"
         },
         {
-          "price": 244200,
-          "item": "￥244,200",
+          "price": 239800,
+          "item": "￥239,800",
           "near_buyback": false,
           "rejection_reason": "not_buyback_context"
         },
         {
-          "price": 244200,
-          "item": "￥244,200",
+          "price": 239800,
+          "item": "￥239,800",
           "near_buyback": false,
           "rejection_reason": "not_buyback_context"
         },
         {
-          "price": 244200,
-          "item": "￥244,200",
+          "price": 239800,
+          "item": "￥239,800",
           "near_buyback": false,
           "rejection_reason": "not_buyback_context"
         }
@@ -7035,7 +7035,7 @@
       "price": 354000,
       "reason": "",
       "html_saved": false,
-      "html_size": 358142,
+      "html_size": 358381,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -7043,7 +7043,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 358142,
+      "rendered_html_size": 358381,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -7295,7 +7295,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=SONY%20FX3&search=検索",
-      "buyback_page_html_size": 358142,
+      "buyback_page_html_size": 358381,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -7653,18 +7653,18 @@
       "shop_id": "src_fujiya",
       "status": "OK",
       "brand": "CANON",
-      "price": 374000,
+      "price": 362000,
       "reason": "",
       "html_saved": false,
-      "html_size": 347357,
+      "html_size": 347711,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
-      "extracted_price": 374000,
+      "extracted_price": 362000,
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 347357,
+      "rendered_html_size": 347711,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -7690,56 +7690,56 @@
         {
           "selector": "[class*='assess']",
           "text": "EOS R5 Mark II RF24-105L IS USM レンズキット\n\t\t\t\n\t\t\t\tCanon\n\t\t\t\n\t\t\t",
-          "price": 470000,
+          "price": 458000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥469,000 下取は10%UP 新品同様 ￥517,000 良品 ￥515,900 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥457,000 下取は10%UP 新品同様 ￥503,800 良品 ￥502,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥470,000\n\t\t\t\t\t\t\n",
-          "price": 470000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥458,000\n\t\t\t\t\t\t\n",
+          "price": 458000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥469,000 下取は10%UP 新品同様 ￥517,000 良品 ￥515,900 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥457,000 下取は10%UP 新品同様 ￥503,800 良品 ￥502,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥470,000\n\t\t\t\t\t\t\n",
-          "price": 470000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥458,000\n\t\t\t\t\t\t\n",
+          "price": 458000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥469,000 下取は10%UP 新品同様 ￥517,000 良品 ￥515,900 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥457,000 下取は10%UP 新品同様 ￥503,800 良品 ￥502,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
           "text": "EOS R5 Mark II ボディー\n\t\t\t\n\t\t\t\tCanon\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t",
-          "price": 374000,
+          "price": 362000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様 ￥411,400 良品 ￥410,300 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥362,000 良品 ￥361,000 下取は10%UP 新品同様 ￥398,200 良品 ￥397,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥374,000\n\t\t\t\t\t\t\n",
-          "price": 374000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥362,000\n\t\t\t\t\t\t\n",
+          "price": 362000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様 ￥411,400 良品 ￥410,300 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥362,000 良品 ￥361,000 下取は10%UP 新品同様 ￥398,200 良品 ￥397,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥374,000\n\t\t\t\t\t\t\n",
-          "price": 374000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥362,000\n\t\t\t\t\t\t\n",
+          "price": 362000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様 ￥411,400 良品 ￥410,300 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥362,000 良品 ￥361,000 下取は10%UP 新品同様 ￥398,200 良品 ￥397,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
@@ -7770,57 +7770,57 @@
         },
         {
           "selector": "table td",
-          "text": "￥517,000",
-          "price": 517000,
+          "text": "￥503,800",
+          "price": 503800,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": false,
-          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥469,000 下取は10%UP 新品同様 ￥517,000 良品 ￥515,900 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥457,000 下取は10%UP 新品同様 ￥503,800 良品 ￥502,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": ".price",
-          "text": "￥517,000",
-          "price": 517000,
+          "text": "￥503,800",
+          "price": 503800,
           "near_kw": false,
           "near_buyback": false,
           "is_tradein": false,
-          "item_text": "￥517,000"
+          "item_text": "￥503,800"
         },
         {
           "selector": "[class*='price']",
-          "text": "￥517,000",
-          "price": 517000,
+          "text": "￥503,800",
+          "price": 503800,
           "near_kw": false,
           "near_buyback": false,
           "is_tradein": false,
-          "item_text": "￥517,000"
+          "item_text": "￥503,800"
         },
         {
           "selector": "[class*='assess']",
-          "text": "新品同様\n\t\t\t\t\t\t\t￥517,000\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t良品\n\t",
-          "price": 517000,
+          "text": "新品同様\n\t\t\t\t\t\t\t￥503,800\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t良品\n\t",
+          "price": 503800,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥469,000 下取は10%UP 新品同様 ￥517,000 良品 ￥515,900 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥457,000 下取は10%UP 新品同様 ￥503,800 良品 ￥502,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "￥517,000",
-          "price": 517000,
+          "text": "￥503,800",
+          "price": 503800,
           "near_kw": false,
           "near_buyback": false,
           "is_tradein": false,
-          "item_text": "￥517,000"
+          "item_text": "￥503,800"
         },
         {
           "selector": "table td",
-          "text": "￥515,900",
-          "price": 515900,
+          "text": "￥502,700",
+          "price": 502700,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": false,
-          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥469,000 下取は10%UP 新品同様 ￥517,000 良品 ￥515,900 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥457,000 下取は10%UP 新品同様 ￥503,800 良品 ￥502,700 買取申し込み 買取検討リストへ"
         }
       ],
       "iframe_count": 1,
@@ -7832,7 +7832,7 @@
       },
       "best_keyword": "Canon EOS R5 Mark II",
       "has_buyback_context": true,
-      "sales_price_sample": 470000,
+      "sales_price_sample": 458000,
       "buyback_link_candidates": [
         {
           "text": "買取金額を調べる",
@@ -7916,62 +7916,62 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Canon%20EOS%20R5%20Mark%20II&search=検索",
-      "buyback_page_html_size": 347357,
+      "buyback_page_html_size": 347711,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
           "selector": "[class*='assess']",
           "text": "EOS R5 Mark II RF24-105L IS USM レンズキット\n\t\t\t\n\t\t\t\tCanon\n\t\t\t\n\t\t\t",
-          "price": 470000,
+          "price": 458000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥469,000 下取は10%UP 新品同様 ￥517,000 良品 ￥515,900 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥457,000 下取は10%UP 新品同様 ￥503,800 良品 ￥502,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥470,000\n\t\t\t\t\t\t\n",
-          "price": 470000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥458,000\n\t\t\t\t\t\t\n",
+          "price": 458000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥469,000 下取は10%UP 新品同様 ￥517,000 良品 ￥515,900 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥457,000 下取は10%UP 新品同様 ￥503,800 良品 ￥502,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥470,000\n\t\t\t\t\t\t\n",
-          "price": 470000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥458,000\n\t\t\t\t\t\t\n",
+          "price": 458000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥469,000 下取は10%UP 新品同様 ￥517,000 良品 ￥515,900 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥457,000 下取は10%UP 新品同様 ￥503,800 良品 ￥502,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
           "text": "EOS R5 Mark II ボディー\n\t\t\t\n\t\t\t\tCanon\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t",
-          "price": 374000,
+          "price": 362000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様 ￥411,400 良品 ￥410,300 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥362,000 良品 ￥361,000 下取は10%UP 新品同様 ￥398,200 良品 ￥397,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥374,000\n\t\t\t\t\t\t\n",
-          "price": 374000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥362,000\n\t\t\t\t\t\t\n",
+          "price": 362000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様 ￥411,400 良品 ￥410,300 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥362,000 良品 ￥361,000 下取は10%UP 新品同様 ￥398,200 良品 ￥397,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥374,000\n\t\t\t\t\t\t\n",
-          "price": 374000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥362,000\n\t\t\t\t\t\t\n",
+          "price": 362000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様 ￥411,400 良品 ￥410,300 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥362,000 良品 ￥361,000 下取は10%UP 新品同様 ￥398,200 良品 ￥397,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
@@ -8002,69 +8002,64 @@
         },
         {
           "selector": "table td",
-          "text": "￥517,000",
-          "price": 517000,
+          "text": "￥503,800",
+          "price": 503800,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": false,
-          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥469,000 下取は10%UP 新品同様 ￥517,000 良品 ￥515,900 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥457,000 下取は10%UP 新品同様 ￥503,800 良品 ￥502,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "新品同様\n\t\t\t\t\t\t\t￥517,000\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t良品\n\t",
-          "price": 517000,
+          "text": "新品同様\n\t\t\t\t\t\t\t￥503,800\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t良品\n\t",
+          "price": 503800,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥469,000 下取は10%UP 新品同様 ￥517,000 良品 ￥515,900 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥457,000 下取は10%UP 新品同様 ￥503,800 良品 ￥502,700 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "table td",
-          "text": "￥515,900",
-          "price": 515900,
+          "text": "￥502,700",
+          "price": 502700,
           "near_kw": false,
           "near_buyback": true,
           "is_tradein": false,
-          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥469,000 下取は10%UP 新品同様 ￥517,000 良品 ￥515,900 買取申し込み 買取検討リストへ"
+          "item_text": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥457,000 下取は10%UP 新品同様 ￥503,800 良品 ￥502,700 買取申し込み 買取検討リストへ"
         }
       ],
-      "buyback_extracted_price": 517000,
+      "buyback_extracted_price": 503800,
       "confidence": "high",
-      "matched_item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様 ￥411,400 良品 ￥410,300 買取申し込み 買取検討リストへ",
+      "matched_item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥362,000 良品 ￥361,000 下取は10%UP 新品同様 ￥398,200 良品 ￥397,100 買取申し込み 買取検討リストへ",
       "all_price_candidates": [
         {
-          "price": 470000,
-          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+          "price": 458000,
+          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥45",
           "near_buyback": true
         },
         {
-          "price": 470000,
-          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+          "price": 458000,
+          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥45",
           "near_buyback": true
         },
         {
-          "price": 470000,
-          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+          "price": 458000,
+          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥45",
           "near_buyback": true
         },
         {
-          "price": 374000,
-          "item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様",
+          "price": 362000,
+          "item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥362,000 良品 ￥361,000 下取は10%UP 新品同様",
           "near_buyback": true
         },
         {
-          "price": 374000,
-          "item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様",
+          "price": 362000,
+          "item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥362,000 良品 ￥361,000 下取は10%UP 新品同様",
           "near_buyback": true
         },
         {
-          "price": 374000,
-          "item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥374,000 良品 ￥373,000 下取は10%UP 新品同様",
-          "near_buyback": true
-        },
-        {
-          "price": 248000,
-          "item": "EOS R5 Mark II ボディー 海外モデル Canon 買取金額 新品同様 ￥248,000 良品 ￥247,000 下取は10%U",
+          "price": 362000,
+          "item": "EOS R5 Mark II ボディー Canon 買取金額 新品同様 ￥362,000 良品 ￥361,000 下取は10%UP 新品同様",
           "near_buyback": true
         },
         {
@@ -8078,58 +8073,57 @@
           "near_buyback": true
         },
         {
-          "price": 517000,
-          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+          "price": 248000,
+          "item": "EOS R5 Mark II ボディー 海外モデル Canon 買取金額 新品同様 ￥248,000 良品 ￥247,000 下取は10%U",
           "near_buyback": true
         },
         {
-          "price": 517000,
-          "item": "￥517,000",
-          "near_buyback": false
-        },
-        {
-          "price": 517000,
-          "item": "￥517,000",
-          "near_buyback": false
-        },
-        {
-          "price": 517000,
-          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+          "price": 503800,
+          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥45",
           "near_buyback": true
         },
         {
-          "price": 517000,
-          "item": "￥517,000",
+          "price": 503800,
+          "item": "￥503,800",
           "near_buyback": false
         },
         {
-          "price": 515900,
-          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+          "price": 503800,
+          "item": "￥503,800",
+          "near_buyback": false
+        },
+        {
+          "price": 503800,
+          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥45",
+          "near_buyback": true
+        },
+        {
+          "price": 503800,
+          "item": "￥503,800",
+          "near_buyback": false
+        },
+        {
+          "price": 502700,
+          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥45",
           "near_buyback": true
         }
       ],
       "rejected_candidates": [
         {
-          "price": 470000,
-          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+          "price": 458000,
+          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥45",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 470000,
-          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+          "price": 458000,
+          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥45",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 470000,
-          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
-          "near_buyback": true,
-          "rejection_reason": "model_mismatch"
-        },
-        {
-          "price": 248000,
-          "item": "EOS R5 Mark II ボディー 海外モデル Canon 買取金額 新品同様 ￥248,000 良品 ￥247,000 下取は10%U",
+          "price": 458000,
+          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥45",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
@@ -8146,38 +8140,44 @@
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 517000,
-          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+          "price": 248000,
+          "item": "EOS R5 Mark II ボディー 海外モデル Canon 買取金額 新品同様 ￥248,000 良品 ￥247,000 下取は10%U",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 517000,
-          "item": "￥517,000",
-          "near_buyback": false,
-          "rejection_reason": "not_buyback_context"
-        },
-        {
-          "price": 517000,
-          "item": "￥517,000",
-          "near_buyback": false,
-          "rejection_reason": "not_buyback_context"
-        },
-        {
-          "price": 517000,
-          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+          "price": 503800,
+          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥45",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 517000,
-          "item": "￥517,000",
+          "price": 503800,
+          "item": "￥503,800",
           "near_buyback": false,
           "rejection_reason": "not_buyback_context"
         },
         {
-          "price": 515900,
-          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥470,000 良品 ￥46",
+          "price": 503800,
+          "item": "￥503,800",
+          "near_buyback": false,
+          "rejection_reason": "not_buyback_context"
+        },
+        {
+          "price": 503800,
+          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥45",
+          "near_buyback": true,
+          "rejection_reason": "model_mismatch"
+        },
+        {
+          "price": 503800,
+          "item": "￥503,800",
+          "near_buyback": false,
+          "rejection_reason": "not_buyback_context"
+        },
+        {
+          "price": 502700,
+          "item": "EOS R5 Mark II RF24-105L IS USM レンズキット Canon 買取金額 新品同様 ￥458,000 良品 ￥45",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         }
@@ -8294,7 +8294,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 356112,
+      "rendered_html_size": 356222,
       "selector_waited": true,
       "extraction_strategy": "requests",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -8547,7 +8547,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Canon%20EOS%20R6%20Mark%20II&search=検索",
-      "buyback_page_html_size": 356112,
+      "buyback_page_html_size": 356222,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -8962,7 +8962,7 @@
       "price": 283000,
       "reason": "",
       "html_saved": false,
-      "html_size": 342994,
+      "html_size": 343348,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -8970,7 +8970,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 342994,
+      "rendered_html_size": 343348,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -9222,7 +9222,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Canon%20EOS%20R3&search=検索",
-      "buyback_page_html_size": 342994,
+      "buyback_page_html_size": 343348,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -9523,7 +9523,7 @@
       "price": 252000,
       "reason": "",
       "html_saved": false,
-      "html_size": 343056,
+      "html_size": 343194,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -9531,7 +9531,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 343056,
+      "rendered_html_size": 343194,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -9783,7 +9783,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Nikon%20Z8&search=検索",
-      "buyback_page_html_size": 343056,
+      "buyback_page_html_size": 343194,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -10084,7 +10084,7 @@
       "price": 152000,
       "reason": "",
       "html_saved": false,
-      "html_size": 447868,
+      "html_size": 448234,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -10092,7 +10092,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 447868,
+      "rendered_html_size": 448234,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -10344,7 +10344,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Nikon%20Zf&search=検索",
-      "buyback_page_html_size": 447868,
+      "buyback_page_html_size": 448234,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -10723,7 +10723,7 @@
       "price": 324000,
       "reason": "",
       "html_saved": false,
-      "html_size": 345213,
+      "html_size": 345570,
       "cloudflare_detected": false,
       "js_required": false,
       "selector_found": true,
@@ -10731,7 +10731,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 345213,
+      "rendered_html_size": 345570,
       "selector_waited": true,
       "extraction_strategy": "fujiya_buyback",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -10983,7 +10983,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Nikon%20Z9&search=検索",
-      "buyback_page_html_size": 345213,
+      "buyback_page_html_size": 345570,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -11292,7 +11292,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 368335,
+      "rendered_html_size": 368706,
       "selector_waited": true,
       "extraction_strategy": "requests",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -11416,21 +11416,21 @@
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥668,000\n\t\t\t\t\t\t\n",
-          "price": 668000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥735,000\n\t\t\t\t\t\t\n",
+          "price": 735000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥668,000 良品 ￥667,000 下取は10%UP 新品同様 ￥734,800 良品 ￥733,700 買取申し込み 買取検討リストへ"
+          "item_text": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥735,000 良品 ￥734,000 下取は10%UP 新品同様 ￥808,500 良品 ￥807,400 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥668,000\n\t\t\t\t\t\t\n",
-          "price": 668000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥735,000\n\t\t\t\t\t\t\n",
+          "price": 735000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥668,000 良品 ￥667,000 下取は10%UP 新品同様 ￥734,800 良品 ￥733,700 買取申し込み 買取検討リストへ"
+          "item_text": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥735,000 良品 ￥734,000 下取は10%UP 新品同様 ￥808,500 良品 ￥807,400 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
@@ -11545,7 +11545,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Leica%20Q3&search=検索",
-      "buyback_page_html_size": 368335,
+      "buyback_page_html_size": 368706,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -11649,21 +11649,21 @@
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥668,000\n\t\t\t\t\t\t\n",
-          "price": 668000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥735,000\n\t\t\t\t\t\t\n",
+          "price": 735000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥668,000 良品 ￥667,000 下取は10%UP 新品同様 ￥734,800 良品 ￥733,700 買取申し込み 買取検討リストへ"
+          "item_text": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥735,000 良品 ￥734,000 下取は10%UP 新品同様 ￥808,500 良品 ￥807,400 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥668,000\n\t\t\t\t\t\t\n",
-          "price": 668000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥735,000\n\t\t\t\t\t\t\n",
+          "price": 735000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥668,000 良品 ￥667,000 下取は10%UP 新品同様 ￥734,800 良品 ￥733,700 買取申し込み 買取検討リストへ"
+          "item_text": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥735,000 良品 ￥734,000 下取は10%UP 新品同様 ￥808,500 良品 ￥807,400 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
@@ -11744,13 +11744,13 @@
           "near_buyback": true
         },
         {
-          "price": 668000,
-          "item": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥668,000 良品 ￥667,000 下取は10%UP 新品同様 ￥73",
+          "price": 735000,
+          "item": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥735,000 良品 ￥734,000 下取は10%UP 新品同様 ￥80",
           "near_buyback": true
         },
         {
-          "price": 668000,
-          "item": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥668,000 良品 ￥667,000 下取は10%UP 新品同様 ￥73",
+          "price": 735000,
+          "item": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥735,000 良品 ￥734,000 下取は10%UP 新品同様 ￥80",
           "near_buyback": true
         },
         {
@@ -11832,14 +11832,14 @@
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 668000,
-          "item": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥668,000 良品 ￥667,000 下取は10%UP 新品同様 ￥73",
+          "price": 735000,
+          "item": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥735,000 良品 ￥734,000 下取は10%UP 新品同様 ￥80",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 668000,
-          "item": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥668,000 良品 ￥667,000 下取は10%UP 新品同様 ￥73",
+          "price": 735000,
+          "item": "ライカ Q3 43 19085 Leica 買取金額 新品同様 ￥735,000 良品 ￥734,000 下取は10%UP 新品同様 ￥80",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
@@ -11968,7 +11968,7 @@
       "playwright_attempted": true,
       "playwright_success": true,
       "screenshot_saved": true,
-      "rendered_html_size": 387906,
+      "rendered_html_size": 388223,
       "selector_waited": true,
       "extraction_strategy": "requests",
       "body_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
@@ -12083,21 +12083,21 @@
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥965,000\n\t\t\t\t\t\t\n",
-          "price": 965000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥972,000\n\t\t\t\t\t\t\n",
+          "price": 972000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥965,000 良品 ￥964,000 下取は10%UP 新品同様 ￥1,061,500 良品 ￥1,060,400 買取申し込み 買取検討リストへ"
+          "item_text": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥972,000 良品 ￥971,000 下取は10%UP 新品同様 ￥1,069,200 良品 ￥1,068,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥965,000\n\t\t\t\t\t\t\n",
-          "price": 965000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥972,000\n\t\t\t\t\t\t\n",
+          "price": 972000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥965,000 良品 ￥964,000 下取は10%UP 新品同様 ￥1,061,500 良品 ￥1,060,400 買取申し込み 買取検討リストへ"
+          "item_text": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥972,000 良品 ￥971,000 下取は10%UP 新品同様 ￥1,069,200 良品 ￥1,068,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
@@ -12220,7 +12220,7 @@
         }
       ],
       "buyback_page_url": "https://www.fujiya-camera.co.jp/shop/purchase/list.aspx?keyword=Leica%20M11&search=検索",
-      "buyback_page_html_size": 387906,
+      "buyback_page_html_size": 388223,
       "buyback_page_text_preview": "カテゴリ\nブランド\n中古品\nSALEなど\n買取\n法人\nログイン\nお気に入り\nカート\nトップ > 買取検索\n最新・お得な商品\n新製品・取り扱い開始\n新入荷の中古品\nアウトレットセール\n当店限定プライス 値下げ商品\nスチールカメラから探す\nデジタルカメラ\nフィルムカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラップ\nその他スチール撮影用品\nムービーカメラから探す\nビデオカメラ\n交換レンズ・レンズアクセサリー\n三脚・一脚・雲台\nジンバル・リグ・ケージ\nビデオスイッチャー・モニター・編集機器\nマイク・ミキサー・音声レコーダー\nDAW・DTM\nストロボ・照明・ライティング用品\nメモリーカード・フィルム\nレンズ用フィルター\n防湿庫・クリーニング用品\nクロマキー・プロンプター・スタジオ撮影用品\nビデオケーブル・コネクター\n双眼鏡・フィールドスコープ\nバッテリー・充電器・電源\nカメラバッグ・ケース・ストラッ",
       "buyback_price_candidates": [
         {
@@ -12315,21 +12315,21 @@
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥965,000\n\t\t\t\t\t\t\n",
-          "price": 965000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥972,000\n\t\t\t\t\t\t\n",
+          "price": 972000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥965,000 良品 ￥964,000 下取は10%UP 新品同様 ￥1,061,500 良品 ￥1,060,400 買取申し込み 買取検討リストへ"
+          "item_text": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥972,000 良品 ￥971,000 下取は10%UP 新品同様 ￥1,069,200 良品 ￥1,068,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
-          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥965,000\n\t\t\t\t\t\t\n",
-          "price": 965000,
+          "text": "買取金額\n\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t新品同様\n\t\t\t\t\t\t\t￥972,000\n\t\t\t\t\t\t\n",
+          "price": 972000,
           "near_kw": true,
           "near_buyback": true,
           "is_tradein": true,
-          "item_text": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥965,000 良品 ￥964,000 下取は10%UP 新品同様 ￥1,061,500 良品 ￥1,060,400 買取申し込み 買取検討リストへ"
+          "item_text": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥972,000 良品 ￥971,000 下取は10%UP 新品同様 ￥1,069,200 良品 ￥1,068,100 買取申し込み 買取検討リストへ"
         },
         {
           "selector": "[class*='assess']",
@@ -12414,13 +12414,13 @@
           "near_buyback": true
         },
         {
-          "price": 965000,
-          "item": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥965,000 良品 ￥964,000 下取は10%UP 新品同様",
+          "price": 972000,
+          "item": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥972,000 良品 ￥971,000 下取は10%UP 新品同様",
           "near_buyback": true
         },
         {
-          "price": 965000,
-          "item": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥965,000 良品 ￥964,000 下取は10%UP 新品同様",
+          "price": 972000,
+          "item": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥972,000 良品 ￥971,000 下取は10%UP 新品同様",
           "near_buyback": true
         },
         {
@@ -12501,14 +12501,14 @@
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 965000,
-          "item": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥965,000 良品 ￥964,000 下取は10%UP 新品同様",
+          "price": 972000,
+          "item": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥972,000 良品 ￥971,000 下取は10%UP 新品同様",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },
         {
-          "price": 965000,
-          "item": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥965,000 良品 ￥964,000 下取は10%UP 新品同様",
+          "price": 972000,
+          "item": "ライカ M11モノクローム 20209 Leica 買取金額 新品同様 ￥972,000 良品 ￥971,000 下取は10%UP 新品同様",
           "near_buyback": true,
           "rejection_reason": "model_mismatch"
         },

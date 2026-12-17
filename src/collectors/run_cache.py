@@ -12,12 +12,21 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_MAX_AGE_SEC = 1800
+# 保存した取得時刻と今の時計のずれの許容。これを超える未来は採らず、許容内でも「今」に丸める
+# （「実際より新しい取得時刻」が返らない。呼び出し元＝公式の再確認・販売店の取得のどちらも、この共通処理を通る）
+CLOCK_SKEW_SEC = 300
+
+
+def valid_epoch(v) -> bool:
+    """取得時刻として読める値か（有限の正の数。bool・NaN・無限大・0以下・文字列は不可）。"""
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0
 
 
 def _dir() -> Path:
@@ -45,11 +54,12 @@ def _permitted(url: str, ledger, need_store: bool) -> bool:
 
 def put(url: str, body: str, now: float | None = None, ledger="load") -> bool:
     """本文を保存する。保存の許可が無い取得元は保存しない（False）。"""
-    if not body or not _permitted(url, ledger, True):
-        return False
+    now = now if now is not None else time.time()
+    if not body or not valid_epoch(now) or now > time.time() + CLOCK_SKEW_SEC or not _permitted(url, ledger, True):
+        return False                                    # 不正・未来（許容超え）の取得時刻は保存しない
     p = _path(url)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps({"url": url, "fetched_at": now if now is not None else time.time(), "body": body},
+    p.write_text(json.dumps({"url": url, "fetched_at": min(now, time.time()), "body": body},
                             ensure_ascii=False), encoding="utf-8")
     return True
 
@@ -63,8 +73,9 @@ def get(url: str, max_age_sec: float = DEFAULT_MAX_AGE_SEC, now: float | None = 
     except (OSError, ValueError):
         return None, None
     at = d.get("fetched_at")
-    if d.get("url") != url or not isinstance(at, (int, float)) or not d.get("body"):
+    if d.get("url") != url or not valid_epoch(at) or not d.get("body"):
         return None, None
-    if (now if now is not None else time.time()) - at > max_age_sec or at > (now or time.time()) + 300:
+    cur = now if now is not None else time.time()
+    if not valid_epoch(cur) or at > cur + CLOCK_SKEW_SEC or cur - at > max_age_sec:
         return None, None
-    return d["body"], at
+    return d["body"], min(at, cur)                      # 許容内の未来でも「いま」より新しい取得時刻は返さない

@@ -103,3 +103,66 @@ def test_同じドメインに複数の取得元があれば_全部が許可し�
     b_no_store = {"schema": "publication_ledger/1", "sources": [a, dict(b, storage_allowed=False)]}
     assert run_cache.get("https://a.example/x", ledger=b_no_store) == (None, None)
     assert run_cache.put("https://a.example/y", "<html>y</html>", ledger=b_no_store) is False
+
+
+# ── 取得時刻の検証（共通処理。公式の再確認と販売店の取得は同じ結果になる）──
+def _raw(tmp_path, url, at):
+    import hashlib
+    import json
+    (tmp_path / (hashlib.sha1(url.encode("utf-8")).hexdigest() + ".json")).write_text(
+        json.dumps({"url": url, "fetched_at": at, "body": "<html>x</html>"}), encoding="utf-8")
+
+
+@pytest.mark.parametrize("offset,adopted", [(-60, True), (0, True), (120, True), (299, True), (300, True), (301, False), (3600, False)])
+def test_未来の取得時刻は許容内でも今に丸め_許容を超えたら採らない(tmp_path, monkeypatch, permitted, offset, adopted):
+    monkeypatch.setenv("RUN_CACHE_DIR", str(tmp_path))
+    now = 1_800_000_000.0
+    _raw(tmp_path, "https://a.example/f", now + offset)
+    body, at = run_cache.get("https://a.example/f", now=now)
+    assert (body is not None) == adopted
+    if adopted:
+        assert at <= now and at == min(now + offset, now)                  # 実際より新しい取得時刻は返さない
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf"), 0, -5, "1800000000", None, True, [1]])
+def test_不正な取得時刻は採らない(tmp_path, monkeypatch, permitted, bad):
+    monkeypatch.setenv("RUN_CACHE_DIR", str(tmp_path))
+    _raw(tmp_path, "https://a.example/b", bad)
+    assert run_cache.get("https://a.example/b", now=1_800_000_000.0) == (None, None)
+
+
+def test_保存でも不正_未来の取得時刻は保存しない(tmp_path, monkeypatch, permitted):
+    monkeypatch.setenv("RUN_CACHE_DIR", str(tmp_path))
+    for bad in (float("nan"), float("inf"), 0, -1, time.time() + 3600):
+        assert run_cache.put("https://a.example/p", "<html>x</html>", now=bad) is False
+    assert run_cache.get("https://a.example/p")[0] is None
+    t = time.time() + 100                                                     # 許容内の未来は今に丸めて保存
+    assert run_cache.put("https://a.example/q", "<html>x</html>", now=t) is True
+    assert run_cache.get("https://a.example/q")[1] <= time.time()
+
+
+def test_同じキャッシュを何度再利用しても取得日時は更新されず_期限も延びない(tmp_path, monkeypatch, permitted):
+    monkeypatch.setenv("RUN_CACHE_DIR", str(tmp_path))
+    run_cache.put("https://a.example/r", "<html>x</html>", now=1000.0)
+    ats = [run_cache.get("https://a.example/r", now=1000.0 + k)[1] for k in (10, 600, 1700)]
+    assert ats == [1000.0, 1000.0, 1000.0]                                    # 再利用のたびに取得時刻は動かない
+    assert run_cache.get("https://a.example/r", now=1000.0 + 1900)[0] is None   # 30分を超えれば、何度再利用していても使えない
+
+
+def test_公式の再確認も販売店の取得も_同じ丸め後の時刻になる(tmp_path, monkeypatch, permitted):
+    import recheck_official as ro_
+    from datetime import datetime
+
+    import collect_retail_stock as crs_
+    from tests.test_fetch_time import CAT, NOW, page
+    monkeypatch.setenv("RUN_CACHE_DIR", str(tmp_path))
+    url = "https://s1.example/p"
+    real_now = time.time()
+    _raw(tmp_path, url, real_now + 200)                                       # 許容内の未来
+    monkeypatch.setattr(pg, "load_ledger", lambda *a, **k: _ledger(source_id="s1", official_domains=["s1.example"]))
+    monkeypatch.setattr(ro_, "_fetch_uncached", lambda u: pytest.fail("再取得してはいけない"))
+    ro_._fetch(url)
+    assert ro_.FETCHED_AT[url] <= time.time()                                 # 公式側: 今より新しくならない
+    rows, _ = crs_.collect(CAT, lambda u: pytest.fail("再取得してはいけない"), datetime.fromtimestamp(time.time(), NOW.tzinfo),
+                           _ledger(source_id="s1", official_domains=["s1.example"]))
+    assert datetime.fromisoformat(rows[0]["fetched_at"]).timestamp() <= time.time() + 1   # 販売店側も同じ

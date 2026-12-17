@@ -15,6 +15,8 @@ from __future__ import annotations
 import statistics
 from datetime import date, datetime, timedelta
 
+from src.market import price_timeline as pt
+
 MIN_DAYS = 3                                    # 窓の統計に必要な観測日数
 SURGE_RATIO = 1.10                              # 直近の価格が、それ以前（8〜30日前）の中央値より10%以上高い
 NARROW_RATIO = 0.5                              # 価格差が以前の半分未満に縮小
@@ -61,7 +63,7 @@ def official_asof(retail: dict, msrp, d: date):
     if prior:
         return retail[max(prior)], "official_history"
     if isinstance(msrp, (int, float)) and msrp > 0:
-        return int(msrp), "config_msrp"
+        return int(msrp), "current_only"        # 商品マスターの retail_price は現在の公式価格（発売時定価ではない）
     return None, "none"
 
 
@@ -126,7 +128,7 @@ def resale_status(url_or_domain: str) -> str:
 
 
 def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: dict | None, acquisition: dict | None,
-                    costs_total, now: datetime) -> dict:
+                    costs_total, now: datetime, history_comparable=None) -> dict:
     """1商品の逆引き。bb_series: {取得元: 点の一覧}（取得元ごとに別。混ぜない）。current_sell: NPO の現在の買取観測（状態確認済み）。"""
     today = now.date()
     retail = daily(retail_pts)
@@ -138,8 +140,8 @@ def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: di
             continue
         per_source[src] = {"last_date": max(dm).isoformat(), "last_price": dm[max(dm)],
                            "windows": {str(w): window(dm, today, w) for w in (7, 30, 90)},
-                           "over_list_30d": over_list_days(dm, retail, msrp, today, 30),
-                           "over_list_90d": over_list_days(dm, retail, msrp, today, 90),
+                           "over_list_30d": pt.classify_over_list(p, dm, retail, today, 30, comparable=history_comparable or (lambda d: False)),
+                           "over_list_90d": pt.classify_over_list(p, dm, retail, today, 90, comparable=history_comparable or (lambda d: False)),
                            "surge": surge(dm, today), "gap_trend": gap_trend(dm, retail, msrp, today), "_dm": dm}
     fresh = {s: v for s, v in per_source.items() if (today - date.fromisoformat(v["last_date"])).days <= 3}
     best_src = max(fresh, key=lambda s: fresh[s]["last_price"]) if fresh else None
@@ -163,8 +165,11 @@ def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: di
            "est_costs_total": costs_total, "net_estimated": net_est, "tier_by_net": tier(net_est, conf),
            "limits": limits(sell, costs_total), "purchasable_now": purchasable, "resale_sourcing": resale,
            "actual_buy_price": buy.get("price") if purchasable else None,
-           "any_over_list_30d": any(v["over_list_30d"] for v in per_source.values()),
-           "any_over_list_90d": any(v["over_list_90d"] for v in per_source.values()),
+           "any_over_list_30d": any(v["over_list_30d"]["achievement"] for v in per_source.values()),
+           "any_over_list_90d": any(v["over_list_90d"]["achievement"] for v in per_source.values()),
+           "ref_over_list_30d": any(v["over_list_30d"]["reference_only"] or v["over_list_30d"]["not_comparable"] for v in per_source.values()),
+           "ref_over_list_90d": any(v["over_list_90d"]["reference_only"] or v["over_list_90d"]["not_comparable"] for v in per_source.values()),
+           "price_kinds": pt.price_kinds(p, today), "future": pt.scenarios(sell, p, costs_total, today),
            "any_surge": any(v["surge"] for v in per_source.values()),
            "narrowed": any((v["gap_trend"] or {}).get("narrowed") for v in per_source.values()),
            "availability": (acq.get("diagnostics") or {}).get("availability") or "", "acq_class": acq.get("class")}

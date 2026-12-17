@@ -36,9 +36,9 @@ def test_過去の高い買取と現在の低い公式を混ぜない_その日�
     assert not any(o["date"] == (TODAY - timedelta(days=5)).isoformat() for o in over)   # 5日前は公式150,000円に対して下回る
 
 
-def test_公式の履歴が無い日は発売時定価で比べ_根拠を分ける():
+def test_公式の履歴が無い日は現行価格だけで比べ_根拠を分ける():
     o = rh.over_list_days(rh.daily(pts({3: 130000})), {}, 120000, TODAY, 30)
-    assert o and o[0]["basis"] == "config_msrp" and o[0]["gap"] == 10000
+    assert o and o[0]["basis"] == "current_only" and o[0]["gap"] == 10000
     assert rh.official_asof({}, None, TODAY) == (None, "none")
 
 

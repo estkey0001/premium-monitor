@@ -58,19 +58,27 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None) -> dict
                 if cur is None or (o.get("price") or 0) > (cur.get("price") or 0):
                     cur = o
         out.append(rh.analyze_product(p, bb, retail, cur, acq.get(pid), total, now))
+    def src_any(r, win, f):
+        return any(f(v[win]) for v in r["sources"].values())
     flags = {
+        "products_total": len(out),
         "reverse_lookup_products": sum(1 for r in out if r["current_buyback"]),
-        "buyback_above_current_official": sum(1 for r in out if r["current_buyback"] and (r["official_current"] or r["msrp_config"]) and r["current_buyback"] > (r["official_current"] or r["msrp_config"])),
-        "over_list_30d": sum(1 for r in out if r["any_over_list_30d"]),
-        "over_list_90d": sum(1 for r in out if r["any_over_list_90d"]),
+        "buyback_above_current_official": sum(1 for r in out if r["current_buyback"] and r["official_current"] and r["current_buyback"] > r["official_current"]),
+        # 過去の定価超え: 実績（根拠 A・B かつ状態・型番が確認できた日）と、参考（C・D）・比較不可（E）を分けて数える
+        "over_list_achievement_30d": sum(1 for r in out if r["any_over_list_30d"]),
+        "over_list_achievement_90d": sum(1 for r in out if r["any_over_list_90d"]),
+        "over_list_reference_or_not_comparable_30d": sum(1 for r in out if src_any(r, "over_list_30d", lambda w: w["reference_only"] or w["not_comparable"])),
+        "over_list_reference_or_not_comparable_90d": sum(1 for r in out if src_any(r, "over_list_90d", lambda w: w["reference_only"] or w["not_comparable"])),
+        "over_list_not_comparable_E_90d": sum(1 for r in out if src_any(r, "over_list_90d", lambda w: w["not_comparable"])),
+        "same_period_price_compared_AB_90d": sum(1 for r in out if src_any(r, "over_list_90d", lambda w: w["compared_days_by_basis"]["A"] + w["compared_days_by_basis"]["B"] > 0)),
         "surge": sum(1 for r in out if r["any_surge"]),
-        "resale_profit_ref_ge_5000": sum(1 for r in out if (r["net_estimated"] or -1) >= 5000),
         "lottery_or_restock_watch": sum(1 for r in out if r["status"] == "監視"),
         "narrowed": sum(1 for r in out if r["narrowed"]),
         "net_ge_5000": sum(1 for r in out if (r["net_estimated"] or -10**9) >= 5000),
         "net_ge_10000": sum(1 for r in out if (r["net_estimated"] or -10**9) >= 10000),
         "net_ge_30000": sum(1 for r in out if (r["net_estimated"] or -10**9) >= 30000),
         "purchasable_now": sum(1 for r in out if r["purchasable_now"]),
+        "profit_vanishes_after_revision": sum(1 for r in out if (r.get("future") or {}).get("profit_vanishes_after_revision")),
         "status": dict(Counter(r["status"] for r in out)),
     }
     return {"generated_at": now.isoformat(timespec="seconds"), "data_kind": "real_existing_data", "cost_basis": "configured_estimate",

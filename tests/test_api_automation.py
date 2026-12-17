@@ -196,27 +196,70 @@ def test_data_origin_constants():
 
 
 # ── Dry Run が production main を書き換えない（Task6）──
-def test_dry_run_no_main_mutation(monkeypatch):
-    db = ROOT / "data" / "premium_monitor.db"
-    if not db.exists():
-        return  # DB 無しでもテストを落とさない
-    def snap():
-        c = sqlite3.connect(str(db)); c.row_factory = sqlite3.Row
-        obs = c.execute("SELECT COUNT(*) FROM observations").fetchone()[0]
-        prices = c.execute("SELECT COUNT(*) FROM buyback_prices").fetchone()[0]
-        offi = c.execute("SELECT COALESCE(SUM(official_price),0) FROM products").fetchone()[0]
+def _make_test_db(path):
+    """正式な初期化（マイグレーション）でスキーマを作り、検証用データを入れた一時 DB を作る。"""
+    from src.db.database import Database
+    db = Database(str(path))
+    db.init_schema()
+    c = db.connection
+    c.execute("INSERT INTO products (id, name, genre, is_active, official_price, created_at, updated_at) VALUES (?,?,?,?,?,'2026-12-01','2026-12-01')",
+              ("prod_gr3x", "RICOH GR IIIx（テスト）", "camera", 1, 150000))
+    c.execute("INSERT INTO products (id, name, genre, is_active, official_price, created_at, updated_at) VALUES (?,?,?,?,?,'2026-12-01','2026-12-01')",
+              ("prod_x100vi", "FUJIFILM X100VI（テスト）", "camera", 1, 280000))
+    c.commit()
+    db.close()
+
+
+def _snap(path):
+    c = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        return (c.execute("SELECT COUNT(*) FROM observations").fetchone()[0],
+                c.execute("SELECT COUNT(*) FROM buyback_prices").fetchone()[0],
+                c.execute("SELECT COALESCE(SUM(official_price),0) FROM products").fetchone()[0],
+                c.execute("SELECT COUNT(*) FROM products").fetchone()[0])
+    finally:
         c.close()
-        return (obs, prices, offi)
-    before = snap()
-    monkeypatch.setenv("API_DRY_RUN", "true")
-    import importlib
-    m = importlib.import_module("scripts.collect_api_prices") if False else None
-    # collect_api_prices を直接実行（DB は書かない設計）
+
+
+def _run_dry_run(db, out):
     import subprocess
-    subprocess.run([sys.executable, "scripts/collect_api_prices.py"], cwd=str(ROOT),
-                   env={**os.environ, "PYTHONPATH": ".", "API_DRY_RUN": "true"}, check=True)
-    after = snap()
-    assert before == after                       # Dry Run で main は不変
+    return subprocess.run([sys.executable, "scripts/collect_api_prices.py"], cwd=str(ROOT), check=True,
+                          env={**os.environ, "PYTHONPATH": ".", "API_DRY_RUN": "true",
+                               "PREMIUM_MONITOR_DB": str(db), "API_AUTOMATION_OUT": str(out)})
+
+
+def test_dry_run_no_main_mutation(tmp_path):
+    """一時ディレクトリのテスト専用 DB（正式な初期化で作成）を、サブプロセスも同じものとして参照し、前後で不変なことを見る。
+    本体の data/premium_monitor.db には触れない（有無・更新時刻とも変わらない）。"""
+    main_db = ROOT / "data" / "premium_monitor.db"
+    main_before = (main_db.exists(), main_db.stat().st_mtime_ns if main_db.exists() else None)
+    db, out = tmp_path / "test.db", tmp_path / "out"
+    _make_test_db(db)
+    before = _snap(db)
+    assert before[3] == 2                                    # 検証用データが入っている
+    _run_dry_run(db, out)
+    assert (out / "collection.json").exists()                # サブプロセスが指定した一時 DB・出力先を使った
+    assert _snap(db) == before                               # Dry Run で DB は不変
+    assert main_before == (main_db.exists(), main_db.stat().st_mtime_ns if main_db.exists() else None)   # 本体には触れない
+
+
+def test_dry_run_検査は変更を入れると失敗する(tmp_path):
+    """検査が空振りしていないこと: DB に意図した変更を加えると、前後比較が不一致になる。"""
+    db, out = tmp_path / "test.db", tmp_path / "out"
+    _make_test_db(db)
+    before = _snap(db)
+    _run_dry_run(db, out)
+    c = sqlite3.connect(str(db))
+    c.execute("UPDATE products SET official_price = official_price + 1 WHERE id = 'prod_gr3x'")
+    c.commit()
+    c.close()
+    assert _snap(db) != before
+
+
+def test_読み取りだけの処理は無いDBを作らない(tmp_path):
+    from src.market.product_identity_resolver import build_products_index
+    missing = tmp_path / "nothing.db"
+    assert build_products_index(missing) == {} and not missing.exists()
 
 
 # ── fallback origin が api として扱われない（Task23/24）──

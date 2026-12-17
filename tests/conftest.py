@@ -56,3 +56,12 @@ def _no_network_polite_fetch(request, monkeypatch):
 
 def pytest_configure(config):
     config.addinivalue_line("markers", "real_polite: 買取の取得の robots.txt・間隔の判定を差し替えずに確かめるテスト")
+
+
+import pytest as _pytest  # noqa: E402
+
+
+@_pytest.fixture(autouse=True)
+def _isolated_run_cache(tmp_path, monkeypatch):
+    """同一実行の取得キャッシュ（.private/run_cache）を、テストごとの一時フォルダに分ける（実際に取得した本文をテストが拾わない）。"""
+    monkeypatch.setenv("RUN_CACHE_DIR", str(tmp_path / "run_cache"))

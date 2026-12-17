@@ -35,6 +35,8 @@ from src.tcg.models import JST  # noqa: E402
 DB_PATH = ROOT / "data" / "premium_monitor.db"
 TCG_PATH = ROOT / "exports" / "tcg" / "latest.json"
 OUT_PATH = ROOT / "exports" / "stock_history" / "latest.json"
+RETAIL_PRIVATE_PATH = ROOT / ".private" / "retail_observations" / "latest.json"
+RETAIL_PRIVATE_HISTORY = ROOT / ".private" / "stock_history_retail.json"
 
 
 def official_observations(con) -> list[dict]:
@@ -123,7 +125,12 @@ def tcg_observations(report: dict) -> list[dict]:
 
 def main() -> int:
     now = datetime.now(tz=JST)
-    history = sh.load(OUT_PATH)
+    from src.market import publication_guard as pg
+    from src.market import public_history as ph
+    from src.market import retail_observations as ro
+    ledger = pg.load_ledger()
+    # 前回の公開履歴の販売店の行・イベントも、いまの公開許可で評価し直す（失効した許可の行を残さない）
+    history = ph.reevaluate(sh.load(OUT_PATH), ledger, now)
     obs: list[dict] = []
     if DB_PATH.exists():
         con = sqlite3.connect(str(DB_PATH))
@@ -136,8 +143,34 @@ def main() -> int:
             obs += tcg_observations(json.loads(TCG_PATH.read_text(encoding="utf-8")))
         except ValueError:
             pass
+    # 販売店ごとの購入側の観測（販売店別のキーで保持。公式の行に上書きしない）。
+    # 公開の履歴（exports/stock_history）に入れてよいのは、公開許可台帳で個別価格の公開が承認された取得元だけ。
+    # それ以外は非公開の履歴（.private/stock_history_retail.json）にだけ書く（価格・URL・時刻を公開リポジトリに出さない）
+    private_obs = []
+    suppressed = 0
+    for r in ro.load(RETAIL_PRIVATE_PATH):
+        # 使う時点でも許可を確かめる（保存後に許可が失効した取得元の観測は、新しい履歴にも利益判定にも使わない）
+        if not pg.can_store(ledger, str(r.get("store_id") or ""), now):
+            suppressed += 1                   # 価格・URL・商品は残さない。件数だけ数える
+            continue
+        h = ro.to_history_observation(r)
+        if not h:
+            continue
+        private_obs.append(h)                 # 保存が許可されていれば、内部の履歴（非公開）には必ず書く
+        pub = pg.public_row(h, ledger, r["store_id"], now)      # 公開してよい項目だけを明示的に選ぶ。在庫・価格どちらの公開許可も無ければ None
+        # 公開の「在庫の履歴」に入れてよいのは、在庫の公開許可がある取得元だけ（価格だけの許可では在庫の状態を出さない）
+        if pub is not None and pg.can_publish_stock(ledger, r["store_id"], now):
+            obs.append(pub)
+    if private_obs:
+        priv = sh.load(RETAIL_PRIVATE_HISTORY)
+        sh.apply(priv, private_obs, now=now)
+        RETAIL_PRIVATE_HISTORY.parent.mkdir(parents=True, exist_ok=True)
+        sh.save(RETAIL_PRIVATE_HISTORY, priv)
+    if suppressed:
+        print(f"[update_stock_history] 保存の許可が無い販売店の観測 {suppressed} 件は履歴に入れていない（件数のみ）")
     before = len(history.get("events") or [])
     sh.apply(history, obs, now=now)
+    history = ph.reevaluate(history, ledger, now)
     sh.save(OUT_PATH, history)
     states: dict[str, int] = {}
     for e in history["entries"].values():

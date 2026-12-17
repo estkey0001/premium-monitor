@@ -29,7 +29,9 @@ EVENT_RESTOCK, EVENT_FIRST_SEEN, EVENT_SOLD_OUT = "RESTOCK", "FIRST_SEEN", "SOLD
 # 観測で受け取る項目（state と observed_at は必須）
 OBS_FIELDS = ("key", "product_id", "product_name", "category", "store", "source_type", "event_type", "variant",
               "condition", "state", "observed_at", "price", "price_observed_at", "url", "source_url",
-              "purchase_limit")
+              "purchase_limit", "store_id", "expected_model_number", "observed_model_number", "expected_jan", "observed_jan",
+              "expected_capacity", "observed_capacity", "expected_color", "observed_color", "identity_status",
+              "price_tax_basis", "shipping_jpy", "shipping_basis", "membership_required", "stock_evidence")
 
 
 def empty() -> dict:
@@ -78,7 +80,8 @@ def apply(history: dict, observations: list[dict], *, now: datetime) -> dict:
         if state not in ss.STOCK_STATES or at is None or not o.get("key"):
             continue
         if (at - now).total_seconds() > FUTURE_TOLERANCE_SECONDS:
-            continue    # 未来の時刻の観測は使わない（期限が先に延び、その後の観測を受け付けなくなるため）
+            continue    # 許容（時計のずれ）を超える未来の時刻の観測は使わない（期限が先に延び、その後の観測を受け付けなくなるため）
+        at = min(at, now)   # 許容内でも「いまより新しい確認時刻」にはしない
         e = entries.get(o["key"])
         if e is None:
             e = {"state": ss.UNKNOWN, "last_definite_state": "", "last_checked_at": "", "restocked_at": "",
@@ -111,7 +114,8 @@ def apply(history: dict, observations: list[dict], *, now: datetime) -> dict:
             events.append({"key": o["key"], "kind": kind, "previous_state": prev_def or ss.UNKNOWN,
                            "new_state": state, "transition_at": at.isoformat(),
                            "product_id": o.get("product_id") or "", "product_name": o.get("product_name") or "",
-                           "store": o.get("store") or "", "source": o.get("source_type") or ""})
+                           "store": o.get("store") or "", "source": o.get("source_type") or "",
+                           "store_id": o.get("store_id") or ""})
     history["events"] = events[-MAX_EVENTS:]
     history["updated_at"] = now.isoformat(timespec="seconds")
     return history

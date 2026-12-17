@@ -1,0 +1,16 @@
+# 販売店別の購入側の取得対象（scripts/collect_retail_stock.py が読む）。商品ごと・店ごとに1行。
+# 取得は、同じ実行で recheck_official が取った本文を再利用する。無いときだけ polite 経由で、公開許可台帳で取得が承認された店だけ。
+# （2026-12-16 時点で台帳に承認済みの店は無いので、新しい取得はしない。Canon は規約本文が未確認）
+# 取得は polite 経由（robots.txt・間隔・正直な User-Agent・リダイレクトを追わない）。403・429・待機室は回避しない。
+# ここに載せる条件: 取得許可（robots 禁止でない・規約に自動取得の禁止条項が無い）を調べた店だけ。調べていない店は載せない。
+#   2026-12-16 調査: Nikon ダイレクト（可）、Canon オンラインショップ（条件付き: 規約本文は未取得。公式ストアとして recheck_official で既に取得している）
+# parser: src/market/store_page_parsers.py の関数名。identifiers の照合は商品の型番・JAN と行う。
+stores:
+  src_canon_official: {name: "Canon オンラインショップ", parser: parse_canon_store}
+  src_nikon_direct:   {name: "ニコンダイレクト", parser: parse_nikon_direct}
+entries:
+  # expected_* は設定値（観測ではない）。ページに書かれていた値（observed_*）と一致が確認できたときだけ価格・在庫を採用する
+  - {product_id: prod_r5ii, store_id: src_canon_official, url: "https://store.canon.jp/online/g/g6536C001/",
+     expected_model_number: "6536C001", expected_jan: "4549292229141"}
+  - {product_id: prod_z8, store_id: src_nikon_direct, url: "https://nij.nikon.com/shop/g/g4960759909947/",
+     expected_model_number: "Z8", expected_jan: "4960759909947"}

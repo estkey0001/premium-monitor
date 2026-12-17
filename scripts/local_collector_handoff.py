@@ -42,6 +42,8 @@ AGGREGATE_KINDS = ("count", "max", "min", "mean", "median")
 LEDGER_FLAGS = ("fetch_allowed", "internal_use_allowed", "storage_allowed", "price_republish_allowed",
                 "aggregate_publish_allowed")
 # 公開側に出してよい項目（これ以外は元の行にあっても出さない）
+# 台帳の任意の許可（既定は false＝非公開）。個別価格の公開（price_republish_allowed）とは独立に管理する
+OPTIONAL_LEDGER_FLAGS = ("evidence_url_publish_allowed", "stock_publish_allowed")
 PUBLIC_ROW_FIELDS = ("product_id", "shop", "price_type", "price", "observed_at", "source_url")
 MIN_SOURCES_FOR_AGGREGATE = 2     # 1店だけの「集計」はその店の価格そのものなので、集計として出さない
 REQUIRED = ("product_id", "shop", "price_type", "price", "observed_at", "source_url", "status")
@@ -146,7 +148,7 @@ def validate_ledger(ledger) -> list[str]:
         if not isinstance(e, dict):
             errs.append(f"{w}: 辞書ではない")
             continue
-        extra = sorted(set(e) - set(LEDGER_KEYS))
+        extra = sorted(set(e) - set(LEDGER_KEYS) - set(OPTIONAL_LEDGER_FLAGS))
         miss = [k for k in LEDGER_KEYS if k not in e]
         if extra or miss:
             errs.append(f"{w}: 項目の過不足 余分={extra} 不足={miss}")
@@ -158,6 +160,9 @@ def validate_ledger(ledger) -> list[str]:
             errs.append(f"{w}: official_domains が空")
         for f in LEDGER_FLAGS:
             if not isinstance(e[f], bool):
+                errs.append(f"{w}: {f} は true/false")
+        for f in OPTIONAL_LEDGER_FLAGS:
+            if f in e and not isinstance(e[f], bool):
                 errs.append(f"{w}: {f} は true/false")
         kinds = e["aggregate_kinds"]
         if not isinstance(kinds, list) or any(k not in AGGREGATE_KINDS for k in kinds):

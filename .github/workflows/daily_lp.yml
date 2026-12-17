@@ -169,6 +169,14 @@ jobs:
         env:
           PYTHONPATH: .
 
+      # 販売店別の購入側の観測（税込価格・在庫・商品の識別）。config/retail_store_catalog.yaml の商品×店だけを polite 経由で取る
+      # （403・429・robots 禁止は回避せず行を作らない。在庫が不明の観測は履歴に入れない）。失敗しても LP の更新は止めない
+      - name: Retail store observations
+        run: python scripts/collect_retail_stock.py
+        continue-on-error: true
+        env:
+          PYTHONPATH: .
+
       # 3.6 公式ソース登録・検証監査（検証済みURL登録・sanity/confidence・レポート生成）
       - name: Official source audit
         run: python scripts/audit_official_sources.py
@@ -517,6 +525,14 @@ jobs:
         env:
           PYTHONPATH: .
 
+      # 13.92 購入側の利益判定（内部の集計。購入側の適格性 → 買取の照合 → 経費 → 利益判定 → 通知候補）。
+      # 出力は .private/ だけ（gitignore 済み。公開リポジトリ・LP・通知の送信には渡さない）。許可（取得・内部利用・保存）が失効した取得元の観測は使わない
+      - name: Purchase-side profit status (internal only)
+        run: mkdir -p .private && python scripts/product_acquisition_status.py --json .private/product_acquisition_status.json --md .private/product_acquisition_status.md
+        continue-on-error: true
+        env:
+          PYTHONPATH: .
+
       # 13.95 価格の履歴（商品詳細）。実際に観測した値だけを前回の履歴に足す（補間しない・時刻を書き換えない）
       - name: Update price history
         run: mkdir -p exports/price_history && python scripts/update_price_history.py
@@ -720,7 +736,7 @@ jobs:
 
           # git add は、存在しないパスが1つでもあると全体が失敗して何もステージしない（`|| true` がそれを隠し、その日の
           # LP が commit されない）。この実行で作られないかもしれないディレクトリは、先に作る
-          mkdir -p exports/ops exports/research
+          mkdir -p exports/ops exports/research exports/retail_observations
 
           git add docs/ exports/lp/daily/ exports/collector_report/ exports/lottery_report/ \
                   exports/alerts_report/ exports/ranking_report/ exports/sedori_routes_report/ \
@@ -729,6 +745,7 @@ jobs:
                   exports/profit_routes/ \
                   exports/opportunity_diagnostics/ \
                   exports/stock_history/ \
+                  exports/retail_observations/ \
                   exports/price_history/ \
                   exports/flea_sold_prices/ \
                   exports/ai_opportunities/ \

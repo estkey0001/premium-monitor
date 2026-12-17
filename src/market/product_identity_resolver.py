@@ -277,8 +277,11 @@ class ProductIdentityResolver:
 
 def build_products_index(db_path) -> dict:
     """DB products から resolver 用インデックスを構築。"""
+    import os
     import sqlite3
-    c = sqlite3.connect(str(db_path))
+    if not os.path.isfile(str(db_path)):
+        return {}                     # 読むだけの処理が、無い DB を空のファイルとして作らない
+    c = sqlite3.connect("file:" + str(db_path).replace("?", "%3f").replace("#", "%23") + "?mode=ro", uri=True)
     c.row_factory = sqlite3.Row
     out = {}
     try:

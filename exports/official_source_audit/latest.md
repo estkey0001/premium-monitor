@@ -1,6 +1,6 @@
 # Official Source Registry & Validation
 
-> 生成: 2026-12-16 09:01 JST / 公式ソース登録・検証（利益/AI/Opportunity/Notification/Capital/Execution は不変）
+> 生成: 2026-12-17 00:20 JST / 公式ソース登録・検証（利益/AI/Opportunity/Notification/Capital/Execution は不変）
 
 ## メーカー別サマリ
 | Maker | Products | URL verified | HTTP200 | exact match | price auto | high conf | failed |
@@ -44,14 +44,7 @@
 ## 設定の参考価格と公式で確認した価格の違い（読むだけ・人の確認待ち。自動で書き換えない）
 | product | 設定の価格 | 確認した価格 | 差 |
 |---|--:|--:|--:|
-| prod_airpods_pro3 | ¥39,800 | ¥42,800 | +3,000 |
-| prod_gr4 | ¥194,800 | ¥211,800 | +17,000 |
-| prod_gr4_hdf | ¥0 | ¥222,000 | +222,000 |
 | prod_gr4_mono | ¥283,800 | ¥299,800 | +16,000 |
-| prod_iphone17_256 | ¥139,800 | ¥159,800 | +20,000 |
-| prod_r5ii | ¥620,000 | ¥654,500 | +34,500 |
-| prod_x100vi | ¥269,500 | ¥315,700 | +46,200 |
-| prod_z8 | ¥590,000 | ¥575,300 | -14,700 |
 
 ## 識別の手がかりの割合（読むだけ）
 - 商品 49: 部品番号 4件（8.2%） / 型番 24件（49.0%） / JAN 9件（18.4%） / 公式 URL 4件（8.2%） / 公式の証拠 18件（36.7%） / 強い手がかりのどれか 29件（59.2%）

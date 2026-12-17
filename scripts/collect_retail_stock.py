@@ -43,7 +43,7 @@ def identity_status(expected: dict, observed: dict) -> str:
 
 
 # 保存した時刻と今の時計のずれの許容（同じ Mac の時計でも秒単位でずれる）。これを超える未来は採らず、許容内でも「今」に丸める
-CLOCK_SKEW = timedelta(minutes=5)
+CLOCK_SKEW = timedelta(seconds=300)    # run_cache.CLOCK_SKEW_SEC と同じ値（キャッシュ共通処理で先に検証される。ここは直接渡された cache_get 用）
 
 
 def collect(catalog: dict, fetch, now: datetime, ledger=None, cache_get=None, clock=None) -> tuple[list, dict]:
@@ -76,7 +76,7 @@ def collect(catalog: dict, fetch, now: datetime, ledger=None, cache_get=None, cl
         if html is not None:
             at = got[1] if isinstance(got, tuple) else None
             from_cache = True
-            fetched_at = datetime.fromtimestamp(at, JST) if isinstance(at, (int, float)) else None
+            fetched_at = datetime.fromtimestamp(at, JST) if run_cache.valid_epoch(at) else None     # NaN・無限大・不正値は取得時刻なし
             if fetched_at is None or fetched_at > now + CLOCK_SKEW:
                 html, from_cache = None, False          # 取得時刻が分からない・時計のずれの許容（5分）を超える未来のキャッシュは採らない（現在時刻で補わない）
             else:

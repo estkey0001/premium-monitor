@@ -345,12 +345,12 @@ def test_retry_after_が無い429_にも待ち時間をつけて_別プロセス
     assert DEFAULT_429_COOLDOWN_S - 5 <= RobotsChecker(retry_state_path=st).retry_after_seconds(URL) <= DEFAULT_429_COOLDOWN_S
 
 
-def test_retry_after_の記録が壊れていても落ちない_引き継ぎなしとして新たに確認する(monkeypatch, tmp_path):
+def test_retry_after_の記録が壊れていても落ちない_状態不明として取得を保留する(monkeypatch, tmp_path):
     calls = []
     st = tmp_path / "state.json"
     st.write_text("{壊れた", encoding="utf-8")
     monkeypatch.setattr(requests, "get", lambda url, **kw: calls.append(url) or _Resp(200, "User-agent: *\nAllow: /\n"))
-    assert RobotsChecker(retry_state_path=st).is_allowed(URL) is True and len(calls) == 1
+    assert RobotsChecker(retry_state_path=st).is_allowed(URL) is False and calls == []          # 他プロセスの待機を確認できないので保留（旧: 引き継ぎなしとして取得していた）
 
 
 def test_401_403_5xx_は_Retry_Afterの記録を作らず_404_410は制限なし(monkeypatch, tmp_path):
@@ -436,8 +436,11 @@ def test_状態ファイルの破損_再起動_書き込み失敗(tmp_path, monk
     st = tmp_path / "s.json"
     st.write_text('{"https://a.example/robots.txt": 9', encoding="utf-8")                  # 書き込み途中で切れた JSON
     now = time.time()
-    assert rcmod._load_retry_state(st) == {}                                                 # 破損は引き継ぎなし（待たずに取るのではなく、新たに 1 回確認する）
-    assert rcmod._record_retry_after(st, "https://a.example/robots.txt", now + 300, now) is True       # 破損していても新しく書き直せる
+    assert rcmod._read_retry_state(st) == ({}, "corrupt")                                    # 既存ファイルの破損（不存在の初回起動とは区別する）
+    assert rcmod._record_retry_after(st, "https://a.example/robots.txt", now + 300, now) is False      # 破損したファイルは上書きしない（他ドメインの期限を失うため。人が復旧する）
+    assert st.read_text(encoding="utf-8").startswith('{"https://a.example')
+    st.unlink()                                                                              # 復旧: 退避・削除してから
+    assert rcmod._record_retry_after(st, "https://a.example/robots.txt", now + 300, now) is True
     chk = RobotsChecker(retry_state_path=st)                                                  # 再起動（新しいインスタンス）でも読める
     assert 250 <= chk.retry_after_seconds("https://a.example/x") <= 300
     monkeypatch.setattr(os, "replace", lambda *a, **k: (_ for _ in ()).throw(OSError("disk full")))

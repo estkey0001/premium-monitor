@@ -103,7 +103,7 @@ def robots_block_reason(url: str) -> str:
         return "robots_forbidden"
     if st == "rate_limited":
         return "robots_rate_limited"
-    return "robots_unreachable"                       # unavailable・unknown・想定外の値は、すべて止める
+    return "robots_unreachable"                       # unavailable・unknown・state_unknown（待機の状態を確認できない）・想定外の値は、すべて止める
 
 
 def robots_allowed(url: str) -> bool:

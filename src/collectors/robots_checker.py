@@ -32,6 +32,7 @@ ROBOTS_FORBIDDEN = "forbidden"
 ROBOTS_RATE_LIMITED = "rate_limited"
 ROBOTS_UNAVAILABLE = "unavailable"
 ROBOTS_UNKNOWN = "unknown"
+ROBOTS_STATE_UNKNOWN = "state_unknown"      # 待機期限の状態ファイルが壊れている・読めない・保存できない（他プロセスの 429 の待機を確認できないので保留）
 # 取得してよい状態は、この 2 つだけ（それ以外はすべて止める）
 ROBOTS_PROCEED = frozenset({ROBOTS_LOADED, ROBOTS_NOT_FOUND})
 
@@ -75,13 +76,32 @@ DEFAULT_429_COOLDOWN_S = 900        # 429 で Retry-After が無い・読めな�
 RETRY_STATE_PATH = Path(__file__).resolve().parent.parent.parent / ".private" / "robots_retry_after.json"
 
 
-def _load_retry_state(path) -> dict:
-    """別プロセスから引き継ぐ「再取得してよい時刻」。読めない・壊れている・形が違うときは空（= 引き継ぎなし。待たずに取るのではなく、新たに 1 回だけ確認する）。"""
+STATE_OK, STATE_ABSENT, STATE_CORRUPT = "ok", "absent", "corrupt"
+_LOCK_TIMEOUT_S = 10.0
+
+
+def _read_retry_state(path) -> tuple[dict, str]:
+    """(待機期限, 状態)。状態: absent=ファイルが無い（初回起動。引き継ぎなしで通常どおり）／ok=読めた／corrupt=既存なのに読めない・形が違う
+    （他プロセスの 429 の待機を確認できない。呼び出し側は取得を保留する。ファイルは書き換えない）。"""
+    p = Path(path)
     try:
-        d = json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return {k: float(v) for k, v in d.items() if isinstance(k, str) and isinstance(v, (int, float)) and not isinstance(v, bool)} if isinstance(d, dict) else {}
+        raw = p.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return {}, STATE_ABSENT
+    except (OSError, UnicodeError):                      # ディレクトリ・権限・文字コード
+        return {}, STATE_CORRUPT
+    try:
+        d = json.loads(raw)
+    except ValueError:
+        return {}, STATE_CORRUPT
+    if not isinstance(d, dict) or not all(isinstance(k, str) and isinstance(v, (int, float)) and not isinstance(v, bool) for k, v in d.items()):
+        return {}, STATE_CORRUPT
+    return {k: float(v) for k, v in d.items()}, STATE_OK
+
+
+def _load_retry_state(path) -> dict:
+    """待機期限だけを返す（状態を区別しない旧形式の呼び出し用。壊れている場合は空）。判断に使うときは _read_retry_state を使う。"""
+    return _read_retry_state(path)[0]
 
 
 def _write_state(path, state: dict) -> None:
@@ -103,10 +123,11 @@ def _write_state(path, state: dict) -> None:
         raise
 
 
-def _record_retry_after(path, robots_url: str, until: float, now: float, lock_timeout_s: float = 10.0) -> bool:
+def _record_retry_after(path, robots_url: str, until: float, now: float, lock_timeout_s: float | None = None) -> bool:
     """429 の「再取得してよい時刻」を、排他ロックの中で 読む→併合→書く。別のドメインの期限を失わず、同じドメインでは長い方を残す。
     ロックは別ファイル（<path>.lock）。プロセスが途中で終了してもロックは OS が解放する。書けなかったら False（このプロセス内の記録は残るので、取得の判定は止めたまま）。"""
     import time
+    lock_timeout_s = _LOCK_TIMEOUT_S if lock_timeout_s is None else lock_timeout_s
     p = Path(path)
     try:
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -123,7 +144,10 @@ def _record_retry_after(path, robots_url: str, until: float, now: float, lock_ti
                         return False
                     time.sleep(0.02)
             try:
-                st = _load_retry_state(p)
+                st, state = _read_retry_state(p)
+                if state == STATE_CORRUPT:                                               # 既存ファイルが壊れているときは上書きしない（他ドメインの期限を失うため。人が復旧する）
+                    logger.error("robots の Retry-After の状態ファイルが壊れている。復旧するまで取得を保留する: %s", p)
+                    return False
                 st[robots_url] = max(st.get(robots_url, 0.0), until)                     # 同一ドメインの競合は長い方を残す
                 _write_state(p, {k: v for k, v in st.items() if v > now})                # 期限切れは落とす。別ドメインの記録はそのまま残す
                 return True
@@ -146,12 +170,13 @@ class RobotsChecker:
         self._fetch_status: dict[str, str] = {}
         # robots_url -> 429 の Retry-After が示す、再取得してよい時刻（epoch 秒）。この時刻までは取得し直さない
         self._retry_after_until: dict[str, float] = {}
+        self._state_failed = False                       # 待機期限を保存できなかった: このプロセスでは新たな取得をしない
 
     def retry_after_seconds(self, url: str) -> int | None:
         """429 で Retry-After があったとき、あと何秒待つか（無ければ None）。"""
         import time
         ru = self._get_robots_url(url)
-        until = max(self._retry_after_until.get(ru, 0.0), _load_retry_state(self.retry_state_path).get(ru, 0.0))     # 別プロセスの記録も含む
+        until = max(self._retry_after_until.get(ru, 0.0), _read_retry_state(self.retry_state_path)[0].get(ru, 0.0))     # 別プロセスの記録も含む
         return None if until <= time.time() else max(0, int(until - time.time()))
 
     def _get_robots_url(self, url: str) -> str:
@@ -162,10 +187,14 @@ class RobotsChecker:
     def _fetch_parser(self, robots_url: str) -> RobotFileParser | None:
         """robots.txtを取得してパーサーを返す。取得失敗時はNone。"""
         import time
-        until = max(self._retry_after_until.get(robots_url, 0.0), _load_retry_state(self.retry_state_path).get(robots_url, 0.0))   # 別プロセスの 429 も引き継ぐ
+        shared, state = _read_retry_state(self.retry_state_path)
+        until = max(self._retry_after_until.get(robots_url, 0.0), shared.get(robots_url, 0.0))     # 別プロセスの 429 も引き継ぐ
         if until > time.time():                                    # Retry-After の期限内は取りに行かない（期限が過ぎたら、下で 1 回だけ取り直す）
             self._retry_after_until[robots_url] = until
             self._fetch_status[robots_url] = ROBOTS_RATE_LIMITED
+            return None
+        if state == STATE_CORRUPT or self._state_failed:           # 他プロセスの待機を確認できない・待機を残せない: 取得を保留する（初回起動の不存在は通常どおり）
+            self._fetch_status[robots_url] = ROBOTS_STATE_UNKNOWN
             return None
         if robots_url in self._parsers and not (self._fetch_status.get(robots_url) == ROBOTS_RATE_LIMITED):
             return self._parsers[robots_url]
@@ -190,7 +219,9 @@ class RobotsChecker:
                 wait = DEFAULT_429_COOLDOWN_S if wait is None else wait
                 now = time.time()
                 self._retry_after_until[robots_url] = now + wait
-                _record_retry_after(self.retry_state_path, robots_url, now + wait, now)       # 次のプロセスも期限内は取りに行かない（排他ロックの中で併合）
+                if not _record_retry_after(self.retry_state_path, robots_url, now + wait, now):       # 次のプロセスも期限内は取りに行かない（排他ロックの中で併合）
+                    self._state_failed = True                    # 保存に失敗: 待機を引き継げないので、このプロセスの他のドメインの取得も止める（このドメインは待機中のまま）
+                    logger.error("robots の Retry-After を保存できなかったため、このプロセスの新たな robots.txt の取得を止める: %s", robots_url)
             logger.debug("robots.txt not loaded (status=%d → %s): %s", response.status_code, status, robots_url)
             self._parsers[robots_url] = None           # 同じプロセスでは取り直さない（即時の再試行をしない）
             return None

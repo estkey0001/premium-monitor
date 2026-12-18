@@ -1,0 +1,5 @@
+# 取得元 B（合成）。A と別の規則
+User-agent: *
+Disallow: /b-only/
+Disallow: /
+Allow: /public/

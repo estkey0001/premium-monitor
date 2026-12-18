@@ -1,0 +1,274 @@
+"""robots.txt 判定の並行比較（Protego 導入検証）のテスト。ネットワークには一切アクセスしない（requests はモック）。
+
+- Protego が入っていてもいなくても通る。入っていないときは skip ではなく「未実施」の結果を返すことを検査する。
+- 本番の取得（robots_checker / polite）の方針（取得結果の扱い）は、ここで現状のまま固定する。
+- 合成フィクスチャ: tests/fixtures/robots/（実サイトの robots.txt の転載ではない）。
+"""
+
+import json
+from pathlib import Path
+
+import pytest
+import requests
+
+from src.collectors import polite, robots_compare as rc
+from src.collectors.robots_checker import RobotsChecker
+
+FIX = Path(__file__).parent / "fixtures" / "robots"
+CASES = rc.load_cases(FIX)
+PINNED_PROTEGO_VERSION = "0.7.0"  # cases.json の protego の値を測った版
+
+
+def test_fixture_cases_cover_required_categories():
+    assert len(CASES) >= 100
+    ids = {c["id"] for c in CASES}
+    assert len(ids) == len(CASES)  # id の重複なし
+    need = ["basic", "conflict", "wildcard", "endanchor", "encoding", "japanese", "query", "empty_disallow",
+            "multigroup", "host_a", "host_b", "crawl_delay", "broken"]
+    for n in need:
+        assert any(i.startswith(n) for i in ids), n
+    assert sum(1 for i in ids if i.startswith("basic_")) == 15  # 前回の 15 ケース
+    # 実サイトの転載ではない（合成のドメインだけ）
+    for f in FIX.glob("*.txt"):
+        body = f.read_text(encoding="utf-8")
+        assert "example" in body or "Sitemap" not in body
+    for c in CASES:
+        assert ".example" in c["url"]
+
+
+def test_without_protego_comparison_is_reported_as_not_run(monkeypatch):
+    """Protego が import できないときは「未実施」を返す（skip にしない・例外にしない）。"""
+    monkeypatch.setattr(rc, "Protego", None)
+    assert rc.protego_available() is False and rc.protego_version() == ""
+    rep = rc.compare_cases(CASES)
+    assert rep["status"] == "not_run" and rep["protego_available"] is False
+    assert rep["total"] == len(CASES) and rep["counts"][rc.NOT_RUN] == rep["total"]
+    assert rep["diffs"] == [] and rep["looser"] == [] and rep["safer"] == []
+    assert all(r["protego"] is None and r["kind"] == rc.NOT_RUN for r in rep["results"])
+    # 既存の判定は Protego の有無と無関係に返る
+    assert all(isinstance(r["legacy"], bool) for r in rep["results"])
+    d = rc.compare_crawl_delay("User-agent: *\nCrawl-delay: 5\n", "x")
+    assert d["kind"] == rc.NOT_RUN and d["legacy"] == 5.0 and d["protego"] is None
+
+
+def test_runs_in_both_environments():
+    """この環境が Protego あり・なしのどちらでも、結果は未実施か完了のどちらかとして返る。"""
+    rep = rc.compare_cases(CASES)
+    if rc.protego_available():
+        assert rep["status"] == "completed" and rep["counts"][rc.NOT_RUN] == 0
+        assert rep["protego_version"]
+    else:
+        assert rep["status"] == "not_run" and rep["counts"][rc.NOT_RUN] == rep["total"]
+    assert sum(rep["counts"].values()) == rep["total"]
+
+
+def test_classification_rules_pure():
+    assert rc.classify(True, True) == rc.SAME and rc.classify(False, False) == rc.SAME
+    assert rc.classify(False, True) == rc.LOOSER  # 既存=禁止・Protego=許可（広げない）
+    assert rc.classify(True, False) == rc.SAFER   # 既存=許可・Protego=禁止（安全側）
+    assert rc.classify(True, None) == rc.NOT_RUN
+
+
+def test_legacy_matches_robots_checker_on_all_cases(monkeypatch):
+    """比較側の「既存の判定」が本番の RobotsChecker とずれていない（呼び方の同一性）。"""
+    class Resp:
+        status_code = 200
+
+        def __init__(self, text):
+            self.text = text
+
+    for c in CASES:
+        monkeypatch.setattr(requests, "get", lambda *a, _b=c["body"], **k: Resp(_b))
+        chk = RobotsChecker(user_agent=c["user_agent"])
+        assert chk.is_allowed(c["url"]) == rc.legacy_can_fetch(c["body"], c["user_agent"], c["url"]), c["id"]
+
+
+def test_legacy_results_are_pinned():
+    """既存の判定の現状を固定する。標準ライブラリが将来直して RFC 9309 の答えになるのは許す（固定値 or RFC のどちらか）。"""
+    for c in CASES:
+        got = rc.legacy_can_fetch(c["body"], c["user_agent"], c["url"])
+        ok = {c["legacy"]}
+        if c.get("rfc") is not None:
+            ok.add(c["rfc"])
+        assert got in ok, (c["id"], got)
+
+
+def test_protego_results_pinned_when_installed():
+    if not rc.protego_available():
+        rep = rc.compare_cases(CASES)
+        assert rep["status"] == "not_run"  # 未実施として返ることは上のテストで検査済み。ここでは結果の型だけ
+        return
+    exact = rc.protego_version() == PINNED_PROTEGO_VERSION
+    for c in CASES:
+        got = rc.protego_can_fetch(c["body"], c["user_agent"], c["url"])
+        ok = {c["protego"]} if exact else {c["protego"], c.get("rfc")}
+        assert got in ok, (c["id"], got, rc.protego_version())
+
+
+def test_loosening_differences_are_reported_not_applied():
+    """既存=禁止・Protego=許可は報告に出るだけ。比較は本番の判定を変えない（RobotsChecker は既存のまま）。"""
+    c = next(c for c in CASES if c["id"].startswith("basic_001"))  # 既存は誤って禁止、RFC は許可
+    assert rc.legacy_can_fetch(c["body"], c["user_agent"], c["url"]) in (False, True)
+    # 本番の判定は比較モジュールの有無・Protego の有無に影響されない
+    import src.collectors.robots_checker as rcmod
+    assert not hasattr(rcmod, "Protego") and "protego" not in open(rcmod.__file__, encoding="utf-8").read().lower()
+    assert "protego" not in open(polite.__file__, encoding="utf-8").read().lower()
+    rep = rc.compare_cases(CASES)
+    if rep["protego_available"]:
+        assert rep["counts"][rc.LOOSER] == len(rep["looser"]) and rep["counts"][rc.SAFER] == len(rep["safer"])
+        assert {r["id"] for r in rep["looser"]} >= {c["id"]}  # 本番側は変えず、差分として出る
+
+
+def test_known_differences_by_category():
+    """Protego 0.7.0 の差分の内訳を固定する（Protego ありのときだけ）。"""
+    rep = rc.compare_cases(CASES)
+    if not rep["protego_available"] or rep["protego_version"] != PINNED_PROTEGO_VERSION:
+        assert rep["status"] in ("not_run", "completed")
+        return
+    assert (rep["total"], rep["counts"][rc.SAME], rep["counts"][rc.LOOSER], rep["counts"][rc.SAFER]) == (118, 91, 10, 17)
+    # 既存より緩い（Protego が許可）10 件はすべて RFC 9309 の答えと一致する（robots.txt 自体の許可 1 件を除き、全件 Allow の最長一致）
+    for r in rep["looser"]:
+        assert r.get("rfc") in (True, None), r["id"]
+    # 既存が許可し Protego が禁止（安全側）のうち、* と $ を無視している既存の穴が大半
+    safer_ids = {r["id"].split("_")[0] for r in rep["safer"]}
+    assert {"wildcard", "endanchor", "query"} <= safer_ids
+
+
+def test_both_libraries_miss_bom_and_substring_agent_documented():
+    """両方に共通の既知の弱点を記録する: 先頭の BOM で最初の行が壊れる・User-agent の部分一致（安全側）。"""
+    bom = next(c for c in CASES if c["id"] == "inline_bom")
+    assert rc.legacy_can_fetch(bom["body"], bom["user_agent"], bom["url"]) is True   # RFC は禁止
+    sub = next(c for c in CASES if c["id"] == "inline_agent_substr")
+    assert rc.legacy_can_fetch(sub["body"], sub["user_agent"], sub["url"]) is False  # RFC は許可（安全側にずれる）
+    # BOM を取り除けば既存でも禁止になる（対処の方向: 取り込みの前に BOM を除く。本番はまだ変えていない）
+    assert rc.legacy_can_fetch(bom["body"].lstrip("﻿"), bom["user_agent"], bom["url"]) is False
+
+
+def test_crawl_delay_comparison():
+    body = (FIX / "crawl_delay.txt").read_text(encoding="utf-8")
+    d = rc.compare_crawl_delay(body, "PremiumMonitor/1.0")
+    assert d["legacy"] == 12.0 and d["kind"] in (rc.SAME, rc.NOT_RUN)
+    f = rc.compare_crawl_delay(body, "fastbot")
+    assert f["legacy"] is None  # 標準ライブラリは小数の Crawl-delay を読まない
+    if rc.protego_available():
+        assert f["protego"] == 0.5 and f["kind"] == "different"
+    # 本番の get_crawl_delay は int に丸める（0.5 は 0 になる。いずれにせよ polite.MIN_INTERVAL_SEC の最大が使われる）
+    assert polite.MIN_INTERVAL_SEC >= 1
+
+
+def test_per_host_bodies_are_independent():
+    """robots.txt は取得元（ホスト）ごと。同じパスでも本文が違えば答えが違い、ライブラリは URL のホストを見ない。"""
+    a = (FIX / "host_a.txt").read_text(encoding="utf-8")
+    b = (FIX / "host_b.txt").read_text(encoding="utf-8")
+    u = "https://x.example/b-only/x"
+    assert rc.legacy_can_fetch(a, rc.DEFAULT_USER_AGENT, u) is True
+    assert rc.legacy_can_fetch(b, rc.DEFAULT_USER_AGENT, u) is False
+    # 本番のキャッシュは robots.txt の URL（スキーム+ホスト）ごと
+    assert RobotsChecker()._get_robots_url("https://a.example/x/y?z=1") == "https://a.example/robots.txt"
+
+
+# ── robots.txt の取得結果の扱い（既存の方針を固定。Protego は本文の解釈だけを担う） ───────────────
+class _Resp:
+    def __init__(self, status, text=""):
+        self.status_code = status
+        self.text = text
+
+
+def _checker_with(monkeypatch, resp=None, exc=None):
+    def fake_get(url, **kw):
+        assert url.endswith("/robots.txt") and kw.get("timeout")  # 取得は robots.txt だけ・タイムアウトあり
+        assert kw["headers"]["User-Agent"] == "PremiumMonitor/1.0"  # 正直な UA
+        if exc:
+            raise exc
+        return resp
+
+    monkeypatch.setattr(requests, "get", fake_get)
+    chk = RobotsChecker(user_agent="PremiumMonitor/1.0")
+    monkeypatch.setattr(polite, "robots_checker", lambda: chk)
+    return chk
+
+
+URL = "https://shop.example/items/1"
+
+
+def test_fetch_policy_200_body_is_interpreted(monkeypatch):
+    chk = _checker_with(monkeypatch, _Resp(200, "User-agent: *\nDisallow: /items/\n"))
+    assert chk.robots_status(URL) == "disallowed" and polite.robots_block_reason(URL) == "robots_disallowed"
+    chk = _checker_with(monkeypatch, _Resp(200, "User-agent: *\nDisallow: /other/\n"))
+    assert chk.robots_status(URL) == "allowed" and polite.robots_block_reason(URL) == ""
+
+
+@pytest.mark.parametrize("status", [401, 403, 404, 410, 429])
+def test_fetch_policy_4xx_is_not_found_current_behavior(monkeypatch, status):
+    """現状: robots.txt が HTTP 4xx（401・403・429 を含む）のときは not_found（制限なし）として扱う。
+    ※ 401/403/429 まで「制限なし」にするのは RFC 9309 の 4xx の読み（Google は 429 を別扱い）より緩い。Protego の導入とは無関係で、
+    ここでは変えずに現状を固定する（見直すなら別の変更で）。ページ自体の 401/403/429 は取得時に ShopCutoff が打ち切る。"""
+    chk = _checker_with(monkeypatch, _Resp(status, "User-agent: *\nDisallow: /\n"))
+    assert chk.robots_status(URL) == "not_found"
+    assert chk.is_allowed(URL) is True
+    assert polite.robots_block_reason(URL) == ""
+    # 本文は 4xx のとき解釈しない（Protego を使うことになっても、取得結果の扱いはこの層のまま）
+    assert chk.get_crawl_delay(URL) is None
+
+
+@pytest.mark.parametrize("status", [500, 502, 503, 504, 302, 301])
+def test_fetch_policy_5xx_and_unresolved_redirect_are_unreachable(monkeypatch, status):
+    """5xx・リダイレクトが解決しなかった（3xx のまま）ときは unknown = robots_unreachable（取りに行かない）。"""
+    chk = _checker_with(monkeypatch, _Resp(status, "User-agent: *\nAllow: /\n"))
+    assert chk.robots_status(URL) == "unknown"
+    assert polite.robots_block_reason(URL) == "robots_unreachable"
+    assert polite.robots_allowed(URL) is False
+    assert chk.is_allowed(URL) is True  # RobotsChecker.is_allowed 単体は fail-open（既存仕様）。取得の関門は polite / base.fetch_page
+
+
+@pytest.mark.parametrize("exc", [requests.Timeout("t"), requests.ConnectionError("c"), requests.exceptions.SSLError("s"),
+                                 requests.TooManyRedirects("r")])
+def test_fetch_policy_timeout_and_network_errors_are_unreachable(monkeypatch, exc):
+    chk = _checker_with(monkeypatch, exc=exc)
+    assert chk.robots_status(URL) == "unknown"
+    assert polite.robots_block_reason(URL) == "robots_unreachable"
+    assert polite.robots_allowed(URL) is False
+
+
+def test_fetch_policy_followed_redirect_uses_final_body(monkeypatch):
+    """リダイレクトは requests が追従し、最終の 200 の本文を解釈する（モック: 最終応答だけが返る）。"""
+    chk = _checker_with(monkeypatch, _Resp(200, "User-agent: *\nDisallow: /items/\n"))
+    assert polite.robots_block_reason(URL) == "robots_disallowed"
+
+
+def test_fetch_policy_result_is_cached_per_host(monkeypatch):
+    calls = []
+
+    def fake_get(url, **kw):
+        calls.append(url)
+        return _Resp(200, "User-agent: *\nDisallow: /x/\n")
+
+    monkeypatch.setattr(requests, "get", fake_get)
+    chk = RobotsChecker()
+    chk.is_allowed("https://a.example/1"); chk.is_allowed("https://a.example/2"); chk.is_allowed("https://b.example/1")
+    assert calls == ["https://a.example/robots.txt", "https://b.example/robots.txt"]
+
+
+def test_shop_cutoff_is_independent_of_robots_library():
+    """取得元ごとの停止条件（ShopCutoff・理由の語彙）は robots の判定ライブラリと無関係。"""
+    import inspect
+    src = inspect.getsource(polite.ShopCutoff)
+    assert "Protego" not in src and "RobotFileParser" not in src and "robot" not in src.lower()
+    cut = polite.ShopCutoff()
+    cut.record("s1", False, "robots_disallowed")
+    assert cut.is_cut("s1")
+    cut.record("s2", False, "robots_unreachable")
+    assert cut.is_cut("s2")
+    # 判定ライブラリが何であれ、ブロックの理由は同じ語彙で止まる
+    for reason in ("http_403", "http_401", "rate_limited_429"):
+        c2 = polite.ShopCutoff()
+        c2.record("s3", False, reason)
+        assert c2.is_cut("s3"), reason
+
+
+def test_compare_module_never_touches_network():
+    import inspect
+    src = inspect.getsource(rc)
+    assert "requests" not in src and "urlopen" not in src and "socket" not in src
+    assert "robots.txt" in src  # 説明のみ
+    json.dumps(rc.compare_cases(CASES[:3]), ensure_ascii=False)  # JSON 化できる

@@ -1,0 +1,13 @@
+# Allow と Disallow の競合（最長一致・同じ長さは Allow 優先 = RFC 9309）
+User-agent: *
+Disallow: /a/
+Allow: /a/b/
+Disallow: /a/b/c
+Allow: /same
+Disallow: /same
+Disallow: /order1
+Allow: /order1/
+Allow: /x
+Disallow: /x
+Allow: /*.html
+Disallow: /docs/

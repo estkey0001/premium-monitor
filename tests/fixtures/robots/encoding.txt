@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /a%2Fb
+Disallow: /caf%C3%A9
+Disallow: /~user
+Disallow: /%7Euser2
+Disallow: /sp ace
+Disallow: /pct%2fLow

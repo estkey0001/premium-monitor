@@ -1,0 +1,3 @@
+# 取得元 A（合成）
+User-agent: *
+Disallow: /a-only/

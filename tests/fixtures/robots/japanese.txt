@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /商品/
+Disallow: /%E6%A4%9C%E7%B4%A2
+Disallow: /カート
+Allow: /商品/公開/

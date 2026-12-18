@@ -1,0 +1,17 @@
+# 合成フィクスチャ（実サイトの robots.txt ではない）
+User-agent: *
+Disallow: /private/
+Disallow: /*.pdf$
+Disallow: /search?
+Allow: /private/public/
+Crawl-delay: 3
+
+User-agent: PremiumMonitor
+Disallow: /admin
+Allow: /admin/help
+
+User-agent: BadBot
+Disallow: /
+
+Sitemap: https://shop.example/sitemap.xml
+Sitemap: https://shop.example/sitemap2.xml.gz

@@ -187,6 +187,7 @@ def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: di
            "net_estimated": est_profit if est_profit is not None else net_ref, "tier_by_net": cf.tier(est_profit, conf),
            "limits": limits(sell, costs_total), "purchasable_now": purchasable, "resale_sourcing": resale,
            "actual_buy_price": buy.get("price") if purchasable else None,
+           "buy_channel": (buy.get("channel") or "") if purchasable else "", "buy_url": (buy.get("source_url") or buy.get("url") or "") if purchasable else "",
            "any_over_list_30d": any(v["over_list_30d"]["achievement"] for v in per_source.values()),
            "any_over_list_90d": any(v["over_list_90d"]["achievement"] for v in per_source.values()),
            "ref_over_list_30d": any(v["over_list_30d"]["reference_only"] or v["over_list_30d"]["not_comparable"] for v in per_source.values()),

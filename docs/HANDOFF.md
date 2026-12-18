@@ -5,13 +5,13 @@
   - 開発目的: 公式価格・販売店の価格と在庫・買取価格を、取得元の許可（公開許可台帳）の範囲で集め、買取価格が公式価格を上回る商品（プレ値候補）を見つけて内部で通知候補にする。自動購入・自動応募はしない。
   - システム構成: 台帳 `data/publication_ledger.json`（承認済みの取得元は現在 0 件。AI は承認しない）→ 取得（`src/collectors/polite.py` 経由）→ 正規化・買取の商品単位の根拠（`buyback_rudeya_items`）→ 購入側の集計（`scripts/product_acquisition_status.py`）→ 逆引き（`src/market/reverse_history.py`）→ 監視優先順位（`watch_priority`）→ 軽量確認（`scripts/stock_probe.py`）→ 内部監視（`scripts/internal_monitor.py`）。出力は非公開（`.private/`）。
   - マージ済み PR: #18（販売店別の購入側の観測）・#19（買取ルデヤの商品単位のパーサーと独立した買取先の判定。自動取得は無効）。
-  - Draft PR（マージ保留）: #20 公開の関門（`public_gate`。出力先の誤削除防止・許可リスト方式・承認 0 件でも価格なしでサイトが成立）／#21 軽量在庫監視（状態の永続化・取得失敗の反映・店舗間隔と商品間隔）／#22 逆引き・新商品の発見・価格改定・抽選の分類・手動 CSV・利益誤判定の防止（#21 を含む）／#23 robots.txt の Protego 並行比較（本番は変更なし）。
+  - Draft PR（マージ保留）: #20 公開の関門（`public_gate`。出力先の誤削除防止・許可リスト方式・承認 0 件でも価格なしでサイトが成立）／#21 軽量在庫監視（状態の永続化・取得失敗の反映・店舗間隔と商品間隔）／#22 逆引き・新商品の発見・価格改定・抽選の分類・手動 CSV・利益誤判定の防止（#21 を含む）／#23 robots.txt の Protego 並行比較と、取得結果の運用の統一（401・403・429・5xx は停止）。さらに、情報源アダプター（Wikidata・TCGdex・楽天。台帳が承認するまで通信しない）は独立ブランチ `feat/source-adapters` にある。
   - 本番接続済み: 定時ワークフロー（Daily LP Update）に接続済みなのは #18 までの販売店別の観測（Canon・ニコン直販）。#19〜#23 の機能は本番ワークフローに接続していない。
   - 実データで確認済み: 49 商品のうち鮮度のある買取が 13 商品、買取が現行の公式価格を上回るのは 1 商品。過去の定価超え実績は 30 日・90 日とも 0。現在購入可能は 0、抽選待ち 1。
   - 合成データだけの確認: 軽量監視の状態の永続化（別プロセス 3 回）・利益誤判定の防止・発見から監視計画まで・公開の関門・Protego 比較は、合成データ・保存フィクスチャでの確認。実取得はしていない。
   - 未実装: 承認された取得元からの実取得、買取店の複数社の自動取得、複数プロセスの同時書き込みの排他、通知の配信（候補を作るだけ。配信しない）、新商品の自動登録（人が確認して登録する）。
   - 現在の取得成功率: 取得元の承認が 0 件のため、自動取得の成功率は計測できない（0 件中 0 件）。
-  - 既知の問題: 転売目的の仕入れ可否は、人が確認した経路が `config/resale_sourcing.yaml` に 0 件のため、すべて UNKNOWN（実行可能にならない）。robots.txt が 401/403/404/410/429 のときの扱い（現状 404 系は制限なしとして許可）は #23 で要判断。
+  - 既知の問題: 転売目的の仕入れ可否は、人が確認した経路が `config/resale_sourcing.yaml` に 0 件のため、すべて UNKNOWN（実行可能にならない）。robots.txt の取得結果の扱いは #23 で統一済み（404・410 だけ制限なし、401・403・429・5xx・通信の失敗・判定不能は停止）。Protego の導入そのものは人の承認待ち。
   - 取得元の承認状況: 台帳の承認 0 件。新商品発見の取得元（`config/product_discovery_sources.yaml`）も全件 enabled: false。承認は人が行う。
   - 公開してはいけないもの: 価格を含む調査記録・生 HTML・認証情報は `.private/` かリポジトリ外にだけ置く。
 - **PCO の告知の候補を人が追加し、同じ告知の複数商品をまとめて登録（2026-12-11・ローカル実装のみ・未コミット）**: (1) `add-event-candidate --url <PCO の個別告知 URL> --title <タイトル>`（対象は `https://www.pokemoncenter-online.com/news/?id=<ID>` だけ。既定 dry-run・`--confirm` で `event_candidates.json` に `ANNOUNCEMENT_REVIEW_REQUIRED` で追加。日程・商品は入れない。ID は発見エンジンと同じ式 `tcg.announcement_candidate_id`。台帳にあれば何も変えない）。(2) `register-event-candidate --spec 登録案.json`（`--product/--start/--end` の単一指定も従来どおり）。全件を検証し1回の置き換えで書く（1件でも誤りがあれば何も書かない）。同じ告知・同じ受付開始でも商品が違えば別の抽選。同一商品は重複。候補は REGISTERED のまま同じ告知の別商品を後から足せる（`registered_ids`。`registered_id` は最初のまま。登録 ID の末尾に商品キーが付く）。(3) deploy-check #863 の検査を `write_events(` と add-event-candidate の dry-run に合わせた。(4) CSV から商品の行を外したときの照らし合わせは商品ごと（`register.reconcile_event_registrations`。一部だけ外れたら登録済みのまま ID を取り除く・全部外れたら確認待ちに戻して登録の記録を消す。#863 の warning も商品ごと）。(5) 応募枠・支払い条件の記録先は `ops/構成とCLI.md`。テスト `tests/test_add_event_candidate.py`（44件。告知 20261127 の3商品で検証。実際の台帳・CSV は変えない）。`tests/test_add_event_candidate_pipeline.py`（13件。3商品の抽選データ生成・取り消し・旧形式の互換・#863）。実際の台帳・CSV には過去告知を入れていない。

@@ -221,7 +221,7 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
             candidates.append(cnd)
         buy_url = (buy_row or {}).get("source_url") or (buy_row or {}).get("url") or ""
         # 理論上の利益: 確認済みの公式定価 × 有効な買取（14日以内）
-        official_ok = r.get("evidence") in ("VERIFIED_CURRENT", "VERIFIED_DATED") and pc._money(r.get("price"))
+        official_ok = (not storage_only) and r.get("evidence") in ("VERIFIED_CURRENT", "VERIFIED_DATED") and pc._money(r.get("price"))   # 保存用は理論上の利益を作らない
         theory = None
         if official_ok and theory_sell:
             t_ship = official_shipping.purchase_shipping(pid, r.get("url") or buy_url, pc._money(r.get("price")))
@@ -240,6 +240,9 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
         diag_block = {"confirmed": bool(a.get("confirmed")), "actionable": bool(a.get("actionable")),
                       "availability": availability, "diag_net_profit": a.get("net_profit"),
                       "diag_reasons": list(c.get("reasons") or a.get("reasons") or [])}
+        if storage_only:      # 診断データ（exports/opportunity_diagnostics）は保存許可を確かめられない入力から計算されている。保存用には、利益額・確定・実行可能・理由を入れない
+            diag_block = {"confirmed": False, "actionable": False, "availability": availability, "diag_net_profit": None,
+                          "diag_reasons": [], "diag_excluded_for_storage": True}
 
         sell_valid = [o for o in gate_14d]
         domains = {_domain(o.get("item_url") or o.get("source_url") or "") or str(o.get("source_name")) for o in sell_valid}
@@ -253,8 +256,9 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
         used_best = max((pc._money(o["price"]) for o in bb_pos if _cond_family(o.get("condition")) == "used"), default=None)
         rows.append({
             "product_id": pid, "name": p.get("name"), "category": p.get("genre"), "model_number": model, "jan": p.get("jan_code") or "",
-            "official_price": r.get("price") or p.get("retail_price"), "official_price_state": r.get("evidence") or "UNKNOWN",
-            "official_price_verified_at": r.get("verified_at") or "",
+            "official_price": (p.get("retail_price") if storage_only else (r.get("price") or p.get("retail_price"))),
+            "official_price_state": ("MASTER_VALUE" if storage_only else (r.get("evidence") or "UNKNOWN")),          # 保存用: 外部取得の診断値は使わず、商品マスターの管理値だけ
+            "official_price_verified_at": ("" if storage_only else (r.get("verified_at") or "")),
             **res,
             "buy_now": buy_now, "sell_fresh": bool(sell_row and sell_fresh),
             "fresh_any": fresh_any, "independent_sources": len(domains),
@@ -268,7 +272,7 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
         })
     return {"generated_at": now.isoformat(), "fresh_hours": fresh_hours, "rows": rows, "summary": summarize(rows, now),
             "purchase_candidates": candidates, "candidates_delivered": False,
-            "tcg": tcg_summary(now), "sources": {"observations": npo.get("generated_at"), "diagnostics": diag.get("generated_at")}}
+            "tcg": tcg_summary(now, ledger=ledger if storage_only else None), "sources": {"observations": npo.get("generated_at"), "diagnostics": diag.get("generated_at")}}
 
 
 def summarize(rows: list, now: datetime) -> dict:
@@ -285,12 +289,18 @@ def summarize(rows: list, now: datetime) -> dict:
     return out
 
 
-def tcg_summary(now: datetime) -> dict:
+def tcg_summary(now: datetime, ledger=None) -> dict:
     """TCG の集計。買取は店ごとの行（exports/tcg/buyback.json）。購入側は公式の定価・抽選・販売店 BOX 価格。"""
     bb = _load("exports/tcg/buyback.json")
     msrp = _load("exports/tcg/msrp.json")
     ver = _load("data/tcg_verified_products.json")
     rows = [r for r in bb.get("rows") or [] if isinstance(r, dict)]
+    if ledger is not None:        # 保存用: 取得元が識別でき、内部利用・保存とも許可されている行だけ
+        from src.market import publication_guard as _pg
+        def _ok(r) -> bool:
+            sid = str(r.get("source_id") or r.get("shop") or "")
+            return bool(sid) and bool(_pg.can_use_internally(ledger, sid, now)) and bool(_pg.can_store(ledger, sid, now))
+        rows = [r for r in rows if _ok(r)]
     by_prod = defaultdict(list)
     for r in rows:
         by_prod[r.get("product_id") or r.get("jan") or r.get("raw_product_name")].append(r)
@@ -388,9 +398,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json")
     ap.add_argument("--md")
+    ap.add_argument("--internal", action="store_true", help="内部用の計算結果を標準出力へ（保存しない）")
     ap.add_argument("--fresh-hours", type=float, default=pc.DEFAULT_FRESH_HOURS, help="鮮度の基準（時間）")
     a = ap.parse_args(argv)
-    d = build(fresh_hours=a.fresh_hours)
+    d = build(fresh_hours=a.fresh_hours, storage_only=not a.internal)       # 既定は保存用（保存を許可された入力だけから再生成）。--internal は標準出力だけ（保存しない）
+    if a.internal and (a.json or a.md):
+        raise SystemExit("--internal は保存先（--json / --md）と同時に使えない（内部用の結果は保存しない）")
     if a.json:
         Path(a.json).write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
     if a.md:

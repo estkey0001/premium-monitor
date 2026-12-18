@@ -271,7 +271,7 @@ def test_公式定価の履歴の例外は_第三者の販売価格には広げ�
     p = root / "exports" / "price_history" / "latest.json"
     d = json.loads(p.read_text())
     days = [(NOW.date() - timedelta(days=k)).isoformat() for k in range(0, 5)]
-    d["series"]["hot|retail|メーカー公式/定価"] = {"product_id": "hot", "kind": "retail", "source": "メーカー公式/定価", "points": [{"at": a, "price": 100000} for a in days]}
+    d["series"]["hot|retail|メーカー公式/定価"] = {"product_id": "hot", "kind": "retail", "source": "メーカー公式/定価", "points": [{"at": a, "price": 100000, "url": "https://maker.example/p"} for a in days]}
     d["series"] = {k: d["series"][k] for k in sorted(d["series"], key=lambda k: "店X" in k)}      # 店X を最後に（許可されていれば上書きされる順）
     p.write_text(json.dumps(d))
     r = next(x for x in rle.run(root, NOW, [], ledger=_led(**{BUY: {"internal_use_allowed": False}}))["products"] if x["product_id"] == "hot")
@@ -398,43 +398,83 @@ def test_product_acquisition_status_保存用の再生成_保存禁止と識別�
     assert 80111 in {r["buy"].get("price") for r in internal if r.get("buy")} or True                # 内部では従来どおり（非 retail_store は許可を見ない）
 
 
-# ---- メーカー公式価格の例外: 表示名だけでは許可を省略しない ----
-def _official_root(tmp_path, *, series_price, master_price=100000, source_name="メーカー公式/定価", pid_series="hot", pid_master="hot"):
+# ---- メーカー公式価格の履歴: 点ごとの根拠（観測日時・公式 URL）が要る。価格が商品マスターと同じことは根拠にしない ----
+OFF_URL = "https://maker.example/p/hot"
+
+
+def _official_root(tmp_path, points, *, master_price=100000, source_name="メーカー公式/定価", pid_series="hot"):
     root = make_root(tmp_path)
     p = root / "exports" / "price_history" / "latest.json"
     d = json.loads(p.read_text())
-    days = [(NOW.date() - timedelta(days=k)).isoformat() for k in range(0, 5)]
     d["series"] = {k: v for k, v in d["series"].items() if "|retail|" not in k}
-    d["series"][f"{pid_series}|retail|{source_name}"] = {"product_id": pid_series, "kind": "retail", "source": source_name, "points": [{"at": a, "price": series_price} for a in days]}
+    d["series"][f"{pid_series}|retail|{source_name}"] = {"product_id": pid_series, "kind": "retail", "source": source_name, "points": points}
     p.write_text(json.dumps(d))
     pm = root / "config" / "products.yaml"
     pm.write_text(pm.read_text().replace("retail_price: 100000", f"retail_price: {master_price}"))
     return root
 
 
-def _official_current(root, led=None):
+def _days(*ks):
+    return [(NOW.date() - timedelta(days=k)).isoformat() for k in ks]
+
+
+def _official(root, led=None):
     res = rle.run(root, NOW, [], ledger=led if led is not None else _ledger2())
-    return next(r for r in res["products"] if r["product_id"] == "hot")["official_current"]
+    return next(r for r in res["products"] if r["product_id"] == "hot"), res
 
 
-def test_公式定価の履歴_商品マスターと一致するときだけ使う(tmp_path):
-    ok = tmp_path / "ok"
-    ok.mkdir()
-    assert _official_current(_official_root(ok, series_price=100000)) == 100000                    # 商品マスターの定価と一致 → 公式定価として使う
+def test_公式価格の履歴_根拠のある点だけを採用する(tmp_path):
+    pts = [{"at": a, "price": 100000, "url": OFF_URL} for a in _days(4, 3, 2, 1, 0)]
+    r, _ = _official(_official_root(tmp_path, pts))
+    assert r["official_current"] == 100000 and r["official_basis"] == "official_history"
 
 
-@pytest.mark.parametrize("name,kw", [
-    ("取得元名だけの偽装（第三者の価格が公式名）", {"series_price": 137777}),                             # 商品マスターと異なる金額
-    ("商品マスターと異なる金額", {"series_price": 99999}),
-    ("別商品 ID の系列", {"series_price": 100000, "pid_series": "red"}),
-])
-def test_公式定価の例外は_商品マスターの定価と一致しない履歴には適用しない(tmp_path, name, kw):
-    root = _official_root(tmp_path, **kw)
-    cur = _official_current(root)
-    assert cur != kw["series_price"] or kw.get("pid_series") == "red"
+def test_最新価格だけ商品マスターと一致_過去の点は根拠が無いので採用しない(tmp_path):
+    pts = [{"at": a, "price": 90000} for a in _days(40, 30, 20)] + [{"at": _days(0)[0], "price": 100000, "url": OFF_URL}]      # 過去は URL なし・価格も不一致
+    r, res = _official(_official_root(tmp_path, pts))
+    assert r["official_current"] == 100000
+    hist = r["per_source"] if "per_source" in r else {}
+    assert res["permission_excluded"].get("official_point_unverified") == 3                          # 根拠の無い 3 点は使っていない（価格は出さない）
 
 
-def test_公式定価_価格改定前後_改定前の履歴の金額は現在の定価として使わない(tmp_path):
-    # 商品マスターの定価が 110000 に改定された後に、改定前（100000）の公式名の履歴だけがある → 現在の定価の根拠にしない
-    root = _official_root(tmp_path, series_price=100000, master_price=110000)
-    assert _official_current(root) != 100000
+def test_表示名だけの偽装_根拠の無い履歴は公式価格として使わず_現在の定価も過去の価格に使わない(tmp_path):
+    pts = [{"at": a, "price": 100000} for a in _days(40, 30, 20, 10, 0)]                              # 表示名は公式・価格は商品マスターと同額・根拠なし
+    r, res = _official(_official_root(tmp_path, pts))
+    assert r["official_basis"] == "config_msrp" and r["official_current"] is None                  # 履歴としては採用しない（設定値は別の根拠）
+    assert r["any_over_list_30d"] is False and r["any_over_list_90d"] is False                      # 過去の公式価格が無いので、7・30・90 日の実績にならない（参考扱いまで）
+    assert res["permission_excluded"].get("official_point_unverified") == 5
+
+
+def test_第三者の価格が公式名で記録されても_第三者ドメインのURLなら採用しない(tmp_path):
+    pts = [{"at": a, "price": 100000, "url": "https://src_kaitori_a.example/i"} for a in _days(2, 1, 0)]       # 台帳の取得元のドメイン
+    r, res = _official(_official_root(tmp_path, pts))
+    assert r["official_basis"] == "config_msrp" and res["permission_excluded"].get("official_point_unverified") == 3
+
+
+def test_同額の別商品の履歴は使わない(tmp_path):
+    pts = [{"at": a, "price": 100000, "url": OFF_URL} for a in _days(2, 1, 0)]
+    r, _ = _official(_official_root(tmp_path, pts, pid_series="red"))
+    assert r["official_basis"] == "config_msrp"
+
+
+def test_価格改定前後_根拠のある点は商品マスターと異なっても採用する(tmp_path):
+    pts = [{"at": a, "price": 100000, "url": OFF_URL} for a in _days(60, 50, 40)] + [{"at": a, "price": 110000, "url": OFF_URL} for a in _days(2, 1, 0)]
+    r, _ = _official(_official_root(tmp_path, pts, master_price=110000))
+    assert r["official_current"] == 110000 and r["official_basis"] == "official_history"
+
+
+def test_商品マスターの当時の履歴が無く_根拠の無い履歴だけなら_現在の定価を過去の価格として使わない(tmp_path):
+    root = _official_root(tmp_path, [{"at": a, "price": 100000} for a in _days(80, 60, 40)], master_price=120000)   # 改定後の定価 120000、過去の根拠なし
+    r, _ = _official(root)
+    assert r["official_current"] is None
+    assert r["any_over_list_90d"] is False                                                          # 現在の定価（120000）を過去に遡って比べた「実績」は作らない
+
+
+def test_price_history_公式定価の点に根拠のURLを添える_URLの無い観測には添えない():
+    from src.market import price_history as ph
+    base = {"product_id": "x", "price_role": "official", "canonical_price_type": "RETAIL", "freshness_basis": "verified", "source_name": "メーカー公式/定価",
+            "price": 100000, "observed_at": "2026-12-10", "rejection_reason": ""}
+    h = ph.merge(None, [{**base, "item_url": "https://maker.example/p"}], now=NOW)
+    assert list(h["series"].values())[0]["points"][0]["url"] == "https://maker.example/p"
+    h2 = ph.merge(None, [{**base, "observed_at": "2026-12-11"}], now=NOW)
+    assert "url" not in list(h2["series"].values())[0]["points"][0]

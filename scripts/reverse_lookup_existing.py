@@ -40,6 +40,20 @@ def _name_to_id(npo: list) -> dict:
     return {n: next(iter(ids)) for n, ids in m.items() if len(ids) == 1}
 
 
+def _official_point_ok(pt, ledger) -> bool:
+    """公式定価の履歴の 1 点を、公式価格として採用してよいか。観測日時・価格・公式 URL（https）があり、URL が台帳に載る第三者の取得元のドメインでないこと。
+    商品マスターの定価と同額かどうかは根拠にしない（価格改定前の履歴・第三者の同額の価格・表示名だけの偽装を、公式として扱わないため）。"""
+    from urllib.parse import urlparse
+    if not isinstance(pt, dict) or not pt.get("at") or not isinstance(pt.get("price"), (int, float)) or isinstance(pt.get("price"), bool) or pt["price"] <= 0:
+        return False
+    u = str(pt.get("url") or "")
+    host = (urlparse(u).hostname or "").lower() if u.startswith("https://") else ""
+    if not host:
+        return False
+    third = {str(d).lower() for src in ((ledger or {}).get("sources") or []) if isinstance(src, dict) for d in (src.get("official_domains") or [])}
+    return not any(host == d or host.endswith("." + d) for d in third)
+
+
 def run(root: Path, now: datetime, acquisition_rows: list | None = None, ledger=None, storage_only: bool = False, storage_rows: list | None = None) -> dict:
     """ledger: 公開許可台帳（None = 台帳なし = すべて許可なし）。利用許可は台帳だけで決める。
     storage_only=True: 保存を許可された取得元の入力だけから再生成する（保存する出力はこの結果から作る。内部利用だけ許可の取得元の価格は、計算にも集計にも入れない）。
@@ -112,13 +126,9 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None, ledger=
                     bb.setdefault(s.get("source"), []).extend(s.get("points") or [])
                     used_sids.add(sid_of(name=s.get("source")))
             elif s.get("kind") == "retail":
-                if s.get("source") in OFFICIAL_LIST_SOURCES:                    # 例外: 商品マスターで管理している正式な定価と同じ金額の履歴だけ（表示名だけでは通さない）
-                    pts = s.get("points") or []
-                    last = max((x for x in pts if isinstance(x, dict) and x.get("at")), key=lambda x: str(x.get("at")), default=None)
-                    if last is not None and p.get("retail_price") and last.get("price") == p.get("retail_price"):
-                        retail = pts
-                    else:                                                        # 金額が商品マスターと異なる（偽装・価格改定前の履歴・別の価格）は、公式定価として使わない
-                        excl["official_list_mismatch"] += 1
+                if s.get("source") in OFFICIAL_LIST_SOURCES:                    # 例外: 点ごとに根拠（観測日時・公式 URL）がある公式定価の履歴だけ。価格が商品マスターと同じことは根拠にしない
+                    retail = [x for x in (s.get("points") or []) if _official_point_ok(x, ledger)]
+                    excl["official_point_unverified"] += len(s.get("points") or []) - len(retail)
                 elif use_series(s.get("source")):                               # 購入側の履歴も、使った取得元として追跡する（保存許可の判定に含める）
                     retail = s.get("points") or []
                     used_sids.add(sid_of(name=s.get("source")))

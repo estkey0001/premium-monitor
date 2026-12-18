@@ -51,3 +51,6 @@ venv/
 
 # 個別の調査候補・台帳・買取の一覧（公開しない。Market Research Foundation）。公開してよい集計は exports/research/summary.json
 .private/
+
+# 公開の関門の出力先（公開用のコピー。コミットしない）
+public_out/

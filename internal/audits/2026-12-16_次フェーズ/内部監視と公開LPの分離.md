@@ -42,6 +42,7 @@
 | 頻度 | 販売店ごとの最短間隔 30 分（`MIN_INTERVAL_MIN`。短縮しない）。全体では 1〜2 時間に 1 回が目安。IN_STOCK の有効期間 3 時間より短く回さないと「購入可能」が毎回期限切れになる | 在庫の有効期間は延長しない。取得件数は頻度と取得元の追加で増やす |
 | 最低限の設定 | ①承認済みの取得元が `data/publication_ledger.json` にあること（現在 0 件のため何も取得しない）②`config/retail_store_catalog.yaml` の対象③`.private/` が git 管理外であること④Python 3.11 と `requirements.txt` | 台帳が無ければ取得しない設計 |
 | 出力 | `.private/stock_probe.json`・`stock_probe_state.json`・`stock_history_probe.json`（非公開） | 公開リポジトリに入れない |
-| 通知 | 候補は `notify=False`・`candidates_delivered=False`。配信は別の承認事項 | 重複防止の台帳は state に保存（冷却 12 時間） |
+| 通知 | 候補は `notify=False`・`candidates_delivered=False`。配信は別の承認事項 | 重複防止の台帳は state の `candidates_generated`（「生成した」記録。配信した記録ではない。冷却 12 時間）。`candidates_delivered` は常に空 |
+| 状態の引き継ぎ | `stock_probe_state.json`（schema `stock_probe_state`・version 2）に店舗ごとの最終試行・連続失敗・`next_allowed_at`（失敗が続くと指数的に延長・上限 24 時間）、商品ごとの最終取得、価格・在庫・在庫復活の履歴を保存。壊れた・未知のものは初期化して理由を出力（`state.load`）。台帳で保存できなくなった取得元の行は使わず書き戻さない。最新の試行が失敗した行は `unknown`（失敗理由つき）で購入可能にしない | `--state-dir` / `--out-dir`、オフライン再生は `--fixture-dir`（`--now` `--catalog` `--ledger-file` `--data-root` は `--fixture-dir` のときだけ） |
 | 停止方法 | 登録した launchd/cron の削除（`launchctl bootout` / `crontab -e`）。取得元だけ止めるなら台帳の `fetch_allowed` を false にする。403・429 や連続 2 回の失敗は自動でその取得元を打ち切る | 台帳を false にすれば次の実行から取得しない |
 | 実行の検証 | 初回は手動で 1 回だけ実行し、`.private/stock_probe.json` の `status` と `stopped_sources` を確認する | |

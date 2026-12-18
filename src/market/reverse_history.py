@@ -186,15 +186,20 @@ def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: di
     acq = acquisition or {}
     buy = (acq.get("buy") or {})
     purchasable = bool(acq.get("buy_now"))
-    buy_age = _age_h(buy.get("last_checked_at") or buy.get("stock_checked_at"), now)          # 在庫の確認時刻（未来・不正は確認できない）
-    price_age = _age_h(buy.get("price_observed_at") or buy.get("last_checked_at") or buy.get("stock_checked_at"), now)
+    buy_age = _age_h(buy.get("stock_checked_at") or buy.get("last_checked_at"), now)          # 在庫の確認時刻（未来・不正は確認できない）
+    price_age = _age_h(buy.get("price_observed_at"), now)                                    # 価格の確認時刻は独立。在庫の確認時刻で代用しない（在庫だけの再確認で価格の鮮度を延ばさない）
     buy_price_confirmed = bool(buy.get("price")) and buy_age is not None and buy_age <= BUY_FRESH_H and price_age is not None and price_age <= BUY_FRESH_H
     asell = acq.get("sell") or {}
-    same_obs = bool(obs_valid and asell and str(asell.get("store")) == str(cs.get("source_name")) and asell.get("price") == cs.get("price"))   # 購入側の集計が使った買取が、この観測と同一か
+    from src.market import observation_id as oid
+    ok_key = oid.observation_key(cs)
+    id_gaps = oid.identity_gaps(cs, p) if cs else ["no_observation"]
+    identity_complete = not id_gaps
+    # 同一観測: 観測キー（商品・取得元・価格種別・価格・状態・取得日時・根拠）が両方にあり一致するときだけ。店舗名と価格だけの一致は同一とみなさない
+    same_obs = bool(obs_valid and ok_key and asell.get("obs_key") and asell.get("obs_key") == ok_key)
     resale = resale_status(buy.get("source_url") or buy.get("store"), resale_registry, now, p.get("category") or p.get("genre"))
     # 見積経費込みの利益: 購入できる在庫があり、送料が公式の根拠つきで確認でき、同一の買取観測で、購入側の集計の純利益が出ているとき
     ship_ok = bool(purchasable and acq.get("cost_status") in ("estimate_included", "all_verified"))
-    est_profit = acq.get("net_profit") if (ship_ok and same_obs and isinstance(acq.get("net_profit"), int) and not isinstance(acq.get("net_profit"), bool)) else None
+    est_profit = acq.get("net_profit") if (ship_ok and same_obs and identity_complete and isinstance(acq.get("net_profit"), int) and not isinstance(acq.get("net_profit"), bool)) else None
     ver_profit = est_profit if acq.get("cost_status") == "all_verified" else None
     conditions_match = bool(purchasable and obs_valid and cnd.purchase_satisfies(cs.get("condition"), buy.get("condition")))
     pcol, ocol = str(p.get("color") or "").lower(), str(cs.get("color") or "").lower()
@@ -214,7 +219,7 @@ def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: di
            "msrp_config": msrp, "official_current": cur_official, "official_basis": official_basis,
            "sources": {s: {k: v for k, v in d.items() if k != "_dm"} for s, d in per_source.items()},
            "best_source": best_src, "current_buyback": sell, "reference_buyback": sell, "observed_buyback": observed_buyback,
-           "observed_buyback_valid": obs_valid, "permitted": permitted, "same_observation": same_obs, "conditions_match": conditions_match,
+           "observed_buyback_valid": obs_valid, "identity_complete": identity_complete, "identity_gaps": id_gaps, "obs_key": ok_key, "permitted": permitted, "same_observation": same_obs, "conditions_match": conditions_match,
            "buyback_observed": bool(sell or current_sell), "buy_price_confirmed": buy_price_confirmed, "independent_operators": int(independent_operators or 0),
            "independent_sources_fresh": len(fresh),
            "buyback_condition_confirmed": cond_ok, "confidence": conf["confidence"], "confidence_detail": conf,
@@ -248,7 +253,7 @@ def classify(r: dict) -> tuple[str, str]:
     if r.get("resale_sourcing") == "NG" and r.get("purchasable_now"):
         return "除外", "転売目的の仕入れ不可の経路"
     t = r.get("tier_by_net")
-    if (r.get("purchasable_now") and r.get("observed_buyback_valid") and r.get("same_observation") and r.get("permitted") and r.get("conditions_match")
+    if (r.get("purchasable_now") and r.get("observed_buyback_valid") and r.get("same_observation") and r.get("permitted") and r.get("conditions_match") and r.get("identity_complete")
             and r.get("buyback_condition_confirmed") and r.get("resale_sourcing") == "OK" and t in ("S", "A", "B")):
         return "実行可能" + t, "必須条件（識別・根拠・鮮度・仕入れ可・送料確認）を満たし、信頼度基準を満たす"
     if r.get("purchasable_now") and r.get("resale_sourcing") == "UNKNOWN" and (r.get("net_estimated") or 0) >= 5000:

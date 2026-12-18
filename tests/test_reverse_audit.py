@@ -17,16 +17,21 @@ def ago(h):
 
 
 def cs(**k):
-    o = {"source_name": "店A", "source_id": "src_a", "price": 130000, "observed_at": ago(1), "condition": "new_unopened", "is_exact_product_match": True,
+    o = {"product_id": "p1", "canonical_price_type": "BUYBACK_CASH", "source_name": "店A", "source_id": "src_a", "price": 130000, "observed_at": ago(1), "condition": "new_unopened", "is_exact_product_match": True,
          "item_url": "https://a.example/i/1", "evidence": "item", "color_scope": "any", "region": "domestic", "is_fresh": True}
     o.update(k)
     return o
 
 
+def key_of(o):
+    from src.market import observation_id as oid
+    return oid.observation_key(o)
+
+
 def acq(**k):
     a = {"product_id": "p1", "buy_now": True, "class": "C", "cost_status": "all_verified", "net_profit": 28200,
-         "buy": {"price": 100000, "store": "販売店X", "source_url": "https://x.example/p", "last_checked_at": ago(1), "channel": "official", "condition": "new_unopened"},
-         "sell": {"store": "店A", "price": 130000}, "diagnostics": {}}
+         "buy": {"price": 100000, "store": "販売店X", "source_url": "https://x.example/p", "last_checked_at": ago(1), "price_observed_at": ago(1), "channel": "official", "condition": "new_unopened"},
+         "sell": {"store": "店A", "price": 130000, "obs_key": key_of(cs())}, "diagnostics": {}}
     a.update(k)
     return a
 
@@ -69,9 +74,9 @@ def test_履歴の最高価格と別店舗の現在の状態を組み合わせ�
 
 
 def test_購入側が別の観測の買取を使っているときは利益を採用しない():
-    r = analyze(cs(), acq(sell={"store": "店H", "price": 190000}, net_profit=88200))
+    r = analyze(cs(), acq(sell={"store": "店H", "price": 190000, "obs_key": key_of(cs(source_name="店H", price=190000))}, net_profit=88200))
     assert r["estimated_profit"] is None and r["same_observation"] is False and not r["status"].startswith("実行可能")
-    r2 = analyze(cs(), acq(sell={"store": "店A", "price": 129999}))
+    r2 = analyze(cs(), acq(sell={"store": "店A", "price": 129999, "obs_key": key_of(cs(price=129999))}))
     assert r2["same_observation"] is False and r2["estimated_profit"] is None
 
 

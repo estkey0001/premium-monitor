@@ -93,8 +93,24 @@ def _executable(recs: list, view: dict | None, now: datetime) -> tuple[list, lis
         if covered and not ok:
             dropped.append({"product_id": r["product_id"], "reason": why or "latest_probe_not_buyable"})
             continue
-        keep.append({k: r[k] for k in EXEC_KEYS})
+        keep.append({**{k: r[k] for k in EXEC_KEYS}, "uses_unstorable": bool(r.get("uses_unstorable"))})
     return keep, dropped
+
+
+PRICE_FIELDS = ("current_buyback", "actual_buy_price", "net_estimated", "limits", "best_source", "buy_url", "net_profit", "buy")
+
+
+def persistable(res: dict) -> dict:
+    """保存する出力。保存が許可されていない取得元の価格を使った実行可能・通知候補は、価格・利益・取得元を外す（内部の判定は変えない）。"""
+    import copy
+    out = copy.deepcopy(res)
+    bad = {e["product_id"] for e in out.get("executable", []) if e.get("uses_unstorable")}
+    for key in ("executable", "notification_candidates"):
+        out[key] = [({k: v for k, v in e.items() if k not in PRICE_FIELDS} | {"redacted": "保存許可なし"}) if (e.get("product_id") in bad) else e for e in out.get(key, [])]
+    if bad:
+        out["plan"] = [{k: v for k, v in e.items() if k != "net_estimated"} if e.get("product_id") in bad else e for e in out.get("plan", [])]
+    out.pop("flags", None) if bad else None                                   # 集計の旗に価格由来の値が混ざりうるので、保存許可の無い取得元を使ったときは保存しない
+    return out
 
 
 def _as_candidate(e: dict) -> dict:
@@ -258,7 +274,7 @@ def main(argv=None, *, fetch=None, now=None, ledger="load", root: Path = ROOT) -
             sh.save(hist_path, new_hist)
         out = sd / "internal_monitor.json"
         out.parent.mkdir(parents=True, exist_ok=True)
-        spst.atomic_write(out, json.dumps(res, ensure_ascii=False, indent=1))
+        spst.atomic_write(out, json.dumps(persistable(res), ensure_ascii=False, indent=1))
     finally:
         lock.__exit__(None, None, None)
     print(f"[internal_monitor] 計画 {len(res['plan'])} 件 / 実行可能 {len(res['executable'])} 件 / 通知候補 {len(res['notification_candidates'])} 件（配信しない） / 取り下げ {len(res['dropped_executable'])} 件")

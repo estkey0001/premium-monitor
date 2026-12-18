@@ -27,15 +27,17 @@ def _load(rel: str, root: Path = ROOT):
         return {}
 
 
-def _pd_sid(o: dict) -> str:
-    """観測に source_id が無いとき、取得元の名前から台帳の取得元 ID に解決する（解決できなければ空 = 許可なし）。"""
-    import yaml
-    from src.collectors import buyback_rudeya_items as br
-    name = str(o.get("source_name") or "")
-    for sid, st in br.STORE_MASTER.items():
-        if name and name in (st.get("name"), sid):
-            return sid
-    return ""
+OFFICIAL_LIST_SOURCES = frozenset({"メーカー公式/定価"})     # 履歴のうち、取得元の許可を要しない定価（メーカーの公式定価。第三者の価格ではない）
+
+
+def _name_to_id(npo: list) -> dict:
+    """取得元の名前 → 取得元 ID。現在の観測が名前と ID の両方を持ち、名前に対して ID が 1 つに決まるものだけ（曖昧・不明は含めない）。"""
+    m: dict = {}
+    for o in npo:
+        n, i = o.get("source_name"), o.get("source_id")
+        if n and i:
+            m.setdefault(str(n), set()).add(str(i))
+    return {n: next(iter(ids)) for n, ids in m.items() if len(ids) == 1}
 
 
 def run(root: Path, now: datetime, acquisition_rows: list | None = None, ledger=None) -> dict:
@@ -57,31 +59,67 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None, ledger=
     from src.market import publication_guard as pg
     from src.market import product_discovery as _pd
 
-    def permit(o):                                         # 買取観測の利用許可: 台帳の取得元（観測の source_id）が取得・内部利用を許可しているときだけ
-        sid = o.get("source_id") or _pd_sid(o)
-        return bool(sid) and pg.can_use_internally(ledger, sid, now)
+    name_id = _name_to_id(npo)
+    excl: Counter = Counter()                                   # 許可の範囲で記録する、利用しなかった件数（価格は含めない）
+    unstorable_used: set = set()
+
+    def sid_of(name=None, obs=None):
+        return str((obs or {}).get("source_id") or name_id.get(str(name if name is not None else (obs or {}).get("source_name")), "") or "")
+
+    def allowed_id(sid: str) -> bool:
+        return bool(sid) and bool(pg.can_use_internally(ledger, sid, now))
+
+    def permit(o):                                         # 現在の観測の利用許可: 台帳の取得元が取得・内部利用を許可しているときだけ
+        return allowed_id(sid_of(obs=o))
+
+    def use_series(source_name) -> str:                    # 履歴の取得元。許可された取得元の ID を返す（使えなければ空。理由を数える）
+        sid = sid_of(name=source_name)
+        if not sid:
+            excl["source_unidentified"] += 1
+            return ""
+        if not allowed_id(sid):
+            excl["not_permitted"] += 1
+            return ""
+        if not pg.can_store(ledger, sid, now):
+            unstorable_used.add(sid)
+        return sid
     out = []
     for p in products:
         pid = p["id"]
         bb, retail = {}, []
+        used_sids: set = set()
         for k, s in series.items():
             if s.get("product_id") != pid:
                 continue
             if s.get("kind") == "buyback":
-                bb.setdefault(s.get("source"), []).extend(s.get("points") or [])
+                if use_series(s.get("source")):                          # 許可された取得元の履歴だけ（取得元を識別できない・許可のない履歴は使わない）
+                    bb.setdefault(s.get("source"), []).extend(s.get("points") or [])
+                    used_sids.add(sid_of(name=s.get("source")))
             elif s.get("kind") == "retail":
-                retail = s.get("points") or []
+                if s.get("source") in OFFICIAL_LIST_SOURCES or use_series(s.get("source")):
+                    retail = s.get("points") or []
         cur, cur_obs = None, []
         for o in npo:                                          # 現在の買取の観測（新品系・鮮度あり）。履歴の無い取得元は現在の1点として足す
             if (o.get("product_id") == pid and o.get("canonical_price_type") == "BUYBACK_CASH" and o.get("is_fresh") is True
                     and cnd.is_buyback_target(o.get("condition")) and o.get("is_exact_product_match") is True):
+                sid = sid_of(obs=o)
+                if not sid:
+                    excl["source_unidentified"] += 1
+                    continue
+                if not allowed_id(sid):
+                    excl["not_permitted"] += 1
+                    continue                                                      # 許可のない取得元の観測は、履歴にも現在の観測にも足さない
+                if not pg.can_store(ledger, sid, now):
+                    unstorable_used.add(sid)
+                used_sids.add(sid)
                 bb.setdefault(o.get("source_name"), []).append({"at": o.get("observed_at"), "price": o.get("price")})
-                if permit(o) and (cur is None or (o.get("price") or 0) > (cur.get("price") or 0)):
-                    cur = o                                                       # 現在の観測として使うのは、許可された取得元のものだけ
-                if permit(o):
-                    cur_obs.append({"source_id": o.get("source_id") or _pd_sid(o)})
-        out.append(rh.analyze_product(p, bb, retail, cur, acq.get(pid), total, now, resale_registry=registry, permit=permit,
-                                      independent_operators=rh.count_operators(cur_obs)))
+                if cur is None or (o.get("price") or 0) > (cur.get("price") or 0):
+                    cur = o
+                cur_obs.append({"source_id": sid})
+        rec = rh.analyze_product(p, bb, retail, cur, acq.get(pid), total, now, resale_registry=registry, permit=permit,
+                                 independent_operators=rh.count_operators(cur_obs))
+        rec["uses_unstorable"] = any(not pg.can_store(ledger, x, now) for x in used_sids)    # 保存が許可されていない取得元の価格を使った記録（保存する出力では価格を外す）
+        out.append(rec)
     def src_any(r, win, f):
         return any(f(v[win]) for v in r["sources"].values())
     flags = {
@@ -106,10 +144,20 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None, ledger=
         "profit_vanishes_after_revision": sum(1 for r in out if (r.get("future") or {}).get("profit_vanishes_after_revision")),
         "status": dict(Counter(r["status"] for r in out)),
         "funnel": rh.funnel(out),
+        "permission_excluded": dict(excl),
     }
     return {"generated_at": now.isoformat(timespec="seconds"), "data_kind": "real_existing_data", "cost_basis": "configured_estimate",
             "est_costs_total": total, "assumptions": ["買取側の履歴の状態（新品・未開封）は記録が無い。現在の観測で確認できた分だけ新品系", "購入側の送料は0円と仮定（未確認）"],
-            "flags": flags, "products": out}
+            "flags": flags, "permission_excluded": dict(excl), "products": out}
+
+
+def persistable(res: dict, ledger, now: datetime) -> dict:
+    """保存する（永続化する）出力。保存が許可されていない取得元の価格を使った記録は、価格を含まない最小の記録に置き換える（内部の計算結果は変えない）。"""
+    import copy
+    out = copy.deepcopy(res)
+    out["products"] = [r if not r.get("uses_unstorable") else {"product_id": r.get("product_id"), "name": r.get("name"), "status": "非公開（保存許可なし）",
+                                                              "uses_unstorable": True} for r in out["products"]]
+    return out
 
 
 def main() -> int:
@@ -121,9 +169,10 @@ def main() -> int:
     ap.add_argument("--now", help="評価日時（時刻つき ISO。変更前後の比較用）")
     a = ap.parse_args()
     now = datetime.fromisoformat(a.now) if a.now else now_jst()
-    res = run(ROOT, now, pas.build(now)["rows"], ledger=pg.load_ledger())
+    led = pg.load_ledger()
+    res = run(ROOT, now, pas.build(now)["rows"], ledger=led)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    OUT.write_text(json.dumps(persistable(res, led, now), ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(res["flags"], ensure_ascii=False))
     return 0
 

@@ -38,6 +38,14 @@ def make_root(tmp_path):
     return tmp_path
 
 
+def sell_of(pid="hot", price=130000, store="買取A"):
+    """購入側の集計が使った売値（観測キーつき）。観測は make_root と同じ内容。"""
+    from src.market import observation_id as oid
+    o = {"product_id": pid, "canonical_price_type": "BUYBACK_CASH", "condition": "new_unopened", "source_name": store, "source_id": "src_kaitori_a",
+         "observed_at": NOW.isoformat(), "price": price, "item_url": "https://kaitori.example/item/" + pid}
+    return {"store": store, "price": price, "obs_key": oid.observation_key(o)}
+
+
 def _ledger2():
     """小売の取得元 s1 と、買取の取得元（観測の source_id）の両方を許可した台帳。"""
     l1 = ledger("s1")
@@ -47,7 +55,7 @@ def _ledger2():
 
 def test_連携_計画だけ_利益商品は利益候補_赤字は休止_取得しない(tmp_path):
     root = make_root(tmp_path)
-    out = im.run(NOW, acquisition_rows=[], plan_only=True, root=root, ledger=None)
+    out = im.run(NOW, acquisition_rows=[], plan_only=True, root=root, ledger=_ledger2())
     cls = {p["product_id"]: p["class"] for p in out["plan"]}
     assert cls == {"hot": "profit_candidate", "red": "paused"}
     assert out["probe"] is None and out["notify"] is False and out["delivered"] is False
@@ -56,8 +64,8 @@ def test_連携_計画だけ_利益商品は利益候補_赤字は休止_取得�
 
 def test_連携_購入可能なら実行可能になり_通知候補は配信しない_台帳が空なら取得しない(tmp_path):
     root = make_root(tmp_path)
-    acq = [{"product_id": "hot", "buy_now": True, "sell": {"store": "買取A", "price": 130000},
-            "buy": {"price": 100000, "source_url": "https://s1.example/hot", "channel": "s1", "last_checked_at": NOW.isoformat(), "condition": "new_unopened"}, "class": "C",
+    acq = [{"product_id": "hot", "buy_now": True, "sell": sell_of(),
+            "buy": {"price": 100000, "source_url": "https://s1.example/hot", "channel": "s1", "last_checked_at": NOW.isoformat(), "price_observed_at": NOW.isoformat(), "condition": "new_unopened"}, "class": "C",
             "cost_status": "estimate_included", "net_profit": 130000 - 100000 - 1800, "diagnostics": {"availability": ""}}]
     cat = {"stores": {"s1": {"name": "s1", "parser": "parse_nikon_direct"}},
            "entries": [{"product_id": p, "store_id": "s1", "url": f"https://s1.example/{p}", "expected_model_number": "Z8", "expected_jan": JAN} for p in ("hot", "red")]}
@@ -87,3 +95,15 @@ def test_連携_取得を伴う実行でも発見の通知候補が消えない(
     cat = {"stores": {"s1": {"name": "s1", "parser": "parse_nikon_direct"}}, "entries": []}
     out = im.run(NOW, acquisition_rows=[], fetch=lambda u: (None, "x"), catalog=cat, ledger=ledger("s1"), root=root, market_candidates=mc)
     assert [c["kind"] for c in out["notification_candidates"]] == ["new_candidate"]
+
+
+def test_保存許可の無い取得元の価格を使った実行可能は_保存する出力から価格を外す(tmp_path):
+    l = _ledger2()
+    l["sources"][-1]["storage_allowed"] = False                      # 買取の取得元は内部利用だけ許可
+    root = make_root(tmp_path)
+    acq = [{"product_id": "hot", "buy_now": True, "sell": sell_of(), "buy": {"price": 100000, "source_url": "https://s1.example/hot", "channel": "s1",
+            "last_checked_at": NOW.isoformat(), "price_observed_at": NOW.isoformat(), "condition": "new_unopened"}, "class": "C", "cost_status": "estimate_included", "net_profit": 28200, "diagnostics": {"availability": ""}}]
+    out = im.run(NOW, acquisition_rows=acq, plan_only=True, root=root, ledger=l)
+    assert [e["product_id"] for e in out["executable"]] == ["hot"]                # 内部の判定には使える
+    saved = json.dumps(im.persistable(out), ensure_ascii=False)
+    assert "130000" not in saved and "28200" not in saved and "保存許可なし" in saved

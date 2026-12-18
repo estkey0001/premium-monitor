@@ -366,7 +366,9 @@ def sell_view(row, model_number: str = "") -> dict:
     return {"price": _money(row.get("price")), "store": row.get("source_name") or "",
             "product_id": row.get("product_id") or "", "model_number": model_number,
             "condition": row.get("condition") or "", "observed_at": row.get("observed_at") or "",
-            "source_url": row.get("item_url") or row.get("source_url") or ""}
+            "source_url": row.get("item_url") or row.get("source_url") or "",
+            "source_id": row.get("source_id") or "", "price_type": row.get("canonical_price_type") or row.get("price_type") or "",
+            "obs_key": __import__("src.market.observation_id", fromlist=["x"]).observation_key(row)}      # 同一観測の保証（逆引きが同じ観測かを機械的に確かめる）
 
 
 def classify(*, buy_row, buy_now: bool, sell_row, sell_fresh: bool, availability: str, retail_ended: bool,

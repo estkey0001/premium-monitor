@@ -48,7 +48,9 @@ def run(now, *, root: Path = ROOT, ledger="load", fetch=None, state: dict | None
                                    max_per_host=dfetch.FRONTIER_MAX_PER_HOST), now=now, bootstrap=True)
             items += pd.from_leads(fr.leads)
             report["feeds_failed"] = fr.failed
-    found = pd.discover(items, idx, refs, now, costs_total=total, storable=lambda sid: pg.can_store(ledger, sid, now))
+    storable = lambda sid: bool(pg.can_store(ledger, sid, now))                    # noqa: E731  台帳が無い・取得元が未登録・失効は、すべて False
+    allowed = lambda sid: bool(pg.can_use_internally(ledger, sid, now))            # noqa: E731
+    found = pd.discover(items, idx, refs, now, costs_total=total, storable=storable, allowed=allowed)
     # 公式価格を人が確認済みで、買取がまだ観測できていない未登録商品も候補に載せる（買取の観測を待つ）
     seen_lines = {c["line_key"] for c in found["candidates"]}
     for k, ref in refs.items():
@@ -56,10 +58,9 @@ def run(now, *, root: Path = ROOT, ledger="load", fetch=None, state: dict | None
             found["candidates"].append({"key": "line:" + k, "line_key": k, "name": ref["name"], "model_numbers": [], "status": "参考",
                                         "status_reason": "公式価格は確認済み。買取価格の観測がまだ無い（取得元の承認待ち）", "official_reference": ref,
                                         "best_buyback": None, "net_estimated": None, "independent_sources": 0, "tier_if_purchasable": "none",
-                                        "purchasable_now": None, "executable": False, "registered_in_master": False, "buybacks": {},
-                                        "buybacks_suppressed": []})
-    merged = pd.merge_state((state or {}).get("candidates") or {}, found, now)
-    merged["report"] = {**report, "known_skipped": found["known_skipped"], "stale_skipped": found["stale_skipped"]}
+                                        "purchasable_now": None, "executable": False, "registered_in_master": False, "buybacks": {}})
+    merged = pd.merge_state((state or {}).get("candidates") or {}, found, now, refs=refs, costs_total=total, storable=storable, allowed=allowed)
+    merged["report"] = {**report, "known_skipped": found["known_skipped"], "stale_skipped": found["stale_skipped"], "suppressed_rows": found["suppressed_rows"]}
     return merged
 
 

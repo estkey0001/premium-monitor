@@ -81,6 +81,10 @@ def run(now: datetime, *, acquisition_rows: list, fetch=None, catalog: dict | No
     iv = wp.intervals(recs)
     out = {"generated_at": now.isoformat(timespec="seconds"), "data_kind": "real_existing_data", "flags": analysis["flags"],
            "plan": wp.plan(recs), "notification_candidates": [], "notify": False, "delivered": False, "dropped_executable": []}
+    if market_candidates:                                       # 前回保存した候補は、今の許可で作り直してから使う（失効した取得元の価格・派生値を出力に残さない）
+        from src.market import product_discovery as pdisc
+        market_candidates, _info = pdisc.sanitize_saved(market_candidates, {}, None, storable=lambda sid: bool(pg.can_store(ledger, sid, now)),
+                                                        allowed=lambda sid: bool(pg.can_use_internally(ledger, sid, now)))
     mc = (market_candidates or {}).get("candidates") or []
     out["market_candidates"] = [{k: c.get(k) for k in ("name", "status", "status_reason", "best_buyback", "net_estimated", "independent_sources")} for c in mc]
     # 新しく発見した商品（商品マスター未登録）の監視計画: 状態から取得の区分と間隔を決める。購入側の店舗はまだ無いので、価格・在庫の確認は

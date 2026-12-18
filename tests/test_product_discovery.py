@@ -72,8 +72,9 @@ def test_台帳が許可しなければ取得せず_公式価格だけの候補�
 def test_保存の許可が無い取得元の価格は残さない(tmp_path):
     root = make_root(tmp_path)
     res = dp.run(NOW, root=root, ledger=_ledger(storage_allowed=False), fetch=lambda u: (HTML, ""))
-    e = next(c for c in res["candidates"] if c["name"] == "iPhone 17e 256GB")
-    assert e["buybacks"] == {} and e["buybacks_suppressed"] == [br.SOURCE_ID]
+    dumped = json.dumps(res, ensure_ascii=False)
+    assert all(c["buybacks"] == {} and c["best_buyback"] is None and c["net_estimated"] is None for c in res["candidates"])   # 保存できない取得元の価格・派生値は残さない
+    assert "138000" not in dumped and "140000" not in dumped and "200000" not in dumped and res["report"]["suppressed_rows"] >= 4
 
 
 def test_候補は消さず_同じ価格なら観測時刻を進めず_first_seenを保つ(tmp_path):
@@ -86,14 +87,15 @@ def test_候補は消さず_同じ価格なら観測時刻を進めず_first_see
     assert e2["first_seen_at"] == e1["first_seen_at"] and e2["last_seen_at"] != e1["last_seen_at"]
     assert e2["buybacks"][br.SOURCE_ID]["checked_at"] == e1["buybacks"][br.SOURCE_ID]["checked_at"]    # 価格が同じなら取得時刻を進めない
     r3 = dp.run(later, root=root, ledger={"schema": "publication_ledger/1", "sources": []}, fetch=lambda u: (HTML, ""), state={"candidates": r2})
-    assert {c["name"] for c in r3["candidates"]} >= {c["name"] for c in r2["candidates"]}               # 取得できなくなっても候補は消えない
+    assert {c["key"] for c in r3["candidates"]} >= {c["key"] for c in r2["candidates"]}                 # 取得できなくなっても候補は消えない
+    assert all(c["buybacks"] == {} and c["best_buyback"] is None and c["net_estimated"] is None for c in r3["candidates"])   # ただし、許可が失効した取得元の価格・派生値は残さない
 
 
 def test_期限切れ_未来_価格なし_識別できない行は候補にしない():
     idx, refs = pd.master_index([]), {}
     mk = lambda **k: {"kind": "buyback_list", "source_id": "s", "name": "X 256GB MHRN4J/A", "price": 1000, "url": "https://s/x", "observed_at": NOW.isoformat(), **k}  # noqa: E731
     items = [mk(), mk(observed_at=(NOW - timedelta(hours=30)).isoformat()), mk(observed_at=(NOW + timedelta(hours=2)).isoformat()), mk(price=0), mk(name="名前だけ")]
-    out = pd.discover(items, idx, refs, NOW, costs_total=1800, storable=lambda s: True)
+    out = pd.discover(items, idx, refs, NOW, costs_total=1800, storable=lambda s: True, allowed=lambda s: True)
     assert len(out["candidates"]) == 1 and out["stale_skipped"] == 4
 
 
@@ -101,5 +103,5 @@ def test_発表の発見は価格なしの発表のみ_購入先や利益を推�
     from src.discovery.engine import models as m
     lead = m.Lead(lead_id="ld1", url="https://blog.ja.playstation.com/2026/12/01/x/", host="blog.ja.playstation.com", found_by="rss",
                   first_seen_at=NOW.isoformat(), last_seen_on="2026-12-17", source_url="https://blog.ja.playstation.com/feed/", decision_reason="new_url")
-    out = pd.discover(pd.from_leads([lead]), pd.master_index([]), {}, NOW, costs_total=1800, storable=lambda s: True)
+    out = pd.discover(pd.from_leads([lead]), pd.master_index([]), {}, NOW, costs_total=1800, storable=lambda s: True, allowed=lambda s: True)
     assert out["candidates"] == [] and out["announcements"][0]["status"].startswith("発表のみ")

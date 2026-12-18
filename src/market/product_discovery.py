@@ -18,6 +18,8 @@ from __future__ import annotations
 import re
 from datetime import datetime, timedelta
 
+from src.collectors import buyback_rudeya_items as rudeya
+from src.market import condition as cnd
 from src.market import profit_classes as pc
 from src.market import reverse_lookup as rl
 
@@ -88,15 +90,21 @@ def official_refs(candidates_yaml: dict) -> dict:
     return out
 
 
-def discover(items: list, idx: dict, refs: dict, now: datetime, *, storable, costs_total=None,
+def discover(items: list, idx: dict, refs: dict, now: datetime, *, storable, allowed, costs_total=None,
              max_age_hours: float = MAX_AGE_HOURS) -> dict:
-    """発見の素材 → 未登録の候補。{candidates, announcements, known_skipped, stale_skipped}。"""
+    """発見の素材 → 未登録の候補。{candidates, announcements, known_skipped, stale_skipped, suppressed_rows}。
+    **内部で使え、かつ保存してよい取得元の行だけ**から候補・買取価格・利益・評価を作る（保存できない取得元の価格や、そこから逆算できる派生値は、
+    候補にも、最高買取価格・見積利益・区分にも残さない。名前も候補にしない）。"""
     cands: dict = {}
-    anns, known, stale = [], 0, 0
+    anns, known, stale, suppressed = [], 0, 0, 0
     for it in items:
         if it.get("kind") == "announcement":
             anns.append({"url": it["url"], "source": it.get("source_id"), "first_seen_at": it.get("observed_at"), "reason": it.get("reason"),
                          "status": "発表のみ（商品名・価格は未抽出。人が確認）"})
+            continue
+        sid0 = it.get("source_id", "")
+        if not (allowed(sid0) and storable(sid0)):
+            suppressed += 1                                # 許可の無い取得元の行は、候補・価格・名前のどれにも使わない（件数だけ数える）
             continue
         if is_known(it, idx):
             known += 1
@@ -119,44 +127,82 @@ def discover(items: list, idx: dict, refs: dict, now: datetime, *, storable, cos
         # 取得元ごとに保持。同じ取得元の複数行（色違い）は最も低い価格（保守的）
         if sid not in c["buybacks"] or b["price"] < c["buybacks"][sid]["price"]:
             c["buybacks"][sid] = b
-    out = [_finish(c, refs, costs_total, storable) for c in cands.values()]
+    out = [_finish(c, refs, costs_total) for c in cands.values()]
     out.sort(key=lambda c: (-(c["net_estimated"] if c["net_estimated"] is not None else -10 ** 9), c["key"]))
-    return {"candidates": out, "announcements": anns, "known_skipped": known, "stale_skipped": stale}
+    return {"candidates": out, "announcements": anns, "known_skipped": known, "stale_skipped": stale, "suppressed_rows": suppressed}
 
 
-def _finish(c: dict, refs: dict, costs_total, storable) -> dict:
-    new_like = {s: b for s, b in c["buybacks"].items() if str(b["condition"]).startswith(("new", "未開封"))}
+def _operators(buybacks: dict) -> set:
+    """根拠の強い買取の運営会社（取得元の数ではなく運営会社で数える。運営会社が不明な取得元は数えない）。"""
+    out = set()
+    for sid, b in buybacks.items():
+        st = rudeya.STORE_MASTER.get(sid)
+        if st and b.get("evidence") in ("item", "list_row_unique"):
+            out.add(st["operator"])
+    return out
+
+
+def _finish(c: dict, refs: dict, costs_total) -> dict:
+    """候補の集計。c["buybacks"] は、すでに保存してよい取得元の行だけ（discover / sanitize が保証する）。"""
+    new_like = {s: b for s, b in c["buybacks"].items() if cnd.is_buyback_target(b["condition"])}         # 新品未開封と確認できた買取だけ
     best = max(new_like.values(), key=lambda b: b["price"]) if new_like else None
     ref = refs.get(c["line_key"])
     net = (best["price"] - ref["price"] - costs_total) if (best and ref and costs_total is not None) else None
-    strong = {s for s, b in new_like.items() if b["evidence"] in ("item", "list_row_unique")}
+    ops = _operators(new_like)
     if ref is None:
         status, reason = "参考", "公式価格が未確認（利益を計算しない）"
     elif best is None:
-        status, reason = "参考", "新品系の買取価格が未確認"
+        status, reason = "参考", "新品未開封の買取価格が未確認"
     elif net is not None and net < 0:
         status, reason = "除外", "赤字"
     elif net is not None and net >= 5000:
         status, reason = "監視候補", "利益見込みあり。購入可否・在庫・購入条件は未確認（実行可能ではない）"
     else:
         status, reason = "参考", "利益が基準未満"
-    rec = {"key": c["key"], "line_key": c["line_key"], "name": c["name"], "model_numbers": sorted(c["model_numbers"]), "status": status, "status_reason": reason,
-           "official_reference": ref, "best_buyback": best["price"] if best else None, "net_estimated": net,
-           "independent_sources": len(strong), "tier_if_purchasable": rl_tier(net),
-           "purchasable_now": None, "executable": False, "registered_in_master": False}
-    # 保存してよい取得元の価格だけを残す（台帳の can_store）。許可の無い取得元は価格・URL を落とす
-    rec["buybacks"] = {s: b for s, b in c["buybacks"].items() if storable(s)}
-    rec["buybacks_suppressed"] = [s for s in c["buybacks"] if not storable(s)]
-    return rec
+    return {"key": c["key"], "line_key": c["line_key"], "name": c["name"], "model_numbers": sorted(c["model_numbers"]), "status": status, "status_reason": reason,
+            "official_reference": ref, "best_buyback": best["price"] if best else None, "net_estimated": net,
+            "independent_sources": len(ops), "tier_if_purchasable": rl_tier(net),
+            "purchasable_now": None, "executable": False, "registered_in_master": False, "buybacks": dict(c["buybacks"])}
+
+
+def sanitize_saved(prev: dict, refs: dict, costs_total, *, storable, allowed) -> tuple[dict, dict]:
+    """前回保存した候補を、今の許可で作り直す。保存してよくなくなった取得元の価格・URL・派生値（最高買取価格・見積利益・区分・上限）は、
+    残さない。(作り直した前回の保存内容, {removed_sources, candidates_rewritten})。台帳が無い・取得元が未登録なら、すべて許可なしとして扱う。"""
+    out = {**(prev or {}), "candidates": []}
+    removed, rewritten = 0, 0
+    for c in (prev or {}).get("candidates", []):
+        if not isinstance(c.get("buybacks"), dict):      # 市場パイプライン（market_pipeline）の形式: 作る時点で、保存してよい取得元の行だけから計算している
+            out["candidates"].append(c)
+            continue
+        keep = {s: b for s, b in c["buybacks"].items() if allowed(s) and storable(s)}
+        if len(keep) == len(c["buybacks"]):
+            out["candidates"].append(c)
+            continue
+        rewritten += 1
+        removed += len(c.get("buybacks") or {}) - len(keep)
+        base = {"key": c["key"], "line_key": c.get("line_key", ""), "name": c.get("name", ""), "model_numbers": set(c.get("model_numbers") or []), "buybacks": keep}
+        if not keep:
+            base["name"] = (refs.get(c.get("line_key", "")) or {}).get("name") or "（保存許可の失効のため非表示）"      # 名前も保存できない取得元由来かもしれない
+            base["model_numbers"] = set()
+        rec = _finish(base, refs, costs_total)
+        for k in ("first_seen_at", "last_seen_at"):
+            if c.get(k):
+                rec[k] = c[k]
+        if not keep:
+            rec["status_reason"] = "保存許可の失効のため、価格と派生値を保持しない（" + rec["status_reason"] + "）"
+        out["candidates"].append(rec)
+    return out, {"removed_rows": removed, "candidates_rewritten": rewritten}
 
 
 def rl_tier(net) -> str:
     return rl.tier_for(net)
 
 
-def merge_state(prev: dict, found: dict, now: datetime) -> dict:
-    """前回の候補に今回の発見を足す。候補は消さない。first_seen を保ち、価格が同じなら checked_at を進めない。"""
+def merge_state(prev: dict, found: dict, now: datetime, *, refs: dict, costs_total, storable, allowed) -> dict:
+    """前回の候補に今回の発見を足す。候補は消さない。first_seen を保ち、価格が同じなら checked_at を進めない。
+    前回の保存内容は、先に今の許可で作り直す（保存してよくなくなった取得元の価格・派生値を引き継がない）。"""
     stamp = now.isoformat(timespec="seconds")
+    prev, _info = sanitize_saved(prev, refs, costs_total, storable=storable, allowed=allowed)
     cands = {c["key"]: c for c in (prev or {}).get("candidates", [])}
     for c in found["candidates"]:
         old = cands.get(c["key"])

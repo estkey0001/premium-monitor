@@ -15,6 +15,7 @@ import argparse
 import json
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,13 +79,26 @@ def main(argv=None) -> int:
     ap.add_argument("--samples")
     ap.add_argument("--manual-csv")
     ap.add_argument("--out", default=str(ROOT / ".private" / "discovery" / "market_pipeline.json"))
+    ap.add_argument("--now", help="現在時刻（ISO・時刻つき）。--samples のときだけ（オフライン）")
+    ap.add_argument("--ledger-file", help="公開許可台帳のファイル。--samples のときだけ（オフライン）")
+    ap.add_argument("--root", help="商品マスターと仕入れ可否の台帳を読む場所。--samples のときだけ（オフライン）")
     a = ap.parse_args(argv)
+    if not a.samples and (a.now or a.ledger_file or a.root):
+        ap.error("--now / --ledger-file / --root は --samples のときだけ使える（実運用の入口では差し替えない）")
     from src.market import permissions as perm
     from src.market import publication_guard as pg
     now = now_jst()
+    root = ROOT
+    if a.now:
+        now = datetime.fromisoformat(a.now)
+        if now.tzinfo is None:
+            ap.error("--now は時刻つき（タイムゾーンつき）で指定する")
+    if a.root:
+        root = Path(a.root)
     # 本番の入口: 許可は台帳だけで決める（テスト用の許可設定は使えない。台帳に無い取得元の信号・観測は使わない）
-    permissions = perm.Permissions.from_ledger(pg.load_ledger(), now, perm.load_registry(ROOT))
-    res = run(now, samples=Path(a.samples) if a.samples else None, manual_csv=Path(a.manual_csv) if a.manual_csv else None, permissions=permissions)
+    ledger = pg.load_ledger(Path(a.ledger_file)) if a.ledger_file else pg.load_ledger()
+    permissions = perm.Permissions.from_ledger(ledger, now, perm.load_registry(root))
+    res = run(now, samples=Path(a.samples) if a.samples else None, manual_csv=Path(a.manual_csv) if a.manual_csv else None, permissions=permissions, root=root)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, ensure_ascii=False, indent=1, default=str), encoding="utf-8")

@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,8 +93,21 @@ def run(now: datetime, *, acquisition_rows: list, fetch=None, catalog: dict | No
     out["market_plan"] = [{"name": c.get("name"), "status": c.get("status"), "class": mkt_cls.get(c.get("status"), wp.PAUSED),
                            "interval_min": wp.INTERVAL_MIN[mkt_cls.get(c.get("status"), wp.PAUSED)], "registered_in_master": bool(c.get("registered_in_master")),
                            "stage": "plan_only_until_registered"} for c in mc]
-    discovered = [{"kind": "new_candidate", "name": c["name"], "net_estimated": c.get("net_estimated"), "notify": False, "delivered": False}
+    discovered = [{"kind": "new_candidate", "name": c["name"], "net_estimated": c.get("net_estimated"), "notify": False, "delivered": False,
+                   "registration": "正式登録待ち（商品マスター未登録。人が確認して登録するまで、購入側の監視・実行可能にはならない）"}
                   for c in mc if c.get("status") == "監視候補"]
+    sent = (state or {}).get("candidates_generated") or {}
+    sigs = lambda e: f"market|{e['name']}|{e.get('net_estimated')}"          # noqa: E731
+    if not plan_only and state is not None:                                    # 重複除外: 同じ内容は 12 時間は再び生成しない。生成した記録だけ残す（配信はしない）
+        import src.market.stock_probe as _sp
+        fresh_d = []
+        for e in discovered:
+            last = _sp._dt((sent.get(sigs(e)) or {}).get("generated_at") if isinstance(sent.get(sigs(e)), dict) else sent.get(sigs(e)))
+            if last is None or now - last >= timedelta(hours=_sp.DEDUPE_COOLDOWN_H):
+                fresh_d.append(e)
+                sent[sigs(e)] = {"generated_at": now.isoformat(timespec="seconds"), "store_id": ""}
+        discovered = fresh_d
+        state["candidates_generated"] = sent
     if plan_only or fetch is None or not catalog:
         out["executable"], out["dropped_executable"] = _executable(recs, None, now)                  # 軽量確認なし: 購入側の集計の鮮度だけで判定
         out["probe"] = None
@@ -125,6 +138,21 @@ def run(now: datetime, *, acquisition_rows: list, fetch=None, catalog: dict | No
     out["_state"] = res["_state"]
     out["_history"] = hist
     return out
+
+
+def _load_market_candidates(d: Path) -> dict | None:
+    """新商品の候補の入力（2 つの出力を 1 つにまとめる）。market_pipeline.json（discover_market。許可・商品照合・状態・組み合わせの安全な判定）と、
+    product_candidates_market.json（discover_products。承認された取得元の発見）。同じ名前は market_pipeline 側を優先する（古い経路の判定で迂回させない）。"""
+    cands: dict = {}
+    for fname in ("product_candidates_market.json", "market_pipeline.json"):          # 後から読む market_pipeline が上書きする
+        try:
+            data = json.loads((d / fname).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for c in data.get("candidates") or []:
+            if isinstance(c, dict) and c.get("name"):
+                cands[c["name"]] = {**c, "origin": fname}
+    return {"candidates": list(cands.values())} if cands else None
 
 
 def main(argv=None, *, fetch=None, now=None, ledger="load", root: Path = ROOT) -> int:
@@ -167,10 +195,7 @@ def main(argv=None, *, fetch=None, now=None, ledger="load", root: Path = ROOT) -
     ledger = pg.load_ledger() if ledger == "load" else ledger
     cat_path = Path(a.catalog) if a.catalog else root / "config" / "retail_store_catalog.yaml"
     catalog = yaml.safe_load(cat_path.read_text(encoding="utf-8")) or {}
-    try:
-        mkt = json.loads((sd / "discovery" / "product_candidates_market.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        mkt = None
+    mkt = _load_market_candidates(sd / "discovery")
     state_path, hist_path = sd / "stock_probe_state.json", sd / "stock_history.json"
     state, load_info = spst.load(state_path)                      # 前回の状態（失効・破損は安全に初期化して理由を出す）
     history = sh.load(hist_path)
@@ -182,6 +207,8 @@ def main(argv=None, *, fetch=None, now=None, ledger="load", root: Path = ROOT) -
               state=state, history=history, plan_only=a.plan, root=root, clock=now_jst if (fetch and not a.fixture_dir) else None,
               acquire=acquire, sleep=sleep, offline=offline, load_info=load_info)
     new_state, new_hist = res.pop("_state", None), res.pop("_history", None)
+    if new_state is None and not a.plan:                          # 取得しなかった実行でも、通知候補を生成した記録（重複除外）は次回へ残す
+        new_state, new_hist = state, history
     if new_state is not None:                                      # ⑩ 次回の状態を保存（取得しない --plan では前回の状態を書き換えない）
         spst.save(state_path, new_state)
         sh.save(hist_path, new_hist)

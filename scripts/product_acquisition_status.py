@@ -272,7 +272,7 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
         })
     return {"generated_at": now.isoformat(), "fresh_hours": fresh_hours, "rows": rows, "summary": summarize(rows, now),
             "purchase_candidates": candidates, "candidates_delivered": False,
-            "tcg": tcg_summary(now, ledger=ledger if storage_only else None), "sources": {"observations": npo.get("generated_at"), "diagnostics": diag.get("generated_at")}}
+            "tcg": tcg_summary(now, ledger=ledger, storage_only=storage_only), "sources": {"observations": npo.get("generated_at"), "diagnostics": diag.get("generated_at")}}
 
 
 def summarize(rows: list, now: datetime) -> dict:
@@ -289,18 +289,31 @@ def summarize(rows: list, now: datetime) -> dict:
     return out
 
 
-def tcg_summary(now: datetime, ledger=None) -> dict:
-    """TCG の集計。買取は店ごとの行（exports/tcg/buyback.json）。購入側は公式の定価・抽選・販売店 BOX 価格。"""
+def _tcg_row_permitted(r: dict, ledger, now: datetime, storage_only: bool) -> bool:
+    """TCG の行（買取・販売店 BOX）を、台帳に照らして採用してよいか。取得元が識別でき、取得と内部利用の許可が有効なこと（保存用はさらに保存の許可）。
+    台帳が無い・読めない・壊れている・形式不正（None を含む）は、すべて拒否（許可確認を省略する経路は無い）。取得元が不明な行も拒否。"""
+    from src.market import publication_guard as pg
+    sid = str(r.get("source_id") or r.get("store_id") or r.get("shop") or r.get("store") or "")
+    if not sid or not isinstance(ledger, dict):
+        return False
+    try:
+        return bool(pg.can_fetch(ledger, sid, now) and pg.can_use_internally(ledger, sid, now) and (not storage_only or pg.can_store(ledger, sid, now)))
+    except Exception:
+        return False
+
+
+def tcg_summary(now: datetime, ledger="load", storage_only: bool = False) -> dict:
+    """TCG の集計。買取は店ごとの行（exports/tcg/buyback.json）。購入側は公式の定価・抽選・販売店 BOX 価格。
+    取得データ由来の件数（買取・BOX・店舗）は、必ず台帳の許可を確かめた行だけから数える（ledger は既定で読み込む。None・不正は全拒否。省略の経路は無い）。
+    商品マスター由来の件数（monitored_products など）は取得データとは別の項目（count_basis）で区別する。"""
+    from src.market import publication_guard as pg
+    ledger = pg.load_ledger() if ledger == "load" else ledger
     bb = _load("exports/tcg/buyback.json")
     msrp = _load("exports/tcg/msrp.json")
     ver = _load("data/tcg_verified_products.json")
-    rows = [r for r in bb.get("rows") or [] if isinstance(r, dict)]
-    if ledger is not None:        # 保存用: 取得元が識別でき、内部利用・保存とも許可されている行だけ
-        from src.market import publication_guard as _pg
-        def _ok(r) -> bool:
-            sid = str(r.get("source_id") or r.get("shop") or "")
-            return bool(sid) and bool(_pg.can_use_internally(ledger, sid, now)) and bool(_pg.can_store(ledger, sid, now))
-        rows = [r for r in rows if _ok(r)]
+    all_rows = [r for r in bb.get("rows") or [] if isinstance(r, dict)]
+    rows = [r for r in all_rows if _tcg_row_permitted(r, ledger, now, storage_only)]
+    excluded_rows = len(all_rows) - len(rows)
     by_prod = defaultdict(list)
     for r in rows:
         by_prod[r.get("product_id") or r.get("jan") or r.get("raw_product_name")].append(r)
@@ -311,6 +324,8 @@ def tcg_summary(now: datetime, ledger=None) -> dict:
     executable = [k for k, v in price_ok.items() if any(r.get("executable") for r in v)]
     multi = [k for k, v in price_ok.items() if len({r.get("shop") for r in v}) >= 2]
     retailer = (_load("exports/tcg/retailer_box.json") or {})
+    box_all = [r for r in (retailer.get("rows") or retailer.get("items") or []) if isinstance(r, dict)]
+    box_rows = [r for r in box_all if _tcg_row_permitted(r, ledger, now, storage_only)]
     products = []
     for k, v in price_ok.items():
         shops = {r.get("shop") for r in v}
@@ -338,8 +353,13 @@ def tcg_summary(now: datetime, ledger=None) -> dict:
         "purchasable_price_and_stock_products": 0,
         "purchasable_note": "TCG には在庫の確認つきの販売価格の取得元が無い（抽選・予約の受付と公式定価のみ）。"
                             "BOX 実売価格の台帳は手動記録で、在庫の確認ではない",
-        "retailer_box_records": len(retailer.get("rows") or retailer.get("items") or []),
-        "shops": {k: v.get("state") for k, v in (bb.get("shops") or {}).items()},
+        "retailer_box_records": len(box_rows),
+        "shops": {k: v.get("state") for k, v in (bb.get("shops") or {}).items()
+                  if isinstance(v, dict) and _tcg_row_permitted({"shop": k}, ledger, now, storage_only)},
+        "excluded_unpermitted": {"buyback_rows": excluded_rows, "retailer_box_rows": len(box_all) - len(box_rows)},      # 件数だけ（価格・店名は出さない）
+        "count_basis": {"master_derived": ["monitored_products", "official_msrp_verified"],
+                        "data_derived_permitted_only": ["products", "buyback_products_with_price", "fresh_24h_buyback_products", "executable_buyback_products",
+                                                        "multi_shop_buyback_products", "multi_independent_source_products", "retailer_box_records", "shops"]},
         "net_profit_computable_products": 0,
         "net_profit_note": "TCG は購入できる価格と在庫の確認が無いため、純利益を確定しない",
     }

@@ -15,6 +15,7 @@ from tests.test_internal_monitor import _ledger2, make_root, sell_of  # noqa: E4
 
 JST = timezone(timedelta(hours=9))
 NOW = datetime(2026, 12, 17, 12, 0, tzinfo=JST)
+OFF_URL = "https://maker.example/p/hot"
 
 
 def unstorable(sid="src_kaitori_a", **flags):
@@ -266,12 +267,12 @@ def test_複数取得元の混在_保存可能な取得元だけの値が保存�
     assert view["current_buyback"] == 171717 and "130000" not in json.dumps(view)                   # 保存用ビューには、保存禁止の A の価格は混ざらない
 
 
-def test_公式定価の履歴の例外は_第三者の販売価格には広げない(tmp_path):
+def test_公式定価の履歴の例外は_第三者の販売価格には広げない(tmp_path, off_reg):
     root = _root_with_retail(tmp_path)
     p = root / "exports" / "price_history" / "latest.json"
     d = json.loads(p.read_text())
     days = [(NOW.date() - timedelta(days=k)).isoformat() for k in range(0, 5)]
-    d["series"]["hot|retail|メーカー公式/定価"] = {"product_id": "hot", "kind": "retail", "source": "メーカー公式/定価", "points": [{"at": a, "price": 100000, "url": "https://maker.example/p"} for a in days]}
+    d["series"]["hot|retail|メーカー公式/定価"] = {"product_id": "hot", "kind": "retail", "source": "メーカー公式/定価", "points": [{"at": a, "price": 100000, "url": OFF_URL} for a in days]}
     d["series"] = {k: d["series"][k] for k in sorted(d["series"], key=lambda k: "店X" in k)}      # 店X を最後に（許可されていれば上書きされる順）
     p.write_text(json.dumps(d))
     r = next(x for x in rle.run(root, NOW, [], ledger=_led(**{BUY: {"internal_use_allowed": False}}))["products"] if x["product_id"] == "hot")
@@ -398,8 +399,14 @@ def test_product_acquisition_status_保存用の再生成_保存禁止と識別�
     assert 80111 in {r["buy"].get("price") for r in internal if r.get("buy")} or True                # 内部では従来どおり（非 retail_store は許可を見ない）
 
 
+@pytest.fixture
+def off_reg(monkeypatch):
+    """公式商品レジストリに、合成商品 hot の公式 URL を登録する（公式価格の根拠は、レジストリの登録内容だけ）。"""
+    from src.market import official_registry as o
+    monkeypatch.setitem(o.VERIFIED_URLS, "hot", {"source": "src_maker", "url": OFF_URL, "link_type": "item", "price": 100000, "conf": "high", "checked_on": "2026-12-01", "price_kind": "official_direct"})
+
+
 # ---- メーカー公式価格の履歴: 点ごとの根拠（観測日時・公式 URL）が要る。価格が商品マスターと同じことは根拠にしない ----
-OFF_URL = "https://maker.example/p/hot"
 
 
 def _official_root(tmp_path, points, *, master_price=100000, source_name="メーカー公式/定価", pid_series="hot"):
@@ -423,21 +430,21 @@ def _official(root, led=None):
     return next(r for r in res["products"] if r["product_id"] == "hot"), res
 
 
-def test_公式価格の履歴_根拠のある点だけを採用する(tmp_path):
+def test_公式価格の履歴_根拠のある点だけを採用する(tmp_path, off_reg):
     pts = [{"at": a, "price": 100000, "url": OFF_URL} for a in _days(4, 3, 2, 1, 0)]
     r, _ = _official(_official_root(tmp_path, pts))
     assert r["official_current"] == 100000 and r["official_basis"] == "official_history"
 
 
-def test_最新価格だけ商品マスターと一致_過去の点は根拠が無いので採用しない(tmp_path):
-    pts = [{"at": a, "price": 90000} for a in _days(40, 30, 20)] + [{"at": _days(0)[0], "price": 100000, "url": OFF_URL}]      # 過去は URL なし・価格も不一致
+def test_最新価格だけ商品マスターと一致_過去の点は根拠が無いので採用しない(tmp_path, off_reg):
+    pts = [{"at": a, "price": 90000} for a in _days(40, 30, 20)] + [{"at": _days(1)[0], "price": 100000, "url": OFF_URL}]      # 過去は URL なし・価格も不一致
     r, res = _official(_official_root(tmp_path, pts))
     assert r["official_current"] == 100000
     hist = r["per_source"] if "per_source" in r else {}
     assert res["permission_excluded"].get("official_point_unverified") == 3                          # 根拠の無い 3 点は使っていない（価格は出さない）
 
 
-def test_表示名だけの偽装_根拠の無い履歴は公式価格として使わず_現在の定価も過去の価格に使わない(tmp_path):
+def test_表示名だけの偽装_根拠の無い履歴は公式価格として使わず_現在の定価も過去の価格に使わない(tmp_path, off_reg):
     pts = [{"at": a, "price": 100000} for a in _days(40, 30, 20, 10, 0)]                              # 表示名は公式・価格は商品マスターと同額・根拠なし
     r, res = _official(_official_root(tmp_path, pts))
     assert r["official_basis"] == "config_msrp" and r["official_current"] is None                  # 履歴としては採用しない（設定値は別の根拠）
@@ -457,7 +464,7 @@ def test_同額の別商品の履歴は使わない(tmp_path):
     assert r["official_basis"] == "config_msrp"
 
 
-def test_価格改定前後_根拠のある点は商品マスターと異なっても採用する(tmp_path):
+def test_価格改定前後_根拠のある点は商品マスターと異なっても採用する(tmp_path, off_reg):
     pts = [{"at": a, "price": 100000, "url": OFF_URL} for a in _days(60, 50, 40)] + [{"at": a, "price": 110000, "url": OFF_URL} for a in _days(2, 1, 0)]
     r, _ = _official(_official_root(tmp_path, pts, master_price=110000))
     assert r["official_current"] == 110000 and r["official_basis"] == "official_history"
@@ -470,11 +477,14 @@ def test_商品マスターの当時の履歴が無く_根拠の無い履歴だ�
     assert r["any_over_list_90d"] is False                                                          # 現在の定価（120000）を過去に遡って比べた「実績」は作らない
 
 
-def test_price_history_公式定価の点に根拠のURLを添える_URLの無い観測には添えない():
+def test_price_history_公式定価の点に添える根拠URLは_レジストリに登録された公式URLを正規化したものだけ():
     from src.market import price_history as ph
-    base = {"product_id": "x", "price_role": "official", "canonical_price_type": "RETAIL", "freshness_basis": "verified", "source_name": "メーカー公式/定価",
-            "price": 100000, "observed_at": "2026-12-10", "rejection_reason": ""}
-    h = ph.merge(None, [{**base, "item_url": "https://maker.example/p"}], now=NOW)
-    assert list(h["series"].values())[0]["points"][0]["url"] == "https://maker.example/p"
-    h2 = ph.merge(None, [{**base, "observed_at": "2026-12-11"}], now=NOW)
-    assert "url" not in list(h2["series"].values())[0]["points"][0]
+    base = {"product_id": "prod_iphone17_256", "price_role": "official", "canonical_price_type": "RETAIL", "freshness_basis": "verified", "source_name": "メーカー公式/定価",
+            "price": 159800, "observed_at": "2026-12-10", "rejection_reason": ""}
+    good = "https://www.apple.com/jp/shop/buy-iphone/iphone-17"
+    pts = lambda h: list(h["series"].values())[0]["points"][0]   # noqa: E731
+    assert pts(ph.merge(None, [{**base, "item_url": good + "?utm_source=x#top"}], now=NOW))["url"] == good        # 不要なクエリ・フラグメントを除去
+    for i, bad in enumerate(["https://example.invalid/other-product", "https://www.apple.com/", good + "?access_token=ABC", "https://u:p@www.apple.com/jp/shop/buy-iphone/iphone-17",
+                             "http://www.apple.com/jp/shop/buy-iphone/iphone-17"]):
+        h = ph.merge(None, [{**base, "observed_at": f"2026-12-1{i}", "item_url": bad}], now=NOW)
+        assert "url" not in pts(h) and "ABC" not in json.dumps(h)                                                  # 保存しない（秘密らしい値は JSON のどこにも残らない）

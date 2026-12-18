@@ -40,18 +40,12 @@ def _name_to_id(npo: list) -> dict:
     return {n: next(iter(ids)) for n, ids in m.items() if len(ids) == 1}
 
 
-def _official_point_ok(pt, ledger) -> bool:
-    """公式定価の履歴の 1 点を、公式価格として採用してよいか。観測日時・価格・公式 URL（https）があり、URL が台帳に載る第三者の取得元のドメインでないこと。
-    商品マスターの定価と同額かどうかは根拠にしない（価格改定前の履歴・第三者の同額の価格・表示名だけの偽装を、公式として扱わないため）。"""
-    from urllib.parse import urlparse
-    if not isinstance(pt, dict) or not pt.get("at") or not isinstance(pt.get("price"), (int, float)) or isinstance(pt.get("price"), bool) or pt["price"] <= 0:
-        return False
-    u = str(pt.get("url") or "")
-    host = (urlparse(u).hostname or "").lower() if u.startswith("https://") else ""
-    if not host:
-        return False
-    third = {str(d).lower() for src in ((ledger or {}).get("sources") or []) if isinstance(src, dict) for d in (src.get("official_domains") or [])}
-    return not any(host == d or host.endswith("." + d) for d in third)
+def _official_point_ok(pt, product_id: str, product: dict, now: datetime) -> bool:
+    """公式定価の履歴 1 点を、公式価格として採用してよいか。公式商品レジストリの登録内容（公式ドメイン・商品ページ・メーカー・型番・JAN・容量・版・価格の種類）と
+    観測日時の正当性（未来・不正を拒否）を、src/market/official_evidence.py で確かめる。台帳の第三者ドメインの一覧には依存しない。
+    商品マスターの定価と同額かどうかは根拠にしない。レジストリに無い商品・根拠の無い履歴は不明として除外する（別商品の公式価格を代用しない・履歴は書き換えない）。"""
+    from src.market import official_evidence as oe
+    return oe.point_ok(pt, product_id, product, now)[0]
 
 
 def run(root: Path, now: datetime, acquisition_rows: list | None = None, ledger=None, storage_only: bool = False, storage_rows: list | None = None) -> dict:
@@ -127,7 +121,7 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None, ledger=
                     used_sids.add(sid_of(name=s.get("source")))
             elif s.get("kind") == "retail":
                 if s.get("source") in OFFICIAL_LIST_SOURCES:                    # 例外: 点ごとに根拠（観測日時・公式 URL）がある公式定価の履歴だけ。価格が商品マスターと同じことは根拠にしない
-                    retail = [x for x in (s.get("points") or []) if _official_point_ok(x, ledger)]
+                    retail = [x for x in (s.get("points") or []) if _official_point_ok(x, pid, p, now)]
                     excl["official_point_unverified"] += len(s.get("points") or []) - len(retail)
                 elif use_series(s.get("source")):                               # 購入側の履歴も、使った取得元として追跡する（保存許可の判定に含める）
                     retail = s.get("points") or []

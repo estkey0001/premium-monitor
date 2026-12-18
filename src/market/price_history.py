@@ -110,10 +110,11 @@ def merge(history: dict | None, observations: list | None, now: datetime | None 
         if any(_same_time(p["at"], at) for p in s["points"]):
             continue                                   # 同じ観測は足さない（書式が違っても同じ時刻なら同じ観測）
         point = {"at": at, "price": int(price)}
-        if kind == KIND_RETAIL:                        # 公式定価の点は、根拠の公式 URL を添える（無い点は、逆引きの公式価格の履歴として採用されない）
-            u = str(o.get("item_url") or o.get("source_url") or "")
-            if u.startswith("https://"):
-                point["url"] = u
+        if kind == KIND_RETAIL:                        # 公式定価の点は、公式商品レジストリに登録された公式 URL（正規化したもの）だけを根拠として添える。
+            from src.market import official_evidence as oe       # https というだけの URL・クエリ・認証情報・フラグメントは保存しない（公開リポジトリに入るため）
+            ok, _why, canon = oe.official_url_check(pid, str(o.get("item_url") or o.get("source_url") or ""))
+            if ok:
+                point["url"] = canon
         if kind == KIND_SOLD_MEDIAN:
             point.update({"samples": o.get("sample_count"), "period_start": o.get("sold_period_start") or "",
                           "period_end": o.get("sold_period_end") or ""})

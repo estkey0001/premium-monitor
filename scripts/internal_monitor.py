@@ -101,20 +101,26 @@ PRICE_FIELDS = ("current_buyback", "actual_buy_price", "net_estimated", "limits"
 
 
 def persistable(res: dict) -> dict:
-    """保存する出力。保存が許可されていない取得元の価格を使った実行可能・通知候補は、価格・利益・取得元を外す（内部の判定は変えない）。"""
+    """保存する出力。内部利用だけ許可（保存は不許可）の取得元を使った商品は、実行可能かどうかに関係なく、価格・利益などの派生値を外す。
+    計画と集計の旗は、保存を許可された入力だけから再生成した結果（res["storage_view"]）に置き換える（項目を消すだけでは、平均・最高値・件数・優先順位への影響が残るため）。"""
     import copy
     out = copy.deepcopy(res)
-    bad = {e["product_id"] for e in out.get("executable", []) if e.get("uses_unstorable")}
-    for key in ("executable", "notification_candidates"):
-        out[key] = [({k: v for k, v in e.items() if k not in PRICE_FIELDS} | {"redacted": "保存許可なし"}) if (e.get("product_id") in bad) else e for e in out.get(key, [])]
-    if bad:
-        out["plan"] = [{k: v for k, v in e.items() if k != "net_estimated"} if e.get("product_id") in bad else e for e in out.get("plan", [])]
-    out.pop("flags", None) if bad else None                                   # 集計の旗に価格由来の値が混ざりうるので、保存許可の無い取得元を使ったときは保存しない
+    view = out.pop("storage_view", None)
+    bad = set(out.pop("unstorable_ids", []) or []) | {e["product_id"] for e in out.get("executable", []) if e.get("uses_unstorable")}
+    redact = lambda e: ({k: v for k, v in e.items() if k not in PRICE_FIELDS} | {"redacted": "保存許可なし"}) if e.get("product_id") in bad else e      # noqa: E731
+    for key in ("executable", "notification_candidates", "dropped_executable"):
+        out[key] = [redact(e) for e in out.get(key, [])]
+    if view is not None:
+        out["plan"], out["flags"] = view["plan"], view["flags"]
+    elif bad:                                                                   # 再生成できない呼び出し（旧形式）は、安全側に倒して派生値を保存しない
+        out["plan"] = [{k: v for k, v in e.items() if k != "net_estimated"} for e in out.get("plan", [])]
+        out.pop("flags", None)
+    out["unstorable_redacted"] = sorted(bad)
     return out
 
 
 def _as_candidate(e: dict) -> dict:
-    return {"product_id": e["product_id"], "name": e["name"], "net_profit": e["net_estimated"],
+    return {"product_id": e["product_id"], "name": e["name"], "net_profit": e["net_estimated"], "uses_unstorable": bool(e.get("uses_unstorable")),
             "buy": {"price": e["actual_buy_price"], "source_url": e.get("buy_url") or "", "channel": e.get("buy_channel") or ""}, "kind": "executable"}
 
 
@@ -132,8 +138,11 @@ def run(now: datetime, *, acquisition_rows: list, fetch=None, catalog: dict | No
     analysis = rle.run(root, now, acquisition_rows, ledger=ledger)                                                   # ① 前回までの状態で優先順位を決める
     recs = analysis["products"]
     iv = wp.intervals(recs)
+    sview = rle.run(root, now, acquisition_rows, ledger=ledger, storage_only=True)           # 保存する出力の元: 保存を許可された入力だけから作り直す
     out = {"generated_at": now.isoformat(timespec="seconds"), "data_kind": "real_existing_data", "flags": analysis["flags"],
-           "plan": wp.plan(recs), "notification_candidates": [], "notify": False, "delivered": False, "dropped_executable": []}
+           "plan": wp.plan(recs), "notification_candidates": [], "notify": False, "delivered": False, "dropped_executable": [],
+           "storage_view": {"plan": wp.plan(sview["products"]), "flags": sview["flags"]},
+           "unstorable_ids": sorted(r["product_id"] for r in recs if r.get("uses_unstorable"))}
     if market_candidates:                                       # 前回保存した候補は、今の許可で作り直してから使う（失効した取得元の価格・派生値を出力に残さない）
         from src.market import product_discovery as pdisc
         market_candidates, _info = pdisc.sanitize_saved(market_candidates, {}, None, storable=lambda sid: bool(pg.can_store(ledger, sid, now)),

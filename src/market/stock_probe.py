@@ -90,6 +90,8 @@ def diff(prev: dict, cur: dict) -> list:
 
 def _signature(cand: dict) -> str:
     b = cand.get("buy") or {}
+    if cand.get("uses_unstorable"):                         # 保存を許可されていない取得元の価格に由来する値（利益額・買取価格）を、状態に残る文字列へ入れない
+        return f"{cand.get('product_id')}|{b.get('source_url') or b.get('url')}|unstorable"
     return f"{cand.get('product_id')}|{b.get('source_url') or b.get('url')}|{b.get('price')}|{cand.get('net_profit')}"
 
 

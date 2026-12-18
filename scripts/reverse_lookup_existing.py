@@ -40,8 +40,9 @@ def _name_to_id(npo: list) -> dict:
     return {n: next(iter(ids)) for n, ids in m.items() if len(ids) == 1}
 
 
-def run(root: Path, now: datetime, acquisition_rows: list | None = None, ledger=None) -> dict:
-    """ledger: 公開許可台帳（None = 台帳なし = すべて許可なし）。利用許可は台帳だけで決める。"""
+def run(root: Path, now: datetime, acquisition_rows: list | None = None, ledger=None, storage_only: bool = False) -> dict:
+    """ledger: 公開許可台帳（None = 台帳なし = すべて許可なし）。利用許可は台帳だけで決める。
+    storage_only=True: 保存を許可された取得元の入力だけから再生成する（保存する出力はこの結果から作る。内部利用だけ許可の取得元の価格は、計算にも集計にも入れない）。"""
     import yaml
 
     from src.market import profit_classes as pc
@@ -67,7 +68,7 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None, ledger=
         return str((obs or {}).get("source_id") or name_id.get(str(name if name is not None else (obs or {}).get("source_name")), "") or "")
 
     def allowed_id(sid: str) -> bool:
-        return bool(sid) and bool(pg.can_use_internally(ledger, sid, now))
+        return bool(sid) and bool(pg.can_use_internally(ledger, sid, now)) and (not storage_only or bool(pg.can_store(ledger, sid, now)))
 
     def permit(o):                                         # 現在の観測の利用許可: 台帳の取得元が取得・内部利用を許可しているときだけ
         return allowed_id(sid_of(obs=o))
@@ -96,8 +97,11 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None, ledger=
                     bb.setdefault(s.get("source"), []).extend(s.get("points") or [])
                     used_sids.add(sid_of(name=s.get("source")))
             elif s.get("kind") == "retail":
-                if s.get("source") in OFFICIAL_LIST_SOURCES or use_series(s.get("source")):
+                if s.get("source") in OFFICIAL_LIST_SOURCES:                    # 例外: メーカー公式の定価（商品マスターの定価と同じ情報。第三者の販売価格ではない）
                     retail = s.get("points") or []
+                elif use_series(s.get("source")):                               # 購入側の履歴も、使った取得元として追跡する（保存許可の判定に含める）
+                    retail = s.get("points") or []
+                    used_sids.add(sid_of(name=s.get("source")))
         cur, cur_obs = None, []
         for o in npo:                                          # 現在の買取の観測（新品系・鮮度あり）。履歴の無い取得元は現在の1点として足す
             if (o.get("product_id") == pid and o.get("canonical_price_type") == "BUYBACK_CASH" and o.get("is_fresh") is True

@@ -132,8 +132,8 @@ def _condition_registry() -> dict:
     return {c["channel_id"]: c for c in d.get("channels") or [] if isinstance(c, dict) and c.get("channel_id")}
 
 
-def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOURS) -> dict:
-    """集計を作る（読むだけ）。購入側・買取側とも、選んだ「1行」から価格・店・日時・URL を取る（pc 参照）。"""
+def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOURS, extra_stock=None, ledger="load") -> dict:
+    """集計を作る（読むだけ）。extra_stock は軽量確認（stock_probe）が今回取得した販売店の履歴の行（同じキーなら新しい確認時刻のものを使う。行に latest_attempt_at / latest_attempt_ok があれば、最新の取得の結果として使う）。ledger は公開許可台帳（既定は data/publication_ledger.json。テスト・オフライン再生では差し替える）。購入側・買取側とも、選んだ「1行」から価格・店・日時・URL を取る（pc 参照）。"""
     import yaml
     from src.market import normalized_prices as npx
     from src.market import official_shipping
@@ -150,16 +150,35 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
     # 販売店の観測は、使う時点でも許可（取得・内部利用・保存）を確かめる。許可が失効した取得元・台帳に無い取得元の履歴は、新しい判定に使わない
     # （既存の非公開の履歴ファイルは消さない。使わないだけ）
     from src.market import publication_guard as pg
-    ledger = pg.load_ledger()
+    ledger = pg.load_ledger() if ledger == "load" else ledger
     stock = [e for e in stock if e.get("source_type") != "retail_store" or pg.can_store(ledger, str(e.get("store_id") or ""), now)]
+    if extra_stock:
+        by_key = {e.get("key"): e for e in stock}
+        for e in extra_stock:
+            if not isinstance(e, dict) or (e.get("source_type") == "retail_store" and not pg.can_store(ledger, str(e.get("store_id") or ""), now)):
+                continue
+            old = by_key.get(e.get("key"))
+            if old is None or str(e.get("last_checked_at") or "") >= str(old.get("last_checked_at") or ""):
+                by_key[e.get("key")] = e
+        stock = list(by_key.values())
     camera_fail = _camera_failures()
     retail = {p["product_id"]: p for p in (diag.get("retail_prices") or {}).get("products") or [] if isinstance(p, dict)}
     cand = {c["product_id"]: c for c in diag.get("candidates") or [] if isinstance(c, dict)}
     act = {a["product_id"]: a for a in (diag.get("actionability") or {}).get("products") or [] if isinstance(a, dict)}
 
     from src.market import retail_observations as ro
+    probe_attempts = {e.get("key"): (e.get("latest_attempt_at"), e.get("latest_attempt_ok")) for e in extra_stock or []
+                      if isinstance(e, dict) and e.get("latest_attempt_at") and e.get("latest_attempt_ok") is not None}
     stock = ro.attach_latest_attempts(stock, [o for o in ro.load(ROOT / ".private" / "retail_observations" / "latest.json")
                                               if pg.can_store(ledger, str(o.get("store_id") or ""), now)])
+    # 軽量確認（stock_probe）の最新の取得の結果は、別の観測ファイルの結果より新しければそちらを使う（どちらが選ばれても、最新の失敗は残る）
+    merged = []
+    for r in stock:
+        pa = probe_attempts.get(r.get("key"))
+        if pa and (not r.get("latest_attempt_at") or str(pa[0]) > str(r["latest_attempt_at"])):
+            r = dict(r, latest_attempt_at=pa[0], latest_attempt_ok=bool(pa[1]))
+        merged.append(r)
+    stock = merged
     cond_registry = _condition_registry()
     rows, candidates = [], []
     for p in products:

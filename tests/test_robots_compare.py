@@ -236,7 +236,8 @@ def test_fetch_policy_429_retry_after_is_respected_and_not_retried_immediately(m
     chk = RobotsChecker()
     assert chk.is_allowed(URL) is False and chk.is_allowed(URL) is False and len(calls) == 1      # 即時の再試行をしない
     assert 100 <= chk.retry_after_seconds(URL) <= 120
-    assert RobotsChecker().retry_after_seconds(URL) is None
+    assert 100 <= RobotsChecker().retry_after_seconds(URL) <= 120                 # 別プロセス（同じ記録ファイル）は期限を引き継ぐ
+    assert RobotsChecker(retry_state_path=chk.retry_state_path.with_name("other.json")).retry_after_seconds(URL) is None   # 記録が別なら引き継がない
 
 
 @pytest.mark.parametrize("value,ok", [("30", 30), ("abc", None), ("", None), (None, None)])
@@ -296,3 +297,65 @@ def test_compare_module_never_touches_network():
     assert "requests" not in src and "urlopen" not in src and "socket" not in src
     assert "robots.txt" in src  # 説明のみ
     json.dumps(rc.compare_cases(CASES[:3]), ensure_ascii=False)  # JSON 化できる
+
+
+# ---- Retry-After: 期限内は再取得せず（別プロセスでも）、期限後は 1 回だけ再確認する ----
+def _r429(retry_after, calls):
+    class R(_Resp):
+        headers = {"Retry-After": retry_after} if retry_after is not None else {}
+
+    def fake_get(url, **kw):
+        calls.append(url)
+        return R(429, "")
+    return fake_get
+
+
+def test_retry_after_期限内は別プロセス_新しいインスタンスでも再取得しない(monkeypatch, tmp_path):
+    calls = []
+    st = tmp_path / "state.json"
+    monkeypatch.setattr(requests, "get", _r429("120", calls))
+    assert RobotsChecker(retry_state_path=st).is_allowed(URL) is False and len(calls) == 1
+    for _ in range(3):                                       # 別プロセスの起動と同じ（メモリを引き継がない）。期限内なので取りに行かない
+        c2 = RobotsChecker(retry_state_path=st)
+        assert c2.is_allowed(URL) is False and c2.robots_status(URL) == "rate_limited" and 100 <= c2.retry_after_seconds(URL) <= 120
+    assert len(calls) == 1
+
+
+def test_retry_after_期限後は1回だけ正常に再確認できる(monkeypatch, tmp_path):
+    import time as _t
+    calls = []
+    st = tmp_path / "state.json"
+    monkeypatch.setattr(requests, "get", _r429("120", calls))
+    chk = RobotsChecker(retry_state_path=st)
+    assert chk.is_allowed(URL) is False
+    real = _t.time
+    monkeypatch.setattr("time.time", lambda: real() + 121)       # 期限が過ぎた
+    monkeypatch.setattr(requests, "get", lambda url, **kw: calls.append(url) or _Resp(200, "User-agent: *\nAllow: /\n"))
+    assert chk.is_allowed(URL) is True and len(calls) == 2           # 同じプロセスでも、期限後は取り直して許可に変わる
+    assert RobotsChecker(retry_state_path=st).is_allowed(URL) is True and len(calls) == 3      # 別プロセスも期限後は確認できる（期限切れの記録に縛られない）
+
+
+def test_retry_after_が無い429_にも待ち時間をつけて_別プロセスで即時に再取得しない(monkeypatch, tmp_path):
+    from src.collectors.robots_checker import DEFAULT_429_COOLDOWN_S
+    calls = []
+    st = tmp_path / "state.json"
+    monkeypatch.setattr(requests, "get", _r429(None, calls))
+    assert RobotsChecker(retry_state_path=st).is_allowed(URL) is False
+    assert RobotsChecker(retry_state_path=st).is_allowed(URL) is False and len(calls) == 1
+    assert DEFAULT_429_COOLDOWN_S - 5 <= RobotsChecker(retry_state_path=st).retry_after_seconds(URL) <= DEFAULT_429_COOLDOWN_S
+
+
+def test_retry_after_の記録が壊れていても落ちない_引き継ぎなしとして新たに確認する(monkeypatch, tmp_path):
+    calls = []
+    st = tmp_path / "state.json"
+    st.write_text("{壊れた", encoding="utf-8")
+    monkeypatch.setattr(requests, "get", lambda url, **kw: calls.append(url) or _Resp(200, "User-agent: *\nAllow: /\n"))
+    assert RobotsChecker(retry_state_path=st).is_allowed(URL) is True and len(calls) == 1
+
+
+def test_401_403_5xx_は_Retry_Afterの記録を作らず_404_410は制限なし(monkeypatch, tmp_path):
+    st = tmp_path / "state.json"
+    for status, allowed in ((401, False), (403, False), (503, False), (404, True), (410, True)):
+        monkeypatch.setattr(requests, "get", lambda url, s=status, **kw: _Resp(s, ""))
+        assert RobotsChecker(retry_state_path=st).is_allowed(URL) is allowed
+    assert not st.exists()

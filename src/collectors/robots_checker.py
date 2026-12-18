@@ -3,7 +3,9 @@
 対象URLがrobots.txtで許可されているかを確認する。
 """
 
+import json
 import logging
+from pathlib import Path
 from urllib.parse import urlparse
 from urllib.robotparser import RobotFileParser
 
@@ -69,10 +71,46 @@ def _retry_after_seconds(value) -> int | None:
         return None
 
 
+DEFAULT_429_COOLDOWN_S = 900        # 429 で Retry-After が無い・読めないときの待ち時間（秒）。この間は取り直さない
+RETRY_STATE_PATH = Path(__file__).resolve().parent.parent.parent / ".private" / "robots_retry_after.json"
+
+
+def _load_retry_state(path) -> dict:
+    """別プロセスから引き継ぐ「再取得してよい時刻」。読めない・壊れている・形が違うときは空（= 引き継ぎなし。待たずに取るのではなく、新たに 1 回だけ確認する）。"""
+    try:
+        d = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {k: float(v) for k, v in d.items() if isinstance(k, str) and isinstance(v, (int, float)) and not isinstance(v, bool)} if isinstance(d, dict) else {}
+
+
+def _save_retry_state(path, state: dict, now: float) -> None:
+    """期限切れを除いて原子的に保存する（別プロセスが書き込み途中のファイルを読まない）。保存できなくても取得の判定は止めない（このプロセス内の記録は残る）。"""
+    import os
+    import tempfile
+    p = Path(path)
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(prefix=p.name + ".", suffix=".tmp", dir=str(p.parent))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump({k: v for k, v in state.items() if v > now}, f)
+            os.replace(tmp, p)
+        except BaseException:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            raise
+    except OSError:
+        logger.warning("robots の Retry-After の記録を保存できなかった: %s", p)
+
+
 class RobotsChecker:
     """robots.txtのルールを確認し、アクセス可否を判定する。"""
 
-    def __init__(self, user_agent: str = DEFAULT_USER_AGENT, timeout: int = 10):
+    def __init__(self, user_agent: str = DEFAULT_USER_AGENT, timeout: int = 10, retry_state_path=None):
+        self.retry_state_path = RETRY_STATE_PATH if retry_state_path is None else retry_state_path
         self.user_agent = user_agent
         self.timeout = timeout
         self._parsers: dict[str, RobotFileParser | None] = {}
@@ -84,8 +122,9 @@ class RobotsChecker:
     def retry_after_seconds(self, url: str) -> int | None:
         """429 で Retry-After があったとき、あと何秒待つか（無ければ None）。"""
         import time
-        until = self._retry_after_until.get(self._get_robots_url(url))
-        return None if until is None else max(0, int(until - time.time()))
+        ru = self._get_robots_url(url)
+        until = max(self._retry_after_until.get(ru, 0.0), _load_retry_state(self.retry_state_path).get(ru, 0.0))     # 別プロセスの記録も含む
+        return None if until <= time.time() else max(0, int(until - time.time()))
 
     def _get_robots_url(self, url: str) -> str:
         """URLからrobots.txtのURLを生成。"""
@@ -94,7 +133,13 @@ class RobotsChecker:
 
     def _fetch_parser(self, robots_url: str) -> RobotFileParser | None:
         """robots.txtを取得してパーサーを返す。取得失敗時はNone。"""
-        if robots_url in self._parsers:
+        import time
+        until = max(self._retry_after_until.get(robots_url, 0.0), _load_retry_state(self.retry_state_path).get(robots_url, 0.0))   # 別プロセスの 429 も引き継ぐ
+        if until > time.time():                                    # Retry-After の期限内は取りに行かない（期限が過ぎたら、下で 1 回だけ取り直す）
+            self._retry_after_until[robots_url] = until
+            self._fetch_status[robots_url] = ROBOTS_RATE_LIMITED
+            return None
+        if robots_url in self._parsers and not (self._fetch_status.get(robots_url) == ROBOTS_RATE_LIMITED):
             return self._parsers[robots_url]
 
         parser = RobotFileParser()
@@ -113,10 +158,13 @@ class RobotsChecker:
                 logger.debug("robots.txt loaded: %s", robots_url)
                 return parser
             if status == ROBOTS_RATE_LIMITED:
-                import time
                 wait = _retry_after_seconds((getattr(response, "headers", None) or {}).get("Retry-After"))
-                if wait is not None:
-                    self._retry_after_until[robots_url] = time.time() + wait
+                wait = DEFAULT_429_COOLDOWN_S if wait is None else wait
+                now = time.time()
+                self._retry_after_until[robots_url] = now + wait
+                st = _load_retry_state(self.retry_state_path)
+                st[robots_url] = now + wait
+                _save_retry_state(self.retry_state_path, st, now)       # 次のプロセスも期限内は取りに行かない
             logger.debug("robots.txt not loaded (status=%d → %s): %s", response.status_code, status, robots_url)
             self._parsers[robots_url] = None           # 同じプロセスでは取り直さない（即時の再試行をしない）
             return None

@@ -65,3 +65,10 @@ import pytest as _pytest  # noqa: E402
 def _isolated_run_cache(tmp_path, monkeypatch):
     """同一実行の取得キャッシュ（.private/run_cache）を、テストごとの一時フォルダに分ける（実際に取得した本文をテストが拾わない）。"""
     monkeypatch.setenv("RUN_CACHE_DIR", str(tmp_path / "run_cache"))
+
+
+@_pytest.fixture(autouse=True)
+def _isolated_robots_retry_state(tmp_path_factory, monkeypatch):
+    """429 の Retry-After の記録（.private/robots_retry_after.json）を、テストごとの一時ファイルに分ける（実際の記録にテストが書かない・読まない）。"""
+    from src.collectors import robots_checker as rc
+    monkeypatch.setattr(rc, "RETRY_STATE_PATH", tmp_path_factory.mktemp("robots_retry") / "robots_retry_after.json")

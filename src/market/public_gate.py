@@ -114,12 +114,17 @@ class Policy:
         return bool(sid) and pg.url_publishable(self.ledger, sid, str(url), self.now)
 
     def agg_ok(self, labels, kind) -> bool:
-        """集計値を公開してよいか: 構成元が 2 つ以上（別の取得元）で、すべてが台帳に解決でき、集計の公開と、その種類（kind）を許可している。"""
-        sids = {self.source_id(x) for x in labels or [] if isinstance(x, str)}
-        if len(labels or []) < 2 or None in sids or len(sids) < 2 or not isinstance(kind, str):
+        """集計値を公開してよいか。集計に使った構成元の全部が、識別でき（空・None・数値・辞書などを含まない）、台帳に解決でき、集計の公開・保存・その種類（kind）を許可している。
+        2 つ以上の別の取得元（同一店舗の別名は 1 つ）が必要。正常な構成元だけを抜き出して判定することはしない。"""
+        if not isinstance(labels, list) or len(labels) < 2 or not isinstance(kind, str) or not kind:
+            return False
+        if any(not isinstance(x, str) or not x.strip() for x in labels):
+            return False                                                   # 識別できない構成元が 1 つでもあれば、集計の根拠を追跡できない
+        sids = [self.source_id(x) for x in labels]
+        if any(not sid for sid in sids) or len(set(sids)) < 2:
             return False
         h = pg._handoff()
-        for sid in sids:
+        for sid in set(sids):
             if not pg.can_store(self.ledger, sid, self.now) or not h.permission(self.ledger, sid, "aggregate_publish_allowed", self.now)[0]:
                 return False
             e = next((x for x in (self.ledger or {}).get("sources", []) if isinstance(x, dict) and x.get("source_id") == sid), {})
@@ -233,13 +238,15 @@ def _contains_forbidden(x, policy: Policy) -> bool:
 
 
 def _agg_info(x: dict):
-    """集計として出す記録（aggregate_kind と構成元 sources を持つ）。(kind, labels) または None。"""
+    """集計として出す記録（aggregate_kind・構成元 sources・値を持つ項目 aggregate_fields を持つ）。(kind, labels, fields) または None。
+    構成元の要素が文字列でないものは None のまま渡す（識別できない構成元として、公開判定で拒否する）。値の項目を明示しない記録は集計として扱わない。"""
     kind = x.get("aggregate_kind")
     src = x.get("sources")
-    if not isinstance(kind, str) or not isinstance(src, list):
+    fields = x.get("aggregate_fields")
+    if not isinstance(kind, str) or not isinstance(src, list) or not isinstance(fields, list) or not fields or not all(isinstance(f, str) for f in fields):
         return None
-    labels = [v if isinstance(v, str) else (v.get("source") or v.get("shop") or v.get("source_id")) if isinstance(v, dict) else None for v in src]
-    return kind, labels
+    labels = [v if isinstance(v, str) else None for v in src]
+    return kind, labels, set(fields)
 
 
 def _redact_node(x, policy: Policy, stats: dict, inh):
@@ -273,12 +280,20 @@ def _redact_node(x, policy: Policy, stats: dict, inh):
             elif price_ok is not True:
                 agg = _agg_info(x)
                 if agg is not None and policy.agg_ok(agg[1], agg[0]):
-                    price_ok = True                                       # 構成元と許可を追跡できる集計
+                    price_ok = None                                       # 集計の値の項目だけを残す。同じ記録の中の無関係な個別価格は、取得元不明として外す
+                    y = {}
+                    for k, v in x.items():
+                        if _is_pv(k, v) and k not in agg[2]:
+                            stats["unattributed_stripped"] = stats.get("unattributed_stripped", 0) + 1
+                            continue
+                        y[k] = v
+                    x = y
                 else:
                     price_ok = None if price_ok is None else False
                     y = {}
+                    hidden = agg[2] if agg is not None else ({"value", "aggregate_value"} if "aggregate_kind" in x else set())     # 集計の値の項目は、価格系のキー名でなくても外す
                     for k, v in x.items():
-                        if _is_pv(k, v):                                       # 入れ子の記録は、それぞれ（取得元の名前を持てば自分の許可で）判定する
+                        if _is_pv(k, v) or k in hidden:                        # 入れ子の記録は、それぞれ（取得元の名前を持てば自分の許可で）判定する
                             stats["unattributed_stripped"] = stats.get("unattributed_stripped", 0) + 1
                             continue
                         y[k] = v

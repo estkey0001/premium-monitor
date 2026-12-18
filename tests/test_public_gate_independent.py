@@ -37,7 +37,7 @@ HTML = f"""<html><head><title>速報</title><meta name="description" content="�
 JSON_DOC = {"rows": [{"shop": "A店", "product_name": "商品X", "price": AP, "stock_state": "IN_STOCK", "net_profit": AP - 100000},
                      {"shop": "B店", "product_name": "商品X", "price": BP, "stock_state": "OUT_OF_STOCK", "net_profit": BP - 100000}],
             "unknown": {"name": "商品X", "best_buyback": UP, "profit": PROFIT, "profit_rate": RATE, "median": UP + 1, "max": UP + 2, "price_text": f"¥{UP:,}"},
-            "agg_traced": {"aggregate_kind": "max", "sources": ["A店", "B店"], "best_buyback": AGG},
+            "agg_traced": {"aggregate_kind": "max", "sources": ["A店", "B店"], "aggregate_fields": ["best_buyback"], "best_buyback": AGG},
             "agg_untraced": {"aggregate_kind": "max", "best_buyback": AGG + 1},
             "ranking": [{"rank": 1, "name": "商品X", "profit": PROFIT + 1}], "history": [{"date": "2026-12-01", "best_buyback": UP + 3}]}
 

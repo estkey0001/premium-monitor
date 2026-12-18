@@ -8,7 +8,12 @@
   識別（JAN または型番が両方にあり一致。名前だけの一致は不可）・容量・色・国内版・新品未開封の一致／採用する買取価格そのものに商品単位の根拠
   （店舗マスターの商品詳細 URL または一覧内で一意の行。evidence を補完しない）／買取と在庫の鮮度／在庫あり・購入価格が確定（価格範囲でない）／
   転売目的の仕入れが「OK」（UNKNOWN・NG は不可）／送料が公式の根拠つきで確認済み／経費が数値／取得元の許可。
-  人が手で入力した行は、human_confirmed と、購入条件・商品状態・仕入れ許可・取得元の利用許可の個別の確認がすべて True のときだけ。
+  人が手で入力した行は、human_confirmed と、購入条件・商品状態の個別の確認が True のときだけ。さらに手動入力であることは許可の根拠にならない
+  （取得元の利用許可・保存許可・仕入れ許可は、手動の行も台帳で判定する）。
+商品状態は補完しない（condition.py）。買取が新品未開封なら、購入側も新品未開封と確認できたものだけを組み合わせる。
+購入先と買取先は、条件が一致する組み合わせをすべて評価し、実行可能 > 調査待ち（仕入れ可否 UNKNOWN）> 参考 の順に、経費込みの利益が最大のものを選ぶ
+（不適格な最安値・最高価格を先に選んで、有効な別の組み合わせを見落とさない）。
+保存する結果（候補・利益・順位・通知候補）は、内部で使え、かつ保存してよい取得元の行だけから作る（保存できない取得元の価格や派生値を残さない）。
 独立した買取先は「運営会社」で数える（運営会社が不明な店舗は数えない。同じ運営会社は 1 社）。
 利益は 4 つに分ける: 価格差／仮定を含む参考利益（送料 0 円の仮定）／見積経費込み利益（送料が確認済みのときだけ）／全経費確認済み利益。
 許可の判定は呼び出し側が Permissions を明示して渡す（既定値で許可しない）。
@@ -18,6 +23,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from src.collectors import buyback_rudeya_items as rudeya
+from src.market import condition as cnd
 from src.market import confidence as cf
 from src.market import permissions as perm
 from src.market import product_candidates as pcand
@@ -25,10 +31,9 @@ from src.market import profit_classes as pc
 from src.market import reverse_history as rh
 
 BUY_MAX_AGE_H, STOCK_MAX_AGE_H = 24.0, 3.0
-NEWLIKE = ("new", "new_unopened", "未開封", "新品")
 WAIT_STATES = {"OUT_OF_STOCK": "restock_wait", "LOTTERY": "lottery_wait", "PREORDER": "lottery_wait", "LOTTERY_OPEN": "lottery_wait"}
 MANUAL = "manual_entry"
-MANUAL_CONFIRMS = ("conditions", "item_condition", "resale", "source_use")
+MANUAL_CONFIRMS = ("conditions", "item_condition")          # 人が確認できる事実だけ。仕入れ許可・取得元の利用許可は台帳（permissions）で決め、CSV では与えない
 
 
 def _ident(obs: dict) -> dict:
@@ -103,17 +108,26 @@ def run(signals: list, *, idx: dict, buyback_obs: list, retail_obs: list, cost_d
         raise TypeError("permissions（許可の設定）を明示して渡してください。既定値で許可しません")
     built = pcand.build(signals, idx, now, source_kinds=source_kinds, storable=permissions.storable, allowed=permissions.allowed)
     cands = built["candidates"]
-    stats = {"buyback_rows_not_allowed": 0, "retail_rows_not_allowed": 0, "buyback_weak_evidence": 0, "buyback_manual_unconfirmed": 0,
-             "buyback_operator_unknown": 0, "research_resale_unknown": 0}
+    stats = {"buyback_rows_not_allowed": 0, "retail_rows_not_allowed": 0, "buyback_rows_not_storable": 0, "retail_rows_not_storable": 0,
+             "buyback_weak_evidence": 0, "buyback_manual_unconfirmed": 0, "buyback_operator_unknown": 0, "research_resale_unknown": 0,
+             "buyback_condition_not_new_unopened": 0, "offer_condition_not_new_unopened": 0}
     bb, rt = [], []
     for o in buyback_obs:
-        if not permissions.allowed(o.get("source_id", "")) and o.get("data_source") != MANUAL:
+        sid = o.get("source_id", "")
+        if not permissions.allowed(sid):                         # 手動入力でも、取得元の許可は台帳で判定する（手動は許可の根拠にならない）
             stats["buyback_rows_not_allowed"] += 1
+            continue
+        if not permissions.storable(sid):                        # 保存する結果の計算に使わない（保存できない価格・派生値を残さない）
+            stats["buyback_rows_not_storable"] += 1
             continue
         bb.append((o, _ident(o)))
     for o in retail_obs:
-        if not permissions.allowed(o.get("source_id", "")) and o.get("data_source") != MANUAL:
+        sid = o.get("source_id", "")
+        if not permissions.allowed(sid):
             stats["retail_rows_not_allowed"] += 1
+            continue
+        if not permissions.storable(sid):
+            stats["retail_rows_not_storable"] += 1
             continue
         rt.append((o, _ident(o)))
     results = []
@@ -126,11 +140,14 @@ def run(signals: list, *, idx: dict, buyback_obs: list, retail_obs: list, cost_d
         me["model_number"] = (c["model_number"] or "").lower()
         me["color_scope"] = None
         reasons = []
-        # --- 買取: 採用する価格そのものの根拠を確認する。根拠の弱い価格は参考にだけ使い、実行可能の根拠にしない ---
-        strong, weak = {}, []
+        # --- 買取: 候補と同じ商品の新品未開封の買取。根拠の強いものは運営会社ごと、弱いものは参考にだけ使う ---
+        strong, weak = [], []
         for o, ident in bb:
             m = _match(me, ident)
-            if not (m["ok"] and pc._money(o.get("price")) and str(o.get("condition") or "").startswith(NEWLIKE) and _fresh(o.get("observed_at"), now, BUY_MAX_AGE_H)):
+            if not (m["ok"] and pc._money(o.get("price")) and _fresh(o.get("observed_at"), now, BUY_MAX_AGE_H)):
+                continue
+            if not cnd.is_buyback_target(o.get("condition")):
+                stats["buyback_condition_not_new_unopened"] += 1
                 continue
             store = rudeya.STORE_MASTER.get(str(o.get("source_id") or ""))
             op_known = bool(store and (not o.get("operator") or o["operator"] == store["operator"]))
@@ -142,28 +159,78 @@ def run(signals: list, *, idx: dict, buyback_obs: list, retail_obs: list, cost_d
                 stats["buyback_operator_unknown"] += 1
             entry = (o, ident, m, store["operator"] if store else None)
             if ev_ok:
-                cur = strong.get(store["operator"])
-                if cur is None or o["price"] > cur[0]["price"]:
-                    strong[store["operator"]] = entry
+                strong.append(entry)
             else:
                 weak.append(entry)
                 stats["buyback_weak_evidence"] += 1
-        best_strong = max(strong.values(), key=lambda e: e[0]["price"]) if strong else None
         best_weak = max(weak, key=lambda e: e[0]["price"]) if weak else None
-        ref_bb = best_strong or best_weak                                     # 参考の利益に使う買取（弱い根拠も可。実行可能には使わない）
         # --- 購入側 ---
         offers = [(o, ident, _match(me, ident)) for o, ident in rt]
         offers = [(o, ident, m) for o, ident, m in offers if m["ok"]]
-        stock = [(o, i, m) for o, i, m in offers if o.get("stock_state") == "IN_STOCK" and _fresh(o.get("checked_at"), now, STOCK_MAX_AGE_H)
-                 and pc._money(o.get("price"))]
+        resale_of = {id(o): permissions.resale(o, c.get("category")) for o, i, m in offers}
+        stock_all = [(o, i, m) for o, i, m in offers if o.get("stock_state") == "IN_STOCK" and _fresh(o.get("checked_at"), now, STOCK_MAX_AGE_H)
+                     and pc._money(o.get("price"))]
+        stock = [t for t in stock_all if resale_of[id(t[0])] != perm.NG]               # 転売目的の仕入れ不可の経路は、購入できる在庫として扱わない
         waiting = [o for o, i, m in offers if o.get("stock_state") in WAIT_STATES and _fresh(o.get("checked_at"), now, 24.0)]
-        resale_of = {id(o): permissions.resale(o) for o, i, m in offers}
-        stock = [t for t in stock if resale_of[id(t[0])] != perm.NG]                  # 転売目的の仕入れ不可の経路は、購入できる在庫として扱わない
         ng = [o for o, i, m in offers if resale_of[id(o)] == perm.NG]
-        buy_t = min(stock, key=lambda t: t[0]["price"]) if stock else None
         rng = bool(c["sources"] and any(v.get("price_range") for v in c["sources"].values()))
         official = c["official_price"]
-        offer = buy_t[0] if buy_t else None
+
+        def evaluate(offer, o_id):
+            """1 つの購入先について、条件が一致する買取先の中から最良の組み合わせを評価する（経費は購入先の送料から）。"""
+            compat = []
+            for b_o, b_id, b_m, op in strong:
+                cross = _match(b_id, o_id)
+                color_ok, color_basis = _color(b_id, o_id)
+                if cross["ok"] and color_ok is True and cnd.purchase_satisfies(b_o.get("condition"), offer.get("item_condition")) \
+                        and b_id["region"] in ("domestic", "国内版") and o_id["region"] in ("domestic", "国内版") \
+                        and (cross.get("jan_match") or cross.get("model_match")):
+                    compat.append((b_o, b_id, b_m, op, cross, color_basis))
+            ops = {e[3] for e in compat}
+            ref_costs, est_costs, cstat, ship_ok = _costs(cost_defaults, offer)
+            ref_total, est_total = pc.costs_total(ref_costs), (pc.costs_total(est_costs) if est_costs else None)
+            price = offer["price"]
+            if compat:                                           # 経費込みの利益が最大になる買取先を選ぶ（最高値を先に選ばない）
+                pick = max(compat, key=lambda e: e[0]["price"])
+            else:
+                pick = None
+            facts = conf = None
+            gate_ok = False
+            if pick:
+                b_o, b_id, b_m, _op, cross, color_basis = pick
+                facts = {"jan_match": bool(cross.get("jan_match")), "model_match": bool(cross.get("model_match")),
+                         "identity_ok": True,
+                         "capacity_ok": bool(me["capacity"]) and b_id["capacity"] == o_id["capacity"] == me["capacity"] or (not me["capacity"] and not b_id["capacity"] and not o_id["capacity"]),
+                         "color_ok": True, "color_basis": color_basis, "region_ok": True, "condition_new_ok": True,
+                         "buyback_evidence_ok": True, "buyback_fresh_ok": _fresh(b_o.get("observed_at"), now, BUY_MAX_AGE_H), "buyback_age_h": _age_h(b_o.get("observed_at"), now),
+                         "stock_ok": True, "stock_age_h": _age_h(offer.get("checked_at"), now), "price_confirmed": bool(not rng and pc._money(price)),
+                         "resale_ok": resale_of[id(offer)] == perm.OK, "shipping_confirmed": ship_ok, "costs_numeric": est_total is not None, "costs_status": cstat,
+                         "permitted": permissions.allowed(offer.get("source_id", "")) and _manual_ok(offer),
+                         "purchase_conditions_ok": bool(offer.get("purchase_conditions_confirmed") is True),
+                         "buyback_conditions_ok": bool(b_o.get("buyback_conditions_confirmed") is True),
+                         "independent_sources": len(ops), "retail_item_url_ok": bool(offer.get("url"))}
+                conf = cf.compute(facts)
+                gate_ok = not conf["gate_failures"]
+            bbp = pick[0]["price"] if pick else None
+            est = (bbp - price - est_total) if (bbp is not None and est_total is not None and ship_ok) else None
+            ref = (bbp - price - ref_total) if (bbp is not None and ref_total is not None) else None
+            tier = cf.tier(est, conf) if (conf and est is not None) else "none"
+            res_state = resale_of[id(offer)]
+            if gate_ok and tier in ("S", "A", "B"):
+                rank = 3
+            elif pick and res_state == perm.UNKNOWN and (ref or 0) >= 5000 and not [g for g in (conf or {}).get("gate_failures", []) if g not in ("resale_ok",)]:
+                rank = 2                                          # 仕入れ可否の確認だけが残っている（調査待ち）
+            elif pick:
+                rank = 1
+            else:
+                rank = 0
+            return {"offer": offer, "o_id": o_id, "pick": pick, "facts": facts, "conf": conf, "gate_ok": gate_ok, "bbp": bbp, "est": est, "ref": ref,
+                    "ref_total": ref_total, "est_total": est_total, "cstat": cstat, "ship_ok": ship_ok, "rank": rank, "ops": len(ops), "tier": tier}
+
+        evals = [evaluate(o, i) for o, i, m in stock]
+        evals += [evaluate(o, i) for o, i, m in offers if o.get("stock_state") == "IN_STOCK" and False]
+        best = max(evals, key=lambda e: (e["rank"], e["est"] if e["est"] is not None else (e["ref"] if e["ref"] is not None else -10 ** 9), -e["offer"]["price"])) if evals else None
+        offer = best["offer"] if best else None
         purchase_price = offer["price"] if offer else None
         if not offers:
             reasons.append("在庫不明（販売店の観測なし）")
@@ -176,8 +243,16 @@ def run(signals: list, *, idx: dict, buyback_obs: list, retail_obs: list, cost_d
             reasons.append("価格範囲（上限で保守的に計算）")
         elif rng:
             reasons.append("価格範囲（上限で保守的に計算）")
+        for o, i, m in stock_all:
+            if not cnd.purchase_satisfies("new_unopened", o.get("item_condition")):
+                stats["offer_condition_not_new_unopened"] += 1
         ref_costs, est_costs, cstat, ship_ok = _costs(cost_defaults, offer)
         ref_total, est_total = pc.costs_total(ref_costs), (pc.costs_total(est_costs) if est_costs else None)
+        # 買取の価格: 選んだ組み合わせの買取。組み合わせが無いときは、候補と同じ商品の最良の買取（参考）
+        if best and best["pick"]:
+            ref_bb = best["pick"]
+        else:
+            ref_bb = (max(strong, key=lambda e: e[0]["price"]) if strong else None) or best_weak
         bbp = ref_bb[0]["price"] if ref_bb else None
         profit = {"price_gap": (bbp - ref_price) if (bbp is not None and ref_price is not None) else None,
                   "reference_profit": (bbp - ref_price - ref_total) if (bbp is not None and ref_price is not None and ref_total is not None) else None,
@@ -189,36 +264,12 @@ def run(signals: list, *, idx: dict, buyback_obs: list, retail_obs: list, cost_d
         pre_release = bool(rec_dt and rec_dt > now)
         if pre_release:
             reasons.append("発売前")
-        if best_strong is None:
-            reasons.append("採用できる買取価格が無い（根拠・鮮度・運営会社・同一性のいずれかを満たさない）" if ref_bb else "新品系の買取価格が未確認・期限切れ")
-        # --- 実行可能の必須条件 ---
-        conf = None
-        gate_ok = False
-        if best_strong and buy_t:
-            b_o, b_id, b_m, _op = best_strong
-            _o, o_id, o_m = buy_t
-            color_ok, color_basis = _color(b_id, o_id)
-            cross = _match(b_id, o_id)                       # 買取の商品と、購入する商品が、互いに同じ商品か（候補との一致だけでは足りない）
-            facts = {"jan_match": bool(cross.get("jan_match")), "model_match": bool(cross.get("model_match")),
-                     "identity_ok": bool(cross["ok"] and (cross.get("jan_match") or cross.get("model_match"))),
-                     "capacity_ok": bool(me["capacity"]) and b_id["capacity"] == o_id["capacity"] == me["capacity"] or (not me["capacity"] and not b_id["capacity"] and not o_id["capacity"]),
-                     "color_ok": color_ok, "color_basis": color_basis,
-                     "region_ok": b_id["region"] in ("domestic", "国内版") and o_id["region"] in ("domestic", "国内版"),
-                     "condition_new_ok": str(b_o.get("condition") or "").startswith(NEWLIKE) and str(offer.get("item_condition") or "new").startswith(NEWLIKE),
-                     "buyback_evidence_ok": True, "buyback_fresh_ok": _fresh(b_o.get("observed_at"), now, BUY_MAX_AGE_H), "buyback_age_h": _age_h(b_o.get("observed_at"), now),
-                     "stock_ok": True, "stock_age_h": _age_h(offer.get("checked_at"), now), "price_confirmed": bool(not rng and pc._money(purchase_price)),
-                     "resale_ok": resale_of[id(offer)] == perm.OK, "shipping_confirmed": ship_ok, "costs_numeric": est_total is not None, "costs_status": cstat,
-                     "permitted": permissions.allowed(offer.get("source_id", "")) or offer.get("data_source") == MANUAL,
-                     "purchase_conditions_ok": bool(offer.get("purchase_conditions_confirmed") is True), "buyback_conditions_ok": bool(b_o.get("buyback_conditions_confirmed") is True),
-                     "independent_sources": len(strong), "retail_item_url_ok": bool(offer.get("url")),
-                     }
-            if not _manual_ok(offer):
-                facts["permitted"] = False
-                stats["buyback_manual_unconfirmed"] += 1
-            conf = cf.compute(facts)
-            gate_ok = not conf["gate_failures"]
+        if not (best and best["pick"]):
+            reasons.append("採用できる買取価格が無い（根拠・鮮度・運営会社・同一性・状態・色・購入先との組み合わせのいずれかを満たさない）" if ref_bb else "新品未開封の買取価格が未確認・期限切れ")
+        conf = best["conf"] if best else None
+        gate_ok = bool(best and best["gate_ok"])
         # --- 区分 ---
-        res_unknown = bool(buy_t and resale_of[id(offer)] == perm.UNKNOWN)
+        res_unknown = bool(best and best["rank"] == 2)
         if ng and not stock and net_ref is not None and net_ref > 0:
             status, prio = "除外", "paused"
             reasons.append("転売目的の仕入れ不可の販売経路")
@@ -227,11 +278,9 @@ def run(signals: list, *, idx: dict, buyback_obs: list, retail_obs: list, cost_d
         elif net_ref < 0:
             status, prio, reasons = "除外", "paused", reasons + ["赤字"]
         else:
-            net_est = profit["estimated_profit"]
-            t = cf.tier(net_est, conf) if conf else "none"
-            if gate_ok and t in ("S", "A", "B"):
-                status, prio = "実行可能" + t, "profit_candidate"
-            elif res_unknown and net_ref >= 5000:
+            if best and best["rank"] == 3:
+                status, prio = "実行可能" + best["tier"], "profit_candidate"
+            elif res_unknown:
                 status, prio = "調査候補", "research"
                 reasons.append("転売目的の仕入れ可否が未確認（UNKNOWN）。確認できるまで実行可能にしない")
                 stats["research_resale_unknown"] += 1
@@ -243,15 +292,16 @@ def run(signals: list, *, idx: dict, buyback_obs: list, retail_obs: list, cost_d
                     reasons.append("購入側の在庫確認が必要")
                 if conf and conf["gate_failures"]:
                     reasons.append("実行可能の必須条件が未達: " + "・".join(conf["gate_failures"]))
-                elif buy_t and not ship_ok:
+                elif offer and not ship_ok:
                     reasons.append("送料が未確認（確定利益・実行可能にしない）")
             else:
                 status, prio = "参考", "normal"
         results.append({**c, "status": status, "reasons": reasons, "priority": prio, "net_estimated": net_ref, "profit": profit, "confidence": conf,
-                        "best_buyback": bbp, "best_buyback_evidence": "strong" if best_strong else "weak" if best_weak else None,
+                        "best_buyback": bbp, "best_buyback_evidence": "strong" if (best and best["pick"]) or (ref_bb and ref_bb in strong) else "weak" if best_weak else None,
                         "purchase_price": purchase_price, "limits": rh.limits(bbp, est_total if est_total is not None else ref_total),
-                        "over_list": bool(bbp and official and bbp > official), "independent_buyback_operators": len(strong),
-                        "resale_status": resale_of.get(id(offer)) if offer else (perm.NG if ng else None), "executable": status.startswith("実行可能"), "notify": False})
+                        "over_list": bool(bbp and official and bbp > official), "independent_buyback_operators": (best["ops"] if best else len({e[3] for e in strong})),
+                        "resale_status": resale_of.get(id(offer)) if offer else (perm.NG if ng else None), "executable": status.startswith("実行可能"), "notify": False,
+                        "pairs_evaluated": len(evals)})
     results.sort(key=lambda r: (not r["status"].startswith("実行可能"), r["status"] != "監視候補", -(r.get("net_estimated") if r.get("net_estimated") is not None else -10 ** 9)))
     notif = [{"kind": "executable" if r["executable"] else "watch_candidate", "candidate_id": r["candidate_id"], "name": r.get("name"),
               "net_estimated": r.get("net_estimated"), "notify": False} for r in results if r["status"].startswith("実行可能") or r["status"] == "監視候補"]

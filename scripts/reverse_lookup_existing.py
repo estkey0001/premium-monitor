@@ -39,6 +39,7 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None) -> dict
     acq = {r["product_id"]: r for r in acquisition_rows or []}
     costs = pc.build_costs(buy_shipping=0, buy_shipping_basis="assumed_zero_unverified", defaults=DEFAULT_COSTS)
     total = pc.costs_total(costs)
+    from src.market import condition as cnd
     from src.market import permissions as perm
     registry = perm.load_registry(root)                    # 転売目的の仕入れ可否の台帳（OK は根拠つきで人が足したものだけ）
     out = []
@@ -55,7 +56,7 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None) -> dict
         cur = None
         for o in npo:                                          # 現在の買取の観測（新品系・鮮度あり）。履歴の無い取得元は現在の1点として足す
             if (o.get("product_id") == pid and o.get("canonical_price_type") == "BUYBACK_CASH" and o.get("is_fresh") is True
-                    and str(o.get("condition") or "").startswith("new") and o.get("is_exact_product_match") is True):
+                    and cnd.is_buyback_target(o.get("condition")) and o.get("is_exact_product_match") is True):
                 bb.setdefault(o.get("source_name"), []).append({"at": o.get("observed_at"), "price": o.get("price")})
                 if cur is None or (o.get("price") or 0) > (cur.get("price") or 0):
                     cur = o

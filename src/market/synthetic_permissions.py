@@ -16,7 +16,7 @@ def synthetic(*, allowed=lambda s: True, storable=lambda s: True, resale_ok_doma
         raise RuntimeError("合成データ用の許可設定は、テストの中でしか作れません（本番の入口では使えません）")
     reg = dict(perm.BUILTIN_RESALE)
     for d in resale_ok_domains:
-        reg[d] = {"status": perm.OK, "evidence_url": "https://synthetic.example/terms", "checked_on": "2026-01-01"}
+        reg[d] = {"status": perm.OK, "evidence_url": f"https://{d}/terms", "checked_on": "2026-01-01"}
     reg.update(registry or {})
     reg = {d: (e if isinstance(e, dict) else {"status": e, "evidence_url": "", "checked_on": ""}) for d, e in reg.items()}
     return perm.Permissions(allowed=allowed, storable=storable, registry=reg, synthetic=True, label="synthetic")

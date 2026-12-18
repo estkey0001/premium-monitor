@@ -42,23 +42,52 @@ def test_転売仕入れがUNKNOWNなら調査候補で_実行可能にも通知
     assert all(n["candidate_id"] != c["candidate_id"] for n in out["notification_candidates"])
 
 
-def test_転売仕入れ_観測がTrueと言うだけでは根拠にならない_NGの経路は上書きできない():
-    c, _ = one(base_B(), [shop(NAME, J, 100000, src="unknownshop", resale_ok=True)])
-    assert c["status"] == "調査候補" and c["resale_status"] == perm.UNKNOWN
-    c2, _ = one(base_B(), [shop(NAME, J, 100000, src="unknownshop", resale_ok=True, resale_evidence_url="https://x.example/t", human_confirmed=True)])
-    assert c2["executable"] and c2["resale_status"] == perm.OK
+def test_転売仕入れ_観測やCSVがOKと言っても根拠にならない_NGの経路は上書きできない():
+    for kw in (dict(resale_ok=True), dict(resale_ok=True, resale_evidence_url="https://x.example/t", human_confirmed=True)):
+        c, _ = one(base_B(), [shop(NAME, J, 100000, src="unknownshop", **kw)])
+        assert c["status"] == "調査候補" and c["resale_status"] == perm.UNKNOWN and not c["executable"]
     c3, _ = one(base_B(), [shop(NAME, J, 100000, src="ngshop", resale_ok=True, resale_evidence_url="https://x.example/t", human_confirmed=True)],
                 perm_=PERM(registry={"ngshop.example": "NG"}))
     assert not c3["executable"] and c3["resale_status"] == perm.NG
 
 
-def test_台帳のOKは根拠と確認日が無ければUNKNOWNに落とす(tmp_path):
+def test_台帳のOKは_根拠URL_確認日_有効期限_対象範囲_親ドメインを検証する():
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 18, 12, tzinfo=timezone.utc)
+    ok = {"status": "OK", "evidence_url": "https://b.example/terms", "checked_on": "2026-12-01"}
+    reg = {"a.example": {"status": "OK"},                                                              # 根拠なし
+           "b.example": ok,
+           "c.example": {**ok, "evidence_url": "https://other.example/terms"},                          # 別ドメインの根拠
+           "d.example": {**ok, "evidence_url": "https://d.example/t", "checked_on": "2027-01-01"},      # 未来の確認日
+           "e.example": {**ok, "evidence_url": "https://e.example/t", "checked_on": "not-a-date"},     # 不正な確認日
+           "f.example": {**ok, "evidence_url": "https://f.example/t", "expires_on": "2026-12-01"},     # 期限切れ
+           "g.example": {**ok, "evidence_url": "https://g.example/t", "scope_categories": ["camera"]},  # 対象範囲
+           "h.example": {"status": "UNKNOWN"}, "store.canon.jp": {"status": "OK", "evidence_url": "https://store.canon.jp/t", "checked_on": "2026-12-01"},
+           "parent.example": {"status": "NG"}, "child.parent.example": {**ok, "evidence_url": "https://child.parent.example/t"}}
+    r = lambda u, cat=None: perm.resale_for_url(u, reg, now, cat)  # noqa: E731
+    assert r("https://a.example/x") == perm.UNKNOWN and r("https://b.example/x") == perm.OK and r("https://www.b.example/x") == perm.OK
+    assert r("https://c.example/x") == perm.UNKNOWN and r("https://d.example/x") == perm.UNKNOWN and r("https://e.example/x") == perm.UNKNOWN
+    assert r("https://f.example/x") == perm.UNKNOWN and r("https://g.example/x", "camera") == perm.OK and r("https://g.example/x", "game") == perm.UNKNOWN
+    assert r("https://g.example/x") == perm.UNKNOWN and r("https://h.example/x") == perm.UNKNOWN and r("https://unregistered.example/x") == perm.UNKNOWN
+    assert r("https://store.canon.jp/x") == perm.NG                                                    # 組み込みの NG は台帳で解除できない
+    assert r("https://child.parent.example/x") == perm.NG                                              # 親が NG なら、子の登録だけでは解除できない
+    # Permissions.resale も同じ判定（共通化）。reverse_history.resale_status も同じ
+    from src.market import reverse_history as rh
+    P = perm.Permissions(allowed=lambda s: True, storable=lambda s: True, registry=reg, now=now)
+    for u in ("https://a.example/x", "https://b.example/x", "https://c.example/x", "https://child.parent.example/x", "https://store.canon.jp/x"):
+        assert P.resale({"url": u}) == r(u) == rh.resale_status(u, reg, now)
+
+
+def test_台帳のOKは根拠と確認日が無ければUNKNOWNに落ち_NGは設定で外せない(tmp_path):
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 18, 12, tzinfo=timezone.utc)
     (tmp_path / "config").mkdir()
     (tmp_path / "config" / "resale_sourcing.yaml").write_text(
         "routes:\n  - {domain: a.example, status: OK}\n  - {domain: b.example, status: OK, evidence_url: https://b.example/t, checked_on: '2026-12-01'}\n"
-        "  - {domain: store.canon.jp, status: OK, evidence_url: https://x, checked_on: '2026-12-01'}\n", encoding="utf-8")
+        "  - {domain: store.canon.jp, status: OK, evidence_url: https://store.canon.jp/t, checked_on: '2026-12-01'}\n", encoding="utf-8")
     reg = perm.load_registry(tmp_path)
-    assert reg["a.example"]["status"] == perm.UNKNOWN and reg["b.example"]["status"] == perm.OK and reg["store.canon.jp"]["status"] == perm.NG
+    assert perm.resale_for_url("https://a.example/", reg, now) == perm.UNKNOWN and perm.resale_for_url("https://b.example/", reg, now) == perm.OK
+    assert perm.resale_for_url("https://store.canon.jp/", reg, now) == perm.NG
 
 
 # 2. 許可の既定値 -----------------------------------------------------------------------------------------------------------------
@@ -200,9 +229,9 @@ def csv_row(**kw):
 
 def manual_obs(**over):
     at = (NOW - timedelta(hours=1)).isoformat()
-    r = dict(product_name=NAME, jan=J, purchase_price="100000", retail_store="shop1", purchase_url="https://shop1.example/p", stock_state="在庫あり", item_condition="新品",
+    r = dict(product_name=NAME, jan=J, purchase_price="100000", retail_store="shop1", purchase_url="https://shop1.example/p", stock_state="在庫あり", item_condition="新品未開封",
              buyback_price="140000", buyback_store="src_kaitori_rudeya", buyback_url="https://kaitori-rudeya.com/product/item/777", checked_at=at,
-             region="domestic", resale_ok="yes", resale_evidence_url="https://shop1.example/terms", shipping_yen="0", shipping_evidence_url="https://shop1.example/shipping")
+             region="domestic", shipping_yen="0", shipping_evidence_url="https://shop1.example/shipping")
     r.update(over)
     parsed = me.parse(me.COLUMNS and ",".join(me.COLUMNS) + "\n" + csv_row(**r) + "\n", NOW)
     assert parsed["rows"], parsed["rejected"]
@@ -221,14 +250,14 @@ def test_手動入力_確認者の記入だけでは確認済みにならず_実
 
 
 def test_手動入力_すべて個別に確認済みなら実行可能の対象になる():
-    full = dict(confirmed_by="担当者1", conditions_confirmed="yes", item_condition_confirmed="yes", resale_confirmed="yes", source_use_confirmed="yes")
+    full = dict(confirmed_by="担当者1", conditions_confirmed="yes", item_condition_confirmed="yes")
     o = manual_obs(**full)
     assert all(o["buyback"][0]["manual_confirmations"].values())
     out = run([sig(NAME, J, 100000)], o["buyback"], o["retail"])
     c = next(x for x in out["candidates"] if x.get("name") == NAME)
     assert c["executable"] is True and c["independent_buyback_operators"] == 1
     # 1 項目でも欠けたら昇格しない
-    for k in ("conditions_confirmed", "item_condition_confirmed", "resale_confirmed", "source_use_confirmed"):
+    for k in ("conditions_confirmed", "item_condition_confirmed"):
         o2 = manual_obs(**{**full, k: ""})
         out2 = run([sig(NAME, J, 100000)], o2["buyback"], o2["retail"])
         assert not any(x["executable"] for x in out2["candidates"]), k

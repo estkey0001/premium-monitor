@@ -124,10 +124,10 @@ def tier(net, confidence) -> str:
     return "below"
 
 
-def resale_status(url_or_domain: str, registry: dict | None = None) -> str:
+def resale_status(url_or_domain: str, registry: dict | None = None, now=None, category: str | None = None) -> str:
     """転売目的の仕入れ可否（OK / NG / UNKNOWN）。OK は台帳（config/resale_sourcing.yaml）に根拠つきで載っている経路だけ。UNKNOWN は可ではない。"""
     from src.market import permissions as perm
-    return perm.resale_for_url(url_or_domain, registry)
+    return perm.resale_for_url(url_or_domain, registry, now, category)
 
 
 def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: dict | None, acquisition: dict | None,
@@ -153,11 +153,12 @@ def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: di
     official_basis = "official_history" if retail else ("config_msrp" if msrp else "none")
     official = cur_official if cur_official else (int(msrp) if msrp else None)
     net_ref = (sell - official - costs_total) if (sell and official and costs_total is not None) else None       # 送料 0 円の仮定を含む参考の利益
-    cond_ok = bool(current_sell) and str(current_sell.get("condition") or "").startswith(("new", "未開封"))
+    from src.market import condition as cnd
+    cond_ok = bool(current_sell) and cnd.is_buyback_target(current_sell.get("condition"))      # 新品未開封と確認できた買取だけ。曖昧な前方一致・補完はしない
     acq = acquisition or {}
     buy = (acq.get("buy") or {})
     purchasable = bool(acq.get("buy_now"))
-    resale = resale_status(buy.get("source_url") or buy.get("store"), resale_registry)
+    resale = resale_status(buy.get("source_url") or buy.get("store"), resale_registry, now, p.get("category") or p.get("genre"))
     # 見積経費込みの利益: 購入できる在庫があり、送料が公式の根拠つきで確認でき、買取（鮮度内）がそろったときの、購入側の集計（acq）の純利益
     ship_ok = bool(purchasable and acq.get("cost_status") in ("estimate_included", "all_verified"))
     est_profit = acq.get("net_profit") if (ship_ok and isinstance(acq.get("net_profit"), int) and not isinstance(acq.get("net_profit"), bool)) else None

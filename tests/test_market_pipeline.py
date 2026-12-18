@@ -39,10 +39,10 @@ def bb(name, j, price, src="src_kaitori_rudeya", hours=1, cond="new_unopened", *
 def shop(name, j, price, state="IN_STOCK", src="shop1", hours=1, **k):
     return {"source_id": src, "name": name, "jan": j, "price": price, "url": f"https://{src}.example/{j}", "stock_state": state, "region": "domestic",
             "checked_at": (NOW - timedelta(hours=hours)).isoformat(), "shipping_yen": 0, "shipping_basis": f"official:https://{src}.example/shipping",
-            "purchase_conditions_confirmed": True, "item_condition": "new", **k}
+            "purchase_conditions_confirmed": True, "item_condition": "new_unopened", **k}
 
 
-def PERM(allowed=lambda s: s != "bb_expired", storable=lambda s: True, ok=("shop1.example", "shopB.example", "ngshop.example"), registry=None):
+def PERM(allowed=lambda s: s != "bb_expired", storable=lambda s: True, ok=("shop1.example", "shopb.example", "ngshop.example"), registry=None):
     from src.market import synthetic_permissions as sp
     return sp.synthetic(allowed=allowed, storable=storable, resale_ok_domains=ok, registry=registry)
 

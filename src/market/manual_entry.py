@@ -16,16 +16,16 @@ import csv
 import io
 from datetime import datetime, timedelta
 
+from src.market import condition as cnd
 from src.market import profit_classes as pc
 
 COLUMNS = ["product_name", "model_number", "jan", "purchase_price", "retail_store", "purchase_url", "stock_state", "item_condition", "purchase_conditions",
            "buyback_price", "buyback_store", "buyback_url", "buyback_conditions", "checked_at", "expires_at", "confirmed_by", "confirmation_note",
-           "region", "item_color", "color_scope", "resale_ok", "resale_evidence_url", "shipping_yen", "shipping_evidence_url",
-           "conditions_confirmed", "item_condition_confirmed", "resale_confirmed", "source_use_confirmed"]
+           "region", "item_color", "color_scope", "shipping_yen", "shipping_evidence_url",
+           "conditions_confirmed", "item_condition_confirmed"]
 YES = ("yes", "true", "1", "はい", "確認済み")
 STOCK = {"IN_STOCK", "OUT_OF_STOCK", "PREORDER", "LOTTERY", "UNKNOWN"}
 STOCK_JA = {"在庫あり": "IN_STOCK", "在庫なし": "OUT_OF_STOCK", "売り切れ": "OUT_OF_STOCK", "予約": "PREORDER", "抽選": "LOTTERY", "不明": "UNKNOWN"}
-NEW_CONDITIONS = ("new", "new_unopened", "新品", "未開封", "新品未開封")
 
 
 def _price(v):
@@ -85,8 +85,7 @@ def parse(text: str, now: datetime, *, max_age_hours: float = 24.0) -> dict:
         stale = (now - at).total_seconds() / 3600 > max_age_hours
         confirmed = bool(r.get("confirmed_by") and at)            # 確認者の入力があるときだけ。この関数が確認済みにすることはない
         yes = lambda k: bool(confirmed and r.get(k, "").lower() in YES)      # noqa: E731
-        conf4 = {"conditions": yes("conditions_confirmed"), "item_condition": yes("item_condition_confirmed"),
-                 "resale": bool(yes("resale_confirmed") and r.get("resale_evidence_url")), "source_use": yes("source_use_confirmed")}
+        conf4 = {"conditions": yes("conditions_confirmed"), "item_condition": yes("item_condition_confirmed")}
         ship = r.get("shipping_yen", "").replace(",", "")
         rows.append({"line": i, "name": name, "model_number": r.get("model_number") or None, "jan": r.get("jan") or None,
                      "purchase_price": pp, "retail_store": r.get("retail_store") or None, "purchase_url": r.get("purchase_url") or None,
@@ -96,8 +95,6 @@ def parse(text: str, now: datetime, *, max_age_hours: float = 24.0) -> dict:
                      "stale": stale, "human_confirmed": confirmed, "confirmed_by_present": bool(r.get("confirmed_by")),
                      "confirmation_note": r.get("confirmation_note") or None,
                      "region": r.get("region") or None, "color": r.get("item_color") or None, "color_scope": r.get("color_scope") or None,
-                     "resale_ok": (True if r.get("resale_ok", "").lower() in YES else False if r.get("resale_ok", "").lower() in ("no", "false", "0", "いいえ") else None),
-                     "resale_evidence_url": r.get("resale_evidence_url") or None,
                      "shipping_yen": int(ship) if ship.isdigit() else None, "shipping_evidence_url": r.get("shipping_evidence_url") or None,
                      "manual_confirmations": conf4,
                      "claimed_human_confirmed": str(raw.get("human_confirmed", "")).strip().lower() in ("true", "1", "yes")})
@@ -115,15 +112,15 @@ def to_observations(rows: list, now: datetime) -> dict:
                 "human_confirmed": r["human_confirmed"], "data_source": "manual_entry", "manual_confirmations": r["manual_confirmations"],
                 "region": r["region"], "color": r["color"]}
         if r["buyback_price"] is not None:
-            if r["condition"] and not str(r["condition"]).startswith(NEW_CONDITIONS):
-                skipped.append({"line": r["line"], "reason": "買取の商品状態が新品系でない"})
+            if not cnd.is_buyback_target(r["condition"]):              # 空・不明・「新品」だけ・中古などは、新品未開封の買取として使わない（補完しない）
+                skipped.append({"line": r["line"], "reason": "買取の商品状態が新品未開封と確認できない"})
             else:
                 buyback.append({**base, "source_id": r["buyback_store"], "price": r["buyback_price"], "condition": r["condition"] or "unknown",
-                                "url": r["buyback_url"], "evidence": "item", "color_scope": r["color_scope"],
+                                "url": r["buyback_url"], "evidence": "item" if r["buyback_url"] else "reference", "color_scope": r["color_scope"],
                                 "buyback_conditions_confirmed": r["manual_confirmations"]["conditions"]})
         if r["purchase_price"] is not None:
             retail.append({**base, "source_id": r["retail_store"], "price": r["purchase_price"], "stock_state": r["stock_state"], "url": r["purchase_url"],
-                           "item_condition": r["condition"], "resale_ok": r["resale_ok"], "resale_evidence_url": r["resale_evidence_url"],
+                           "item_condition": r["condition"],
                            "shipping_yen": r["shipping_yen"],
                            "shipping_basis": ("official:" + r["shipping_evidence_url"]) if (r["shipping_yen"] is not None and r["shipping_evidence_url"]) else "manual_unverified",
                            "purchase_conditions_confirmed": r["manual_confirmations"]["conditions"]})

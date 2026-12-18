@@ -29,6 +29,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from src.market import publication_guard as pg
+from src.market import strict_sanitize as ss
 
 SOURCE_KEYS = ("source", "source_name", "source_id", "store", "store_id", "store_name", "shop", "shop_name", "retailer", "seller", "operator",
                "buyback_shop", "market", "site", "vendor", "buyer")
@@ -632,7 +633,7 @@ def build_public(root: Path, out_dir: Path, policy: Policy, *, dirs=("docs", "ex
                     new = redact_json(obj, policy, stats)
                     new = _scrub(new, rx, stats)
                     if strict:
-                        new = strip_price_numbers(new, stats)
+                        new = ss.strip_json(new, stats)                          # 価格を意味するキーは型を問わず外し、文字列の価格の表記も伏せる
                     text = json.dumps(new, ensure_ascii=False, indent=1) + "\n"
                     resid = _residual_json(new, rx) if rx else 0
                     if resid:
@@ -646,7 +647,11 @@ def build_public(root: Path, out_dir: Path, policy: Policy, *, dirs=("docs", "ex
                     text = f.read_text(encoding="utf-8")
                     src_text = text
                     if strict and suf in (".html", ".htm"):
-                        text = mask_text_prices(text, stats)                     # 先に価格を伏せる（検査の側が見る形と同じ順序にする）
+                        text = ss.sanitize_html(text, stats)                     # 構造ごとに再構成して価格を出さない（タグ・属性・埋め込み JSON・インライン JS も）
+                    elif strict and suf in (".md", ".txt", ".xml"):
+                        text = ss.sanitize_text(text, stats)
+                    elif strict and suf in (".js", ".svg", ".css") and ss.code_has_price(text):
+                        raise ValueError("価格を含むコード（厳格モードでは出力しない）")
                     if rx is None:
                         new, resid = text, 0
                     elif suf in (".html", ".htm", ".xml"):
@@ -666,7 +671,7 @@ def build_public(root: Path, out_dir: Path, policy: Policy, *, dirs=("docs", "ex
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(f, dest)
             except (OSError, ValueError, UnicodeDecodeError) as e:
-                action, detail = "excluded", f"読めない（{type(e).__name__}）"
+                action, detail = "excluded", (str(e) if isinstance(e, ValueError) and "価格" in str(e) else f"読めない（{type(e).__name__}）")
             totals[action] += 1
             files.append({"path": str(rel), "action": action, "detail": detail, **{k: v for k, v in stats.items() if v}})
     return {"files": files, "totals": totals, "markers": len(markers), "hard_markers": len(hard)}
@@ -710,4 +715,13 @@ def verify_output(out_dir: Path, root: Path, policy: Policy) -> list:
                 n = 1
             if n:
                 bad.append((str(rel), f"禁止の値が残る（{n}）"))
+        if not policy.publishable_labels() and f.suffix.lower() in TEXT_SUFFIXES | {".json"}:      # 厳格モード: 再構成とは別の経路で、価格が残っていないかを検査する
+            try:
+                t = f.read_text(encoding="utf-8")
+                sfx = f.suffix.lower()
+                leaks = ss.leaks_in_html(t) if sfx in (".html", ".htm") else ss.leaks_in_json(json.loads(t)) if sfx == ".json" else ["price"] if ss.has_price(t) else []
+            except (OSError, UnicodeDecodeError, ValueError):
+                leaks = ["unreadable"]
+            if leaks:
+                bad.append((str(rel), f"価格が残る（厳格モード: {','.join(sorted(set(leaks))[:4])}）"))
     return bad

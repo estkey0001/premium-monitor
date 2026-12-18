@@ -67,7 +67,8 @@ def run(now, *, samples: Path | None, permissions, manual_csv: Path | None = Non
     res = mp.run(signals, idx=idx, buyback_obs=bb, retail_obs=rt, cost_defaults=DEFAULT_COSTS, now=now, permissions=permissions,
                  source_kinds={s: "feed" for s in {x.get("source_id") for x in signals}})
     res["data_origin"] = "sample" if samples else "none"
-    res["input"] = {"signals": len(signals), "per_file": per, "manual": manual, "formats_supported": 10}
+    from src.market import format_status as fs
+    res["input"] = {"signals": len(signals), "per_file": per, "manual": manual, "format_status": fs.status(root)}
     return res
 
 

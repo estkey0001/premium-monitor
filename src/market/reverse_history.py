@@ -112,7 +112,25 @@ def limits(sell, costs_total) -> dict:
 def _age_h(at, now):
     from src.market import profit_classes as _pc
     t = _pc.parse_dt(at)
-    return None if t is None else max(0.0, (now - t).total_seconds() / 3600)
+    if t is None:
+        return None
+    h = (now - t).total_seconds() / 3600
+    return None if h < -0.1 else max(0.0, h)            # 未来の日時（時計の誤り・不正）は鮮度を確認できない（新しいものとして扱わない）
+
+
+BUYBACK_FRESH_H = 24
+BUY_FRESH_H = 24
+
+
+def count_operators(observations: list) -> int:
+    """独立した買取先の数 = 運営会社の数（店舗名の数ではない）。運営会社が分からない取得元・重複した転載は数えない。"""
+    from src.collectors import buyback_rudeya_items as br
+    ops = set()
+    for o in observations or []:
+        st = br.STORE_MASTER.get(str((o or {}).get("source_id") or ""))
+        if st:
+            ops.add(st["operator"])
+    return len(ops)
 
 
 def tier(net, confidence) -> str:
@@ -131,7 +149,8 @@ def resale_status(url_or_domain: str, registry: dict | None = None, now=None, ca
 
 
 def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: dict | None, acquisition: dict | None,
-                    costs_total, now: datetime, history_comparable=None, resale_registry: dict | None = None) -> dict:
+                    costs_total, now: datetime, history_comparable=None, resale_registry: dict | None = None, permit=None,
+                    independent_operators: int = 0) -> dict:
     """1商品の逆引き（送料が確認できない利益は「参考利益」。実行可能は見積経費込みの利益と、必須条件の充足が要る）。bb_series: {取得元: 点の一覧}（取得元ごとに別。混ぜない）。current_sell: NPO の現在の買取観測（状態確認済み）。"""
     today = now.date()
     retail = daily(retail_pts)
@@ -154,34 +173,50 @@ def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: di
     official = cur_official if cur_official else (int(msrp) if msrp else None)
     net_ref = (sell - official - costs_total) if (sell and official and costs_total is not None) else None       # 送料 0 円の仮定を含む参考の利益
     from src.market import condition as cnd
-    cond_ok = bool(current_sell) and cnd.is_buyback_target(current_sell.get("condition"))      # 新品未開封と確認できた買取だけ。曖昧な前方一致・補完はしない
+    cs = current_sell or {}
+    age_cs = _age_h(cs.get("observed_at"), now)
+    ts_ok = age_cs is not None and age_cs <= BUYBACK_FRESH_H                                     # 未来・不正・期限切れの観測日時は確認済みにしない
+    cond_ok = bool(current_sell) and cnd.is_buyback_target(cs.get("condition"))                  # 新品未開封と確認できた買取だけ。欠落・曖昧な前方一致・補完はしない
+    exact = cs.get("is_exact_product_match") is True
+    evidence_ok = bool(cs.get("item_url") or cs.get("evidence") in ("item", "list_row_unique"))
+    price_ok = isinstance(cs.get("price"), (int, float)) and not isinstance(cs.get("price"), bool) and cs.get("price") > 0
+    permitted = bool(current_sell) and callable(permit) and bool(permit(cs))                     # 利用許可は正式な台帳から（観測があるだけでは許可にしない）
+    obs_valid = bool(cond_ok and exact and evidence_ok and ts_ok and price_ok and permitted)
+    observed_buyback = int(cs["price"]) if obs_valid else None
     acq = acquisition or {}
     buy = (acq.get("buy") or {})
     purchasable = bool(acq.get("buy_now"))
+    buy_age = _age_h(buy.get("last_checked_at") or buy.get("stock_checked_at"), now)          # 在庫の確認時刻（未来・不正は確認できない）
+    price_age = _age_h(buy.get("price_observed_at") or buy.get("last_checked_at") or buy.get("stock_checked_at"), now)
+    buy_price_confirmed = bool(buy.get("price")) and buy_age is not None and buy_age <= BUY_FRESH_H and price_age is not None and price_age <= BUY_FRESH_H
+    asell = acq.get("sell") or {}
+    same_obs = bool(obs_valid and asell and str(asell.get("store")) == str(cs.get("source_name")) and asell.get("price") == cs.get("price"))   # 購入側の集計が使った買取が、この観測と同一か
     resale = resale_status(buy.get("source_url") or buy.get("store"), resale_registry, now, p.get("category") or p.get("genre"))
-    # 見積経費込みの利益: 購入できる在庫があり、送料が公式の根拠つきで確認でき、買取（鮮度内）がそろったときの、購入側の集計（acq）の純利益
+    # 見積経費込みの利益: 購入できる在庫があり、送料が公式の根拠つきで確認でき、同一の買取観測で、購入側の集計の純利益が出ているとき
     ship_ok = bool(purchasable and acq.get("cost_status") in ("estimate_included", "all_verified"))
-    est_profit = acq.get("net_profit") if (ship_ok and isinstance(acq.get("net_profit"), int) and not isinstance(acq.get("net_profit"), bool)) else None
+    est_profit = acq.get("net_profit") if (ship_ok and same_obs and isinstance(acq.get("net_profit"), int) and not isinstance(acq.get("net_profit"), bool)) else None
     ver_profit = est_profit if acq.get("cost_status") == "all_verified" else None
-    cs = current_sell or {}
-    exact = cs.get("is_exact_product_match") is True
+    conditions_match = bool(purchasable and obs_valid and cnd.purchase_satisfies(cs.get("condition"), buy.get("condition")))
     pcol, ocol = str(p.get("color") or "").lower(), str(cs.get("color") or "").lower()
     facts = {"jan_match": bool(exact and p.get("jan_code")), "model_match": bool(exact and p.get("model_number")), "identity_ok": exact,
              "capacity_ok": True if exact else None,
              "color_ok": (True if (cs.get("color_scope") == "any" or (pcol and pcol == ocol) or (not pcol and not ocol)) else (None if not (pcol and ocol) else False)) if exact else None,
              "region_ok": True if cs.get("region") == "domestic" else None, "condition_new_ok": cond_ok,
-             "buyback_evidence_ok": bool(exact and (cs.get("item_url") or cs.get("evidence") in ("item", "list_row_unique"))),
-             "buyback_fresh_ok": cs.get("is_fresh") is True, "buyback_age_h": _age_h(cs.get("observed_at"), now),
-             "stock_ok": purchasable, "stock_age_h": _age_h(buy.get("last_checked_at"), now), "price_confirmed": bool(purchasable and buy.get("price")),
+             "buyback_evidence_ok": bool(exact and evidence_ok),
+             "buyback_fresh_ok": ts_ok, "buyback_age_h": age_cs,
+             "stock_ok": purchasable, "stock_age_h": buy_age, "price_confirmed": bool(purchasable and buy_price_confirmed),
              "resale_ok": resale == "OK", "shipping_confirmed": ship_ok, "costs_numeric": est_profit is not None, "costs_status": acq.get("cost_status"),
-             "permitted": bool(current_sell), "purchase_conditions_ok": bool(acq.get("class") == "C"), "buyback_conditions_ok": cond_ok,
-             "independent_sources": 0, "retail_item_url_ok": bool(buy.get("source_url") or buy.get("url"))}
+             "permitted": permitted, "purchase_conditions_ok": bool(acq.get("class") == "C" and conditions_match), "buyback_conditions_ok": cond_ok,
+             "independent_sources": int(independent_operators or 0), "retail_item_url_ok": bool(buy.get("source_url") or buy.get("url"))}
     from src.market import confidence as cf
     conf = cf.compute(facts)
     rec = {"product_id": p["id"], "name": p.get("name"), "category": p.get("genre"),
            "msrp_config": msrp, "official_current": cur_official, "official_basis": official_basis,
            "sources": {s: {k: v for k, v in d.items() if k != "_dm"} for s, d in per_source.items()},
-           "best_source": best_src, "current_buyback": sell, "independent_sources_fresh": len(fresh),
+           "best_source": best_src, "current_buyback": sell, "reference_buyback": sell, "observed_buyback": observed_buyback,
+           "observed_buyback_valid": obs_valid, "permitted": permitted, "same_observation": same_obs, "conditions_match": conditions_match,
+           "buyback_observed": bool(sell or current_sell), "buy_price_confirmed": buy_price_confirmed, "independent_operators": int(independent_operators or 0),
+           "independent_sources_fresh": len(fresh),
            "buyback_condition_confirmed": cond_ok, "confidence": conf["confidence"], "confidence_detail": conf,
            "est_costs_total": costs_total, "price_gap": (sell - official) if (sell and official) else None, "reference_profit": net_ref,
            "estimated_profit": est_profit, "verified_profit": ver_profit,
@@ -204,7 +239,7 @@ def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: di
 def classify(r: dict) -> tuple[str, str]:
     """実行可能 / 監視 / 参考 / 除外。購入可能でない商品を、S・A・B の実行可能に入れない。"""
     net = r.get("net_estimated")
-    if r.get("current_buyback") is None:
+    if r.get("current_buyback") is None and r.get("observed_buyback") is None:
         return "除外", "買取価格が古い・観測なし"
     if net is None:
         return "参考", "公式価格または経費が不明"
@@ -213,10 +248,34 @@ def classify(r: dict) -> tuple[str, str]:
     if r.get("resale_sourcing") == "NG" and r.get("purchasable_now"):
         return "除外", "転売目的の仕入れ不可の経路"
     t = r.get("tier_by_net")
-    if r.get("purchasable_now") and r.get("buyback_condition_confirmed") and r.get("resale_sourcing") == "OK" and t in ("S", "A", "B"):
+    if (r.get("purchasable_now") and r.get("observed_buyback_valid") and r.get("same_observation") and r.get("permitted") and r.get("conditions_match")
+            and r.get("buyback_condition_confirmed") and r.get("resale_sourcing") == "OK" and t in ("S", "A", "B")):
         return "実行可能" + t, "必須条件（識別・根拠・鮮度・仕入れ可・送料確認）を満たし、信頼度基準を満たす"
     if r.get("purchasable_now") and r.get("resale_sourcing") == "UNKNOWN" and (r.get("net_estimated") or 0) >= 5000:
         return "参考", "転売目的の仕入れ可否が未確認（UNKNOWN）。確認できるまで実行可能にしない"
     if str(r.get("availability") or "").startswith(("LOTTERY", "PREORDER")) or r.get("acq_class") == "B":
         return "監視", "抽選・予約・再入荷待ち"
     return "参考", "購入条件または買取条件が未確認" if net >= 0 else "除外"
+
+
+def funnel(recs: list) -> dict:
+    """段階ごとの商品数。前の段階を満たさない商品を、後の段階に数えない（買取観測があるだけでは利益比較済みにしない。参考利益・購入不能は実行可能の閾値から分離）。"""
+    ex = [r for r in recs if str(r.get("status", "")).startswith("実行可能")]
+    ref_ge = lambda n, rs: sum(1 for r in rs if (r.get("reference_profit") or -10**9) >= n)      # noqa: E731
+    est = lambda r: r.get("estimated_profit")                                                       # noqa: E731
+    return {"monitored": len(recs),
+            "buyback_observed": sum(1 for r in recs if r.get("buyback_observed")),
+            "valid_new_buyback": sum(1 for r in recs if r.get("observed_buyback_valid")),
+            "buy_price_confirmed": sum(1 for r in recs if r.get("buy_price_confirmed")),
+            "reference_comparable": sum(1 for r in recs if r.get("buy_price_confirmed") and (r.get("observed_buyback_valid") or r.get("reference_buyback"))),
+            "purchasable_now": sum(1 for r in recs if r.get("purchasable_now")),
+            "conditions_match": sum(1 for r in recs if r.get("conditions_match")),
+            "profit_computable": sum(1 for r in recs if est(r) is not None),
+            "est_black": sum(1 for r in recs if (est(r) or 0) > 0),
+            "verified_black": sum(1 for r in recs if (r.get("verified_profit") or 0) > 0 and r.get("est_costs_total") is not None),
+            "executable_ge_5000": sum(1 for r in ex if (est(r) or 0) >= 5000), "executable_ge_10000": sum(1 for r in ex if (est(r) or 0) >= 10000),
+            "executable_ge_30000": sum(1 for r in ex if (est(r) or 0) >= 30000),
+            "independent_ge_2": sum(1 for r in recs if (r.get("independent_operators") or 0) >= 2),
+            "lottery_or_restock_watch": sum(1 for r in recs if r.get("status") == "監視"),
+            "reference_profit_ge_5000": ref_ge(5000, recs), "reference_profit_ge_10000": ref_ge(10000, recs), "reference_profit_ge_30000": ref_ge(30000, recs),
+            "not_purchasable_reference_ge_5000": ref_ge(5000, [r for r in recs if not r.get("purchasable_now")])}

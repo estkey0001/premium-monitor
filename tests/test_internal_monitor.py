@@ -31,11 +31,18 @@ def make_root(tmp_path):
     n = tmp_path / "exports" / "normalized_price_observations"
     n.mkdir(parents=True)
     obs = [{"product_id": pid, "canonical_price_type": "BUYBACK_CASH", "is_fresh": True, "condition": "new_unopened", "is_exact_product_match": True,
-            "source_name": "買取A", "observed_at": NOW.isoformat(), "price": bb, "region": "domestic", "item_url": "https://kaitori.example/item/" + pid} for pid, bb in (("hot", 130000), ("red", 90000))]
+            "source_name": "買取A", "source_id": "src_kaitori_a", "observed_at": NOW.isoformat(), "price": bb, "region": "domestic", "item_url": "https://kaitori.example/item/" + pid} for pid, bb in (("hot", 130000), ("red", 90000))]
     (n / "latest.json").write_text(json.dumps({"observations": obs}), encoding="utf-8")
     (tmp_path / "config" / "resale_sourcing.yaml").write_text(
         "routes:\n  - {domain: s1.example, status: OK, evidence_url: 'https://s1.example/terms', checked_on: '2026-12-01'}\n", encoding="utf-8")
     return tmp_path
+
+
+def _ledger2():
+    """小売の取得元 s1 と、買取の取得元（観測の source_id）の両方を許可した台帳。"""
+    l1 = ledger("s1")
+    l2 = ledger("src_kaitori_a")
+    return {**l1, "sources": l1["sources"] + l2["sources"]}
 
 
 def test_連携_計画だけ_利益商品は利益候補_赤字は休止_取得しない(tmp_path):
@@ -49,12 +56,13 @@ def test_連携_計画だけ_利益商品は利益候補_赤字は休止_取得�
 
 def test_連携_購入可能なら実行可能になり_通知候補は配信しない_台帳が空なら取得しない(tmp_path):
     root = make_root(tmp_path)
-    acq = [{"product_id": "hot", "buy_now": True, "buy": {"price": 100000, "source_url": "https://s1.example/hot", "last_checked_at": NOW.isoformat()}, "class": "C",
+    acq = [{"product_id": "hot", "buy_now": True, "sell": {"store": "買取A", "price": 130000},
+            "buy": {"price": 100000, "source_url": "https://s1.example/hot", "last_checked_at": NOW.isoformat(), "condition": "new_unopened"}, "class": "C",
             "cost_status": "estimate_included", "net_profit": 130000 - 100000 - 1800, "diagnostics": {"availability": ""}}]
     cat = {"stores": {"s1": {"name": "s1", "parser": "parse_nikon_direct"}},
            "entries": [{"product_id": p, "store_id": "s1", "url": f"https://s1.example/{p}", "expected_model_number": "Z8", "expected_jan": JAN} for p in ("hot", "red")]}
     calls = []
-    out = im.run(NOW, acquisition_rows=acq, fetch=lambda u: calls.append(u) or (page(), ""), catalog=cat, ledger=ledger("s1"), root=root, clock=lambda: NOW)
+    out = im.run(NOW, acquisition_rows=acq, fetch=lambda u: calls.append(u) or (page(), ""), catalog=cat, ledger=_ledger2(), root=root, clock=lambda: NOW)
     assert [e["product_id"] for e in out["executable"]] == ["hot"] and out["executable"][0]["net_estimated"] == 130000 - 100000 - 1800
     assert [c["kind"] for c in out["notification_candidates"]] == ["executable"] and all(c["notify"] is False for c in out["notification_candidates"])
     assert [u.rsplit("/", 1)[1] for u in calls] == ["hot"]           # 赤字（休止）の商品は取りに行かない

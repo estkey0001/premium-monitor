@@ -76,7 +76,7 @@ def run(now: datetime, *, acquisition_rows: list, fetch=None, catalog: dict | No
     from src.market import stock_probe as sp
     from src.market import watch_priority as wp
     ledger = pg.load_ledger() if ledger == "load" else ledger
-    analysis = rle.run(root, now, acquisition_rows)                                                   # ① 前回までの状態で優先順位を決める
+    analysis = rle.run(root, now, acquisition_rows, ledger=ledger)                                                   # ① 前回までの状態で優先順位を決める
     recs = analysis["products"]
     iv = wp.intervals(recs)
     out = {"generated_at": now.isoformat(timespec="seconds"), "data_kind": "real_existing_data", "flags": analysis["flags"],
@@ -117,7 +117,7 @@ def run(now: datetime, *, acquisition_rows: list, fetch=None, catalog: dict | No
     def profit_fn(n, h):
         # ③〜⑦: 最新の取得結果（失敗を含む）で購入側の集計を作り直し、利益を再計算して、今も購入できる実行可能だけを候補にする
         rows = acquire(n, list(h["entries"].values()), ledger) if acquire else acquisition_rows
-        fresh_recs = rle.run(root, n, rows)["products"]
+        fresh_recs = rle.run(root, n, rows, ledger=ledger)["products"]
         ex, dropped = _executable(fresh_recs, h, n)
         out["dropped_executable"] = dropped
         out["_recs_after"] = fresh_recs

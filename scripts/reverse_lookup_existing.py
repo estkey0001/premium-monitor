@@ -27,7 +27,19 @@ def _load(rel: str, root: Path = ROOT):
         return {}
 
 
-def run(root: Path, now: datetime, acquisition_rows: list | None = None) -> dict:
+def _pd_sid(o: dict) -> str:
+    """観測に source_id が無いとき、取得元の名前から台帳の取得元 ID に解決する（解決できなければ空 = 許可なし）。"""
+    import yaml
+    from src.collectors import buyback_rudeya_items as br
+    name = str(o.get("source_name") or "")
+    for sid, st in br.STORE_MASTER.items():
+        if name and name in (st.get("name"), sid):
+            return sid
+    return ""
+
+
+def run(root: Path, now: datetime, acquisition_rows: list | None = None, ledger=None) -> dict:
+    """ledger: 公開許可台帳（None = 台帳なし = すべて許可なし）。利用許可は台帳だけで決める。"""
     import yaml
 
     from src.market import profit_classes as pc
@@ -42,6 +54,12 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None) -> dict
     from src.market import condition as cnd
     from src.market import permissions as perm
     registry = perm.load_registry(root)                    # 転売目的の仕入れ可否の台帳（OK は根拠つきで人が足したものだけ）
+    from src.market import publication_guard as pg
+    from src.market import product_discovery as _pd
+
+    def permit(o):                                         # 買取観測の利用許可: 台帳の取得元（観測の source_id）が取得・内部利用を許可しているときだけ
+        sid = o.get("source_id") or _pd_sid(o)
+        return bool(sid) and pg.can_use_internally(ledger, sid, now)
     out = []
     for p in products:
         pid = p["id"]
@@ -53,14 +71,17 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None) -> dict
                 bb.setdefault(s.get("source"), []).extend(s.get("points") or [])
             elif s.get("kind") == "retail":
                 retail = s.get("points") or []
-        cur = None
+        cur, cur_obs = None, []
         for o in npo:                                          # 現在の買取の観測（新品系・鮮度あり）。履歴の無い取得元は現在の1点として足す
             if (o.get("product_id") == pid and o.get("canonical_price_type") == "BUYBACK_CASH" and o.get("is_fresh") is True
                     and cnd.is_buyback_target(o.get("condition")) and o.get("is_exact_product_match") is True):
                 bb.setdefault(o.get("source_name"), []).append({"at": o.get("observed_at"), "price": o.get("price")})
-                if cur is None or (o.get("price") or 0) > (cur.get("price") or 0):
-                    cur = o
-        out.append(rh.analyze_product(p, bb, retail, cur, acq.get(pid), total, now, resale_registry=registry))
+                if permit(o) and (cur is None or (o.get("price") or 0) > (cur.get("price") or 0)):
+                    cur = o                                                       # 現在の観測として使うのは、許可された取得元のものだけ
+                if permit(o):
+                    cur_obs.append({"source_id": o.get("source_id") or _pd_sid(o)})
+        out.append(rh.analyze_product(p, bb, retail, cur, acq.get(pid), total, now, resale_registry=registry, permit=permit,
+                                      independent_operators=rh.count_operators(cur_obs)))
     def src_any(r, win, f):
         return any(f(v[win]) for v in r["sources"].values())
     flags = {
@@ -77,12 +98,14 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None) -> dict
         "surge": sum(1 for r in out if r["any_surge"]),
         "lottery_or_restock_watch": sum(1 for r in out if r["status"] == "監視"),
         "narrowed": sum(1 for r in out if r["narrowed"]),
-        "net_ge_5000": sum(1 for r in out if (r["net_estimated"] or -10**9) >= 5000),
-        "net_ge_10000": sum(1 for r in out if (r["net_estimated"] or -10**9) >= 10000),
-        "net_ge_30000": sum(1 for r in out if (r["net_estimated"] or -10**9) >= 30000),
+        # 旧: net_ge_*（参考利益・購入不能の商品を含んでいた）。実行可能な商品の閾値は funnel（executable_ge_*）、参考は reference_profit_ge_*
+        "net_ge_5000": sum(1 for r in out if (r["estimated_profit"] or -10**9) >= 5000),
+        "net_ge_10000": sum(1 for r in out if (r["estimated_profit"] or -10**9) >= 10000),
+        "net_ge_30000": sum(1 for r in out if (r["estimated_profit"] or -10**9) >= 30000),
         "purchasable_now": sum(1 for r in out if r["purchasable_now"]),
         "profit_vanishes_after_revision": sum(1 for r in out if (r.get("future") or {}).get("profit_vanishes_after_revision")),
         "status": dict(Counter(r["status"] for r in out)),
+        "funnel": rh.funnel(out),
     }
     return {"generated_at": now.isoformat(timespec="seconds"), "data_kind": "real_existing_data", "cost_basis": "configured_estimate",
             "est_costs_total": total, "assumptions": ["買取側の履歴の状態（新品・未開封）は記録が無い。現在の観測で確認できた分だけ新品系", "購入側の送料は0円と仮定（未確認）"],
@@ -90,10 +113,15 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None) -> dict
 
 
 def main() -> int:
+    import argparse
+    from src.market import publication_guard as pg
     from src.tcg.models import now_jst
     import product_acquisition_status as pas
-    now = now_jst()
-    res = run(ROOT, now, pas.build(now)["rows"])
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--now", help="評価日時（時刻つき ISO。変更前後の比較用）")
+    a = ap.parse_args()
+    now = datetime.fromisoformat(a.now) if a.now else now_jst()
+    res = run(ROOT, now, pas.build(now)["rows"], ledger=pg.load_ledger())
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(res["flags"], ensure_ascii=False))

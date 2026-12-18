@@ -36,14 +36,15 @@ def setup(tmp_path, sell=130000, resale_ok=True, member=False, approved=True):
     npp = root / "exports" / "normalized_price_observations" / "latest.json"
     d = json.loads(npp.read_text(encoding="utf-8"))
     for o in d["observations"]:
-        o.update(region="domestic")
+        o.update(region="domestic", source_id="src_kaitori_a", source_name="買取A")
     npp.write_text(json.dumps(d), encoding="utf-8")
     fx = tmp_path / "fx"
     fx.mkdir(exist_ok=True)
     cat = tmp_path / "catalog.yaml"
     cat.write_text(yaml.safe_dump(catalog("s1", products=(PID,))), encoding="utf-8")
     led = tmp_path / "ledger.json"
-    led.write_text(json.dumps(ledger("s1")), encoding="utf-8")
+    l1, l2 = ledger("s1"), ledger("src_kaitori_a")                     # 小売の取得元と、買取の取得元（観測の source_id）の両方を許可
+    led.write_text(json.dumps({**l1, "sources": l1["sources"] + l2["sources"]}), encoding="utf-8")
     return root, fx, cat, led
 
 

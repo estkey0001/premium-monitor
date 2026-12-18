@@ -64,7 +64,7 @@ def snapshot(entries) -> dict:
     snap = {}
     for e in entries:
         if isinstance(e, dict) and e.get("key"):
-            snap[e["key"]] = {"state": e.get("state"), "price": e.get("price") if isinstance(e.get("price"), int) else None,
+            snap[e["key"]] = {"store_id": e.get("store_id"), "product_id": e.get("product_id"), "state": e.get("state"), "price": e.get("price") if isinstance(e.get("price"), int) else None,
                               "checked_at": e.get("last_checked_at")}
     return snap
 
@@ -94,24 +94,51 @@ def _signature(cand: dict) -> str:
 
 
 def dedupe(ledger: dict, cands: list, now: datetime, cooldown_h: float = DEDUPE_COOLDOWN_H) -> tuple[list, dict]:
-    """同じ内容（商品・購入先・購入価格・純利益）の候補は、cooldown_h の間は再び出さない。(新しい候補, 更新した台帳)。配信はしない。"""
+    """同じ内容（商品・購入先・購入価格・純利益）の候補は、cooldown_h の間は再び出さない。(新しく生成した候補, 更新した「生成した記録」の台帳)。
+    台帳は「候補を生成した」記録であって「配信した」記録ではない（配信はしない。delivered は常に False）。台帳の値は {generated_at, store_id}。"""
     led = dict(ledger or {})
     fresh = []
     for c in cands:
         sig = _signature(c)
-        last = _dt(led.get(sig))
+        v = led.get(sig)
+        last = _dt(v.get("generated_at") if isinstance(v, dict) else v)
         if last is not None and now - last < timedelta(hours=cooldown_h):
             continue
-        led[sig] = now.isoformat(timespec="seconds")
-        fresh.append({**c, "notify": False, "delivered": False})
+        led[sig] = {"generated_at": now.isoformat(timespec="seconds"), "store_id": (c.get("buy") or {}).get("channel") or ""}
+        fresh.append({**c, "generated": True, "notify": False, "delivered": False})
     cutoff = now - timedelta(hours=cooldown_h * 4)
-    return fresh, {k: v for k, v in led.items() if (_dt(v) or now) >= cutoff}
+    return fresh, {k: v for k, v in led.items() if (_dt(v.get("generated_at") if isinstance(v, dict) else v) or now) >= cutoff}
 
 
 def due(attempts: dict, store_id: str, now: datetime, min_interval_min: float = MIN_INTERVAL_MIN) -> bool:
     """その販売店を今回確認してよいか（前回の試行から最短間隔を空ける。実行をまたいで守る）。"""
     last = _dt((attempts or {}).get(store_id))
     return last is None or now - last >= timedelta(minutes=min_interval_min)
+
+
+class Pacer:
+    """同じ取得元への取得の間隔（polite の MIN_INTERVAL・取得元の rate_limit）を、時計と待ちを注入して守る（テストでは実際に待たない）。
+    実取得では polite_wait も同じ間隔を守るので、ここで待った後はそちらで二重に待たない。"""
+
+    def __init__(self, fetch, source_of, sleep, monotonic, interval_sec_of=None):
+        from src.collectors import polite
+        self.fetch, self.source_of, self.sleep, self.monotonic = fetch, source_of, sleep, monotonic
+        self.interval_of = interval_sec_of or (lambda s: max(polite.MIN_INTERVAL_SEC, (polite.source_rate_limit_sec(s) or 0) if s else 0))
+        self.last: dict = {}
+        self.waits: list = []
+
+    def __call__(self, url: str):
+        s = self.source_of(url)
+        t = self.monotonic()
+        if s in self.last:
+            need = self.interval_of(s) - (t - self.last[s])
+            if need > 0:
+                self.sleep(need)
+                self.waits.append((s, round(need, 3)))
+        try:
+            return self.fetch(url)
+        finally:
+            self.last[s] = self.monotonic()
 
 
 class StopOnFailures:

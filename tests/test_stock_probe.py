@@ -55,7 +55,7 @@ def test_前回との差_価格変化_復活_売り切れ_同じ確認は数え�
 
 
 def cand(price=100000, profit=28000):
-    return {"product_id": "p", "net_profit": profit, "buy": {"source_url": "https://s1.example/p", "price": price}}
+    return {"product_id": "p", "net_profit": profit, "buy": {"source_url": "https://s1.example/p", "price": price, "channel": "s1"}}
 
 
 def test_通知候補は重複させず_配信もしない():
@@ -168,4 +168,5 @@ def test_通し_販売価格_在庫_購入条件_買取照合_経費_利益_通�
     assert r2["candidates"] == []
     late = NOW + timedelta(hours=4)
     r3 = probe.run(cat, lambda u: (None, "site_blocked"), late, ledger("s1"), r2["_state"], hist, profit_fn=profit_fn)
-    assert r3["candidates"] == [] and not r3["groups"]["buy_now"] and r3["groups"]["seen_in_stock_24h"]   # 取得に失敗しても古い在庫を最新にしない
+    assert r3["candidates"] == [] and not r3["groups"]["buy_now"] and not r3["groups"]["seen_in_stock_24h"]   # 取得に失敗しても古い在庫を最新にしない
+    assert r3["groups"]["unknown"][0]["failure_reason"] == "site_blocked" and r3["groups"]["unknown"][0]["last_known_state"] == "IN_STOCK"   # 最新の試行が失敗: 失敗の理由を持つ unknown

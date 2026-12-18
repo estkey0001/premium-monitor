@@ -103,25 +103,73 @@ def _has_digits(v) -> bool:
     return False
 
 
+
+class Ctx:
+    """価格の公開が許可された取得元の判定。labels: {正規化した取得元の名前 → 価格の公開が許可されているか}。policy: public_gate.Policy（JSON の判定用）。
+    None（または labels が空）なら、本文の価格はすべて伏せる。"""
+
+    def __init__(self, labels: dict | None = None, policy=None):
+        self.labels = {k: v for k, v in (labels or {}).items() if len(k) >= 2 and not k.replace(".", "").isdigit()}
+        self.policy = policy
+
+    def found(self, text: str) -> tuple:
+        """(見つかった取得元の名前の集合, すべて価格公開が許可されているか)。1 つも見つからなければ ({}, False)。"""
+        t = _norm(text).lower()
+        hits = set()
+        for k in self.labels:
+            i = t.find(k)
+            while i != -1:
+                j = i + len(k)
+                if not ((k[0].isascii() and k[0].isalnum() and i > 0 and t[i - 1].isascii() and t[i - 1].isalnum())
+                        or (k[-1].isascii() and k[-1].isalnum() and j < len(t) and t[j].isascii() and t[j].isalnum())):
+                    hits.add(k)
+                    break
+                i = t.find(k, j)
+        return hits, bool(hits) and all(self.labels[k] for k in hits)
+
+    def attr_ok(self, label) -> bool:
+        return bool(self.labels.get(_norm(label).lower(), False))
+
+
+TIGHT = {"tr", "li", "article", "dd", "dt", "p", "section", "details", "div"}
+TIGHT_MAX = 240
+ROWS = {"tr", "li", "article", "dd", "dt", "p", "section", "details", "div", "tbody", "table", "ul", "ol", "dl", "main", "body"}
+VOID = {"br", "hr", "img", "input", "meta", "link", "source", "wbr", "area", "base", "col", "embed", "param", "track"}
+
+
 class _Rebuild(HTMLParser):
-    def __init__(self, stats: dict):
+    def __init__(self, stats: dict, ctx: "Ctx | None" = None):
         super().__init__(convert_charrefs=True)
         self.out: list = []
         self.stats = stats
+        self.ctx = ctx or Ctx()
         self._raw: str | None = None         # script / style の中
         self._script_attrs: dict = {}
+        self.stack = [{"tag": "#root", "ds": None, "text": [], "pend": []}]
 
     def _bump(self, k, n=1):
         self.stats[k] = self.stats.get(k, 0) + n
 
+    def _ds(self):
+        return self.stack[-1]["ds"]
+
+    def _row_entry(self):
+        for e in reversed(self.stack):
+            if e["tag"] in ROWS or e["tag"] == "#root":
+                return e
+        return self.stack[0]
+
     # --- タグ ---
-    def _attrs_text(self, tag, attrs):
+    def _attrs_text(self, tag, attrs, ds):
         parts, changed = [], False
         for k, v in attrs:
             if v is None:
                 parts.append(k)
                 continue
             nv = v
+            if ds is True and k != "data-source":
+                parts.append(f'{k}="{_html.escape(nv, quote=True)}"')             # 価格公開が許可された取得元の記録の中の属性
+                continue
             if PRICE_ATTR.search(k) and re.search(r"\d", _norm(v)):
                 nv, changed = "", True                              # 価格を意味する属性名（data-price など）は値ごと空にする
                 self._bump("price_attrs_blanked")
@@ -137,31 +185,74 @@ class _Rebuild(HTMLParser):
             parts.append(f'{k}="{_html.escape(nv, quote=True)}"')
         return parts, changed
 
+    def _entry_for(self, tag, attrs):
+        ds = self._ds()
+        for k, v in attrs:
+            if k == "data-source" and v:
+                ds = self.ctx.attr_ok(v)                              # 要素が取得元を明示している: その取得元の許可に従う（子孫へ引き継ぐ）
+        return {"tag": tag, "ds": ds, "text": [], "pend": []}
+
     def handle_starttag(self, tag, attrs):
-        parts, changed = self._attrs_text(tag, attrs)
+        ent = self._entry_for(tag, attrs)
+        parts, changed = self._attrs_text(tag, attrs, ent["ds"])
         self.out.append(f"<{tag}" + ("".join(" " + p for p in parts)) + ">")
+        if tag not in VOID:
+            self.stack.append(ent)
         if tag in ("script", "style"):
             self._raw, self._script_attrs = tag, dict(attrs)
             self._buf: list = []
 
     def handle_startendtag(self, tag, attrs):
-        parts, changed = self._attrs_text(tag, attrs)
+        ent = self._entry_for(tag, attrs)
+        parts, changed = self._attrs_text(tag, attrs, ent["ds"])
         self.out.append(f"<{tag}" + ("".join(" " + p for p in parts)) + " />")
+
+    def _close_entry(self):
+        e = self.stack.pop()
+        parent = self.stack[-1]
+        txt = " ".join(e["text"])
+        if e["pend"]:
+            tight = e["tag"] in TIGHT and len(_norm(txt)) <= TIGHT_MAX              # 取得元と価格が同じ小さな要素にあるときだけ結びつける（広い要素は結びつけない）
+            found, ok = self.ctx.found(txt) if tight else (set(), False)
+            if found:
+                for idx, orig, masked in e["pend"]:
+                    self.out[idx] = orig if ok else masked           # 取得元の名前を含む最小の要素: その許可に従う
+                    if ok:
+                        self._bump("prices_kept_attributed")
+            else:
+                parent["pend"].extend(e["pend"])                    # 取得元が分からない: 外側の要素で判定する（最後まで分からなければ伏せる）
+        parent["text"].append(txt)
 
     def handle_endtag(self, tag):
         if self._raw == tag:
             self.out.append(self._flush_raw())
             self._raw = None
+        for i in range(len(self.stack) - 1, 0, -1):
+            if self.stack[i]["tag"] == tag:
+                while len(self.stack) > i:
+                    self._close_entry()
+                break
         self.out.append(f"</{tag}>")
 
     def handle_data(self, data):
         if self._raw:
             self._buf.append(data)
             return
+        top = self.stack[-1]
+        top["text"].append(data)
         new, n = mask_text(data)
-        if n:
-            self._bump("text_prices_masked", n)
-        self.out.append(_html.escape(new, quote=False))
+        if not n:
+            self.out.append(_html.escape(data, quote=False))
+            return
+        self._bump("text_prices_masked", n)
+        orig, masked = _html.escape(data, quote=False), _html.escape(new, quote=False)
+        if top["ds"] is True:
+            self.out.append(orig)
+        elif top["ds"] is False:
+            self.out.append(masked)
+        else:
+            self.out.append(masked)                                 # 既定は伏せる。行の判定で許可が確認できたら戻す
+            self._row_entry()["pend"].append((len(self.out) - 1, orig, masked))
 
     def handle_comment(self, data):
         new, n = mask_text(data)
@@ -193,32 +284,53 @@ class _Rebuild(HTMLParser):
                 self._bump("json_scripts_emptied")
                 return ""
             st: dict = {}
-            new = strip_json(obj, st)
+            if self.ctx.policy is not None:
+                from src.market import public_gate as _pg
+                new = _pg.redact_json(obj, self.ctx.policy, st)       # 取得元ごとの許可で判定（取得元が特定できない価格は外す）
+            else:
+                new = strip_json(obj, st)
             for k, v in st.items():
-                self._bump("json_" + k, v)
+                if not k.startswith("_"):
+                    self._bump("json_" + k, v)
             return json.dumps(new, ensure_ascii=False).replace("</", "<\\/")
-        if has_price(body):                                        # インライン JS（初期状態・データの埋め込みなど）: 価格を含むものは中身を空にする
+        if code_has_price(body):                                   # インライン JS（初期状態・データの埋め込みなど）: 価格を含むものは中身を空にする
             self._bump("inline_scripts_emptied")
             return "/* removed: price data */"
         return body
 
+    def close(self):
+        super().close()
+        while len(self.stack) > 1:
+            self._close_entry()
 
-def sanitize_html(text: str, stats: dict) -> str:
-    p = _Rebuild(stats)
+
+def sanitize_html(text: str, stats: dict, ctx: "Ctx | None" = None) -> str:
+    p = _Rebuild(stats, ctx)
     p.feed(text)
     p.close()
     return "".join(p.out)
 
 
-def sanitize_text(text: str, stats: dict) -> str:
-    new, n = mask_text(text)
-    if n:
-        stats["text_prices_masked"] = stats.get("text_prices_masked", 0) + n
-    return new
+def sanitize_text(text: str, stats: dict, ctx: "Ctx | None" = None) -> str:
+    """行ごと: 価格を含む行は、価格公開が許可された取得元の名前だけを含むときに限り残す。それ以外は伏せる。"""
+    ctx = ctx or Ctx()
+    out = []
+    for ln in text.splitlines(keepends=True):
+        new, n = mask_text(ln)
+        if n:
+            found, ok = ctx.found(ln)
+            if ok:
+                out.append(ln)
+                continue
+            stats["text_prices_masked"] = stats.get("text_prices_masked", 0) + n
+        out.append(new)
+    return "".join(out)
 
 
 def code_has_price(text: str) -> bool:
-    return has_price(text)
+    """コード（JS・SVG・CSS）に価格がありうるか。キー付きの数字・価格の表記に加え、キーの無い 5 桁以上の数字（変数への代入など）も、取得元を特定できないので価格とみなす。"""
+    t = _norm(text)
+    return has_price(text) or bool(BARE_NUMBER.search(re.sub(r"#[0-9a-fA-F]{6,8}\b|0x[0-9a-fA-F]+|\bu\+[0-9a-f]+", "", t)))
 
 
 def leaks_in_html(text: str) -> list:
@@ -271,11 +383,19 @@ def leaks_in_html(text: str) -> list:
     return found
 
 
+def _scalar_or_scalar_list(v) -> bool:
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, (int, float, str)):
+        return True
+    return isinstance(v, list) and bool(v) and all(isinstance(e, (int, float, str)) and not isinstance(e, bool) for e in v)
+
+
 def _json_price_keys(x, path="") -> list:
     out = []
     if isinstance(x, dict):
         for k, v in x.items():
-            if KEY_RE.search(str(k)) and not isinstance(v, bool) and v not in (None, "") and _has_digits(v):
+            if KEY_RE.search(str(k)) and _scalar_or_scalar_list(v) and v not in (None, "") and _has_digits(v):     # 入れ子の記録は子を個別に検査する（件数を持つ要約を価格と誤認しない）
                 out.append(f"{path}/{k}")
             out += _json_price_keys(v, f"{path}/{k}")
     elif isinstance(x, list):
@@ -289,3 +409,29 @@ def leaks_in_json(obj) -> list:
     if has_price(json.dumps(obj, ensure_ascii=False)):
         out.append("notation")
     return out
+
+
+_BOUNDARY = re.compile(r"<(?:tr|li|p|div|article|dd|dt|section|details|h[1-6])\b|\n")
+
+
+def leaks_unattributed(text: str, ctx: "Ctx") -> list:
+    """独立検査（再構成とは別の経路）: 価格の表記・キー付きの数字の前後に、価格公開が許可された取得元の名前（または data-source）が無いものを返す。
+    取得元の名前が近くにあっても、許可のない取得元の名前が混じっていれば漏れとみなす。"""
+    raw = _html.unescape(text)
+    t = _norm(raw)
+    low = t.lower()
+    bad = []
+    for m in list(PRICE_NOTATION.finditer(t)) + list(KEYED_NUMBER.finditer(t)):
+        pm = list(_BOUNDARY.finditer(low, 0, m.start()))
+        a = pm[-1].start() if pm else 0
+        nm = _BOUNDARY.search(low, m.end())
+        b = nm.start() if nm else len(low)
+        found, ok = ctx.found(low[a:b])
+        if found and ok:
+            continue
+        pre = low[max(0, m.start() - 1500):m.start()]
+        ds = re.findall(r'data-source="([^"]*)"', pre)
+        if ds and ctx.attr_ok(ds[-1]):
+            continue
+        bad.append(t[max(0, m.start() - 12):m.end() + 4])
+    return bad

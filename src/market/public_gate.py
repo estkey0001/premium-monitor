@@ -33,7 +33,18 @@ from src.market import strict_sanitize as ss
 
 SOURCE_KEYS = ("source", "source_name", "source_id", "store", "store_id", "store_name", "shop", "shop_name", "retailer", "seller", "operator",
                "buyback_shop", "market", "site", "vendor", "buyer")
-_PRICE_KEY = re.compile(r"price|yen|jpy|円|profit|gap|margin|cost|net_|spread|shipping|buyback|sell|価格|利益|差額|amount|median|average|avg", re.I)
+_PRICE_KEY = re.compile(r"price|yen|jpy|円|profit|gap|margin|cost|net_|spread|shipping|buyback|sell|価格|利益|差額|amount|median|average|avg|ratio|rate\b|_rate|"
+                        r"(?:^|_)(?:max|min|best|highest|lowest|top|floor|ceiling|limit)(?:_|$)|率|最高|最安|上限|中央値|平均", re.I)
+STOCK_KEYS = {"state", "stock_state", "stock_checked_at", "last_checked_at", "stock_evidence", "in_stock", "availability", "stock", "purchase_limit", "membership_required"}
+
+
+def _is_pv(k, v) -> bool:
+    """価格系のキーで、数値または数字を含む文字列（価格・利益・率・最高値など）。"""
+    if not _PRICE_KEY.search(str(k)) or isinstance(v, bool):
+        return False
+    if isinstance(v, list):                                   # 価格の配列（[130000, 128000] など）。要素がすべて数値・数字を含む文字列のとき
+        return bool(v) and all(_is_pv(k, e) for e in v)
+    return isinstance(v, (int, float)) or (isinstance(v, str) and bool(re.search(r"\d", unicodedata.normalize("NFKC", v))))
 _URLISH = re.compile(r"^https?://", re.I)
 PRICE_TEXT = re.compile(r"[¥￥]\s?\d[\d,]{2,}|\d[\d,]{3,}\s?円|\"price\"\s*:\s*\d{3,}|\d{1,3}(?:,\d{3})+")
 TEXT_SUFFIXES = {".html", ".htm", ".md", ".txt", ".xml", ".js", ".svg", ".css"}
@@ -76,6 +87,10 @@ class Policy:
     """現在の台帳に基づく判定。aliases: {表示名・識別子の正規化 → ledger の source_id}。解決できない名前は None（非公開）。"""
 
     def __init__(self, ledger, now: datetime, aliases: dict | None = None, domains: dict | None = None):
+        try:
+            ledger = ledger if ledger is not None and not pg._handoff().validate_ledger(ledger) else None      # 破損した台帳は「台帳なし」（すべて非公開）
+        except Exception:
+            ledger = None
         self.ledger, self.now = ledger, now
         self.aliases = {_norm(k): v for k, v in (aliases or {}).items()}
         for e in (ledger or {}).get("sources", []) if isinstance(ledger, dict) else []:
@@ -97,6 +112,20 @@ class Policy:
     def url_ok(self, label, url) -> bool:
         sid = self.source_id(label)
         return bool(sid) and pg.url_publishable(self.ledger, sid, str(url), self.now)
+
+    def agg_ok(self, labels, kind) -> bool:
+        """集計値を公開してよいか: 構成元が 2 つ以上（別の取得元）で、すべてが台帳に解決でき、集計の公開と、その種類（kind）を許可している。"""
+        sids = {self.source_id(x) for x in labels or [] if isinstance(x, str)}
+        if len(labels or []) < 2 or None in sids or len(sids) < 2 or not isinstance(kind, str):
+            return False
+        h = pg._handoff()
+        for sid in sids:
+            if not pg.can_store(self.ledger, sid, self.now) or not h.permission(self.ledger, sid, "aggregate_publish_allowed", self.now)[0]:
+                return False
+            e = next((x for x in (self.ledger or {}).get("sources", []) if isinstance(x, dict) and x.get("source_id") == sid), {})
+            if kind not in (e.get("aggregate_kinds") or []):
+                return False
+        return True
 
     def publishable_labels(self) -> set:
         return {a for a, sid in self.aliases.items() if self.perms(a)["price"] or self.perms(a)["stock"]}
@@ -140,7 +169,7 @@ def _labels(d: dict) -> list:
 
 def _has_price(x) -> bool:
     if isinstance(x, dict):
-        return any((_PRICE_KEY.search(str(k)) and isinstance(v, (int, float)) and not isinstance(v, bool)) or _has_price(v) for k, v in x.items())
+        return any(_is_pv(k, v) or _has_price(v) for k, v in x.items())
     if isinstance(x, list):
         return any(_has_price(v) for v in x)
     return False
@@ -159,31 +188,33 @@ def _decide(d: dict, policy: Policy):
     labs = _labels(d)
     if not labs:
         return None
-    bearing = any(_PRICE_KEY.search(str(k)) and isinstance(v, (int, float)) and not isinstance(v, bool) for k, v in d.items()) or any(
+    bearing = any(_is_pv(k, v) for k, v in d.items()) or any(
         isinstance(v, (list, dict)) and _has_price(v) for v in d.values()) or any(isinstance(v, str) and _URLISH.match(v) for v in d.values())
     if not bearing:
         return None                                         # 取得元の名前だけで、価格・URL を持たない（公開してよい）
     k0, label = labs[0]
     p = policy.perms(label)
     if p["price"]:
-        return (True, False, not policy.url_ok(label, next((v for v in d.values() if isinstance(v, str) and _URLISH.match(v)), "")), label)
+        # 価格だけの許可は在庫を出さない（在庫は別の許可）。在庫の許可もあれば在庫は残る
+        return (True, False, not policy.url_ok(label, next((v for v in d.values() if isinstance(v, str) and _URLISH.match(v)), "")), label, not p["stock"])
     if p["stock"]:
-        return (True, True, True, label)
-    return (False, True, True, label)
+        return (True, True, True, label, False)
+    return (False, True, True, label, False)
 
 
 def redact_json(obj, policy: Policy, stats: dict):
-    """行ごとに判定して、公開してよい形にする。リストの要素・辞書の値のうち、非公開の取得元の価格を含む記録は外す。"""
+    """行ごとに判定して、公開してよい形にする。リストの要素・辞書の値のうち、非公開の取得元の価格を含む記録は外す。
+    取得元を特定できない価格系の値（利益・率・最高値・中央値・ランキング・履歴など）は、集計として構成元と許可を追跡できるものを除き、すべて外す。"""
     if isinstance(obj, list):
         out = []
         stats["_in_list"] = stats.get("_in_list", 0) + 1
         for e in obj:
-            r = _redact_node(e, policy, stats)
+            r = _redact_node(e, policy, stats, None)
             if r is not _DROP:
                 out.append(r)
         stats["_in_list"] -= 1
         return out
-    r = _redact_node(obj, policy, stats)
+    r = _redact_node(obj, policy, stats, None)
     return {} if r is _DROP else r
 
 
@@ -201,17 +232,33 @@ def _contains_forbidden(x, policy: Policy) -> bool:
     return False
 
 
-def _redact_node(x, policy: Policy, stats: dict):
+def _agg_info(x: dict):
+    """集計として出す記録（aggregate_kind と構成元 sources を持つ）。(kind, labels) または None。"""
+    kind = x.get("aggregate_kind")
+    src = x.get("sources")
+    if not isinstance(kind, str) or not isinstance(src, list):
+        return None
+    labels = [v if isinstance(v, str) else (v.get("source") or v.get("shop") or v.get("source_id")) if isinstance(v, dict) else None for v in src]
+    return kind, labels
+
+
+def _redact_node(x, policy: Policy, stats: dict, inh):
+    """inh: 親から引き継ぐ取得元の許可（None=取得元が特定できない。True=価格の公開が許可された取得元の記録の中。False=許可のない取得元の記録の中）。"""
     if isinstance(x, dict):
         dec = _decide(x, policy)
+        price_ok = inh
         if dec is not None:
-            keep, strip_price, strip_url, label = dec
+            keep, strip_price, strip_url, label, strip_stock = dec
             if not keep:
                 stats["rows_dropped"] = stats.get("rows_dropped", 0) + 1
                 return _DROP
+            price_ok = not strip_price
             y = {}
             for k, v in x.items():
-                if strip_price and ((_PRICE_KEY.search(str(k)) and isinstance(v, (int, float))) or (isinstance(v, (list, dict)) and _has_price(v))):
+                if strip_price and (_is_pv(k, v) or (isinstance(v, (list, dict)) and _has_price(v))):
+                    stats["fields_stripped"] = stats.get("fields_stripped", 0) + 1
+                    continue
+                if strip_stock and k in STOCK_KEYS:
                     stats["fields_stripped"] = stats.get("fields_stripped", 0) + 1
                     continue
                 if strip_url and isinstance(v, str) and _URLISH.match(v):
@@ -219,6 +266,23 @@ def _redact_node(x, policy: Policy, stats: dict):
                     continue
                 y[k] = v
             x = y
+        else:
+            labs = _labels(x)
+            if labs:                                                      # 取得元の名前だけで価格・URL を持たない記録: 中の価格は、その取得元の許可に従う
+                price_ok = policy.perms(labs[0][1])["price"]
+            elif price_ok is not True:
+                agg = _agg_info(x)
+                if agg is not None and policy.agg_ok(agg[1], agg[0]):
+                    price_ok = True                                       # 構成元と許可を追跡できる集計
+                else:
+                    price_ok = None if price_ok is None else False
+                    y = {}
+                    for k, v in x.items():
+                        if _is_pv(k, v):                                       # 入れ子の記録は、それぞれ（取得元の名前を持てば自分の許可で）判定する
+                            stats["unattributed_stripped"] = stats.get("unattributed_stripped", 0) + 1
+                            continue
+                        y[k] = v
+                    x = y
         out, lost_record, lost_any = {}, False, False
         for k, v in x.items():
             if isinstance(k, str) and _norm(k) in policy.markers and (_has_price(v) or _has_urlish(v)):
@@ -229,7 +293,7 @@ def _redact_node(x, policy: Policy, stats: dict):
                 items = []
                 stats["_in_list"] = stats.get("_in_list", 0) + 1
                 for e in v:
-                    r = _redact_node(e, policy, stats)
+                    r = _redact_node(e, policy, stats, price_ok)
                     if r is _DROP:
                         lost_any = True
                         continue
@@ -237,17 +301,23 @@ def _redact_node(x, policy: Policy, stats: dict):
                 stats["_in_list"] -= 1
                 out[k] = items
             elif isinstance(v, dict):
-                r = _redact_node(v, policy, stats)
+                r = _redact_node(v, policy, stats, price_ok)
                 if r is _DROP:
                     lost_record = lost_any = True
                     continue
                 out[k] = r
+            elif isinstance(v, str) and price_ok is not True:
+                from src.market import strict_sanitize as _ss
+                nv, n = _ss.mask_text(v)                                     # 取得元が特定できない文字列の価格表記（「¥1,000」など）
+                if n:
+                    stats["strings_masked"] = stats.get("strings_masked", 0) + n
+                out[k] = nv
             else:
                 out[k] = v
         if lost_any:
             # 派生値: 非公開の記録を含んでいた親は、価格系の数値（利益・差額・最高値など）も外す。単独の子の記録（best_buyback など）を失った親は、
             # その子から導いた値を持つ記録なので、リストの要素なら記録ごと外す（呼び出し側が _DROP を見て外す）
-            for k in [k for k, v in out.items() if _PRICE_KEY.search(str(k)) and isinstance(v, (int, float)) and not isinstance(v, bool)]:
+            for k in [k for k, v in out.items() if _is_pv(k, v)]:
                 del out[k]
                 stats["fields_stripped"] = stats.get("fields_stripped", 0) + 1
             if lost_record and stats.get("_in_list", 0) > 0:
@@ -607,7 +677,9 @@ def build_public(root: Path, out_dir: Path, policy: Policy, *, dirs=("docs", "ex
     hard = collect_hard_markers(policy) + [m for m in hard_markers]
     policy.markers = {_norm(m) for m in markers}
     rx = _marker_regex(markers, hard)
-    strict = not policy.publishable_labels()       # 価格を公開できる取得元が 1 つも無い → 本文の価格をすべて伏せる
+    strict = not policy.publishable_labels()       # 価格・在庫を公開できる取得元が 1 つも無い（構造のあるデータの価格系の項目をすべて外す）。
+    # 1 つでもあるときも、取得元を特定できない価格は外す（許可は取得元ごと・種類ごとに独立。他店・取得元不明に波及しない）
+    ctx = ss.Ctx({_norm(a): bool(policy.perms(a)["price"]) for a in policy.aliases if len(a) >= 2}, policy)
     files, totals = [], {"copied": 0, "redacted": 0, "excluded": 0}
     for d in dirs:
         base = root / d
@@ -632,8 +704,6 @@ def build_public(root: Path, out_dir: Path, policy: Policy, *, dirs=("docs", "ex
                     obj = json.loads(f.read_text(encoding="utf-8"))
                     new = redact_json(obj, policy, stats)
                     new = _scrub(new, rx, stats)
-                    if strict:
-                        new = ss.strip_json(new, stats)                          # 価格を意味するキーは型を問わず外し、文字列の価格の表記も伏せる
                     text = json.dumps(new, ensure_ascii=False, indent=1) + "\n"
                     resid = _residual_json(new, rx) if rx else 0
                     if resid:
@@ -646,21 +716,26 @@ def build_public(root: Path, out_dir: Path, policy: Policy, *, dirs=("docs", "ex
                 elif suf in TEXT_SUFFIXES:
                     text = f.read_text(encoding="utf-8")
                     src_text = text
-                    if strict and suf in (".html", ".htm"):
-                        text = ss.sanitize_html(text, stats)                     # 構造ごとに再構成して価格を出さない（タグ・属性・埋め込み JSON・インライン JS も）
-                    elif strict and suf in (".md", ".txt", ".xml"):
-                        text = ss.sanitize_text(text, stats)
-                    elif strict and suf in (".js", ".svg", ".css") and ss.code_has_price(text):
-                        raise ValueError("価格を含むコード（厳格モードでは出力しない）")
                     if rx is None:
                         new, resid = text, 0
                     elif suf in (".html", ".htm", ".xml"):
-                        new, resid = _redact_html(text, rx, stats, policy)
+                        if strict:
+                            text = ss.sanitize_html(text, stats, ctx) if suf != ".xml" else ss.sanitize_text(text, stats, ctx)   # 承認なし: 先に価格を伏せる
+                        new, resid = _redact_html(text, rx, stats, policy)                                                     # 非公開の取得元の行を外す
+                        if not strict:
+                            new = ss.sanitize_html(new, stats, ctx) if suf != ".xml" else ss.sanitize_text(new, stats, ctx)    # 取得元を特定できる価格だけ残す
                     elif suf in (".js", ".svg", ".css"):
                         new, resid = text, residual_of(text, suf, rx)            # コードは加工しない（検出があれば出力に含めない）
                     else:
                         new, resid = _redact_lines(text, rx, stats)
                         resid = 0                        # 該当する行は外した（行をまたぐ文脈は扱わない）
+                        new = ss.sanitize_text(new, stats, ctx)
+                    if rx is None and suf in (".html", ".htm"):
+                        new = ss.sanitize_html(text, stats, ctx)
+                    elif rx is None and suf in (".md", ".txt", ".xml"):
+                        new = ss.sanitize_text(text, stats, ctx)
+                    if suf in (".js", ".svg", ".css") and ss.code_has_price(text):
+                        raise ValueError("価格を含むコード（取得元を特定できないので出力しない）")
                     if resid:
                         action, detail = "excluded", f"取得元と価格が外せない形で残る（{resid}）"
                     else:
@@ -693,6 +768,33 @@ def scan_leaks(out_dir: Path, canaries: list) -> list:
     return hits
 
 
+def _json_body_bad(body: str, ctx) -> bool:
+    try:
+        return _json_unattr(json.loads(body), ctx)
+    except ValueError:
+        return bool(body.strip())
+
+
+def _json_unattr(obj, ctx) -> bool:
+    """JSON の独立検査: 価格系のキーが、取得元の名前も集計の構成元も持たない記録に残っていないか。"""
+    from src.market import strict_sanitize as _ss
+
+    def walk(x, attributed):
+        if isinstance(x, dict):
+            labs = _labels(x)
+            att = attributed or any(ctx.attr_ok(v) for _, v in labs) or (isinstance(x.get("aggregate_kind"), str) and isinstance(x.get("sources"), list)
+                                                                           and ctx.policy.agg_ok(_agg_info(x)[1], x["aggregate_kind"]))
+            for k, v in x.items():
+                if _is_pv(k, v) and not att:
+                    return True
+                if walk(v, att):
+                    return True
+        elif isinstance(x, list):
+            return any(walk(v, attributed) for v in x)
+        return False
+    return walk(obj, False)
+
+
 def verify_output(out_dir: Path, root: Path, policy: Policy) -> list:
     """作った出力を、もう一度独立に検査する: 許可リストに合わないファイル、禁止の値が残るファイル。戻り値は問題の一覧（空なら合格）。"""
     ms, hm = collect_markers(root, policy), collect_hard_markers(policy)
@@ -715,11 +817,17 @@ def verify_output(out_dir: Path, root: Path, policy: Policy) -> list:
                 n = 1
             if n:
                 bad.append((str(rel), f"禁止の値が残る（{n}）"))
-        if not policy.publishable_labels() and f.suffix.lower() in TEXT_SUFFIXES | {".json"}:      # 厳格モード: 再構成とは別の経路で、価格が残っていないかを検査する
+        if f.suffix.lower() in TEXT_SUFFIXES | {".json"}:      # 再構成とは別の経路で、取得元を特定できない価格が残っていないかを検査する
             try:
                 t = f.read_text(encoding="utf-8")
                 sfx = f.suffix.lower()
-                leaks = ss.leaks_in_html(t) if sfx in (".html", ".htm") else ss.leaks_in_json(json.loads(t)) if sfx == ".json" else ["price"] if ss.has_price(t) else []
+                ctx = ss.Ctx({_norm(a): bool(policy.perms(a)["price"]) for a in policy.aliases if len(a) >= 2}, policy)
+                if not policy.publishable_labels():
+                    leaks = ss.leaks_in_html(t) if sfx in (".html", ".htm") else ss.leaks_in_json(json.loads(t)) if sfx == ".json" else ["price"] if ss.has_price(t) else []
+                else:
+                    leaks = (["unattributed"] * len(ss.leaks_unattributed(_SCRIPT_JSON.sub(lambda m: m.group(1) + m.group(3), t), ctx))
+                             + ["json_unattributed" for m in _SCRIPT_JSON.finditer(t) if _json_body_bad(m.group(2), ctx)]) if sfx != ".json" else (
+                        ["unattributed"] * len(ss.leaks_unattributed(json.dumps(json.loads(t), ensure_ascii=False), ctx)) if _json_unattr(json.loads(t), ctx) else [])
             except (OSError, UnicodeDecodeError, ValueError):
                 leaks = ["unreadable"]
             if leaks:

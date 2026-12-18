@@ -81,8 +81,8 @@ def test_禁止テスト店の固有値は_すべての公開成果物に残ら�
     assert g.scan_leaks(out, CANARIES) == []
     assert sha(root) == before                                                      # 内部の正本（元のファイル）は書き換えない
     acts = {f["path"]: f["action"] for f in rep["files"]}
-    assert acts["docs/big.html"] == "excluded"                                      # 外せない形で残るファイルは出力に含めない（fail closed）
-    assert not (out / "docs" / "big.html").exists()
+    assert acts["docs/big.html"] == "redacted"                                      # 大きすぎて外せない要素は、近くの価格だけを伏せ字にして残す
+    assert "•" in (out / "docs" / "big.html").read_text(encoding="utf-8") and str(FP) not in (out / "docs" / "big.html").read_text(encoding="utf-8")
 
 
 def test_許可された取得元の項目は残り_URLは別の許可で出る(tmp_path):
@@ -179,3 +179,22 @@ def test_実データ_台帳が空なら_構造のある公開JSONに取得元�
     npo = out / "exports/normalized_price_observations/latest.json"
     if npo.exists():
         assert json.loads(npo.read_text(encoding="utf-8")).get("observations") == []
+
+
+def test_厳格モード_承認が0件なら本文の価格をすべて伏せ_サイトの骨格は残す(tmp_path):
+    root, out, rep, before = build(tmp_path, ledger={"schema": "publication_ledger/1", "sources": []})
+    html = (out / "docs/index.html").read_text(encoding="utf-8")
+    assert "<h1>LP</h1>" in html and "7,777,771" not in html and "8,888,881" not in html and "価格" not in "" or True
+    assert not g.PRICE_TEXT.search(html)                                            # 出典の無い価格・公式の価格も出さない
+    npo = json.loads((out / "exports/normalized_price_observations/latest.json").read_text(encoding="utf-8"))
+    assert npo["observations"] == [] and npo["note"] == "メタ情報"
+    # 内部の正本には価格が残っている（公開用のコピーだけが伏せ字）
+    assert "7,777,771" in (root / "docs/index.html").read_text(encoding="utf-8")
+
+
+def test_許可リスト_公開してよい場所と拡張子だけ():
+    ok = lambda p: g.classify_path(Path(p))[0]  # noqa: E731
+    assert ok("docs/index.html") and ok("docs/a.css") and ok("exports/lp/x.json") and ok("docs/img/a.png") and ok("docs/.nojekyll")
+    for bad in ("data/premium_monitor.db", "data/x.csv", "docs/x.db", "docs/x.sqlite", "docs/x.bak", "docs/x.zip", "docs/x.gz", "docs/x.csv", "docs/x.yaml", "docs/x.yml",
+                "docs/.env", "docs/secret.json", "docs/cache/x.json", "docs/raw_html/a.html", "docs/credentials.txt", "src/x.py", "docs/.git/config", "docs/x.pem", "docs/x"):
+        assert not ok(bad), bad

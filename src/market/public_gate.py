@@ -35,7 +35,25 @@ SOURCE_KEYS = ("source", "source_name", "source_id", "store", "store_id", "store
 _PRICE_KEY = re.compile(r"price|yen|jpy|円|profit|gap|margin|cost|net_|spread|shipping|buyback|sell|価格|利益|差額|amount|median|average|avg", re.I)
 _URLISH = re.compile(r"^https?://", re.I)
 PRICE_TEXT = re.compile(r"[¥￥]\s?\d[\d,]{2,}|\d[\d,]{3,}\s?円|\"price\"\s*:\s*\d{3,}|\d{1,3}(?:,\d{3})+")
-TEXT_SUFFIXES = {".html", ".htm", ".md", ".txt", ".csv", ".xml"}
+TEXT_SUFFIXES = {".html", ".htm", ".md", ".txt", ".xml", ".js", ".svg", ".css"}
+# 公開してよいファイルを明示する（許可リスト方式。ここに無い拡張子・場所は、拡張子が未知でもコピーしない）
+PUBLIC_SUFFIXES = {".html", ".htm", ".css", ".js", ".json", ".md", ".txt", ".xml", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".woff", ".woff2", ".webmanifest"}
+PUBLIC_TOP_DIRS = {"docs", "exports"}        # data/ は内部の台帳・CSV・DB の置き場なので、既定では公開対象にしない
+_DENY_NAME = re.compile(r"(secret|credential|passw|token|apikey|api_key|private|\.env|cache|raw_html|rawhtml|backup|\.bak|\.orig|\.old|\.tmp|\.swp|~$)", re.I)
+
+
+def classify_path(rel: Path) -> tuple:
+    """(公開してよいか, 理由)。許可リスト方式: 公開対象の場所と拡張子に合うものだけ。DB・バックアップ・圧縮・CSV・YAML・認証情報・キャッシュ・生 HTML は拒否。"""
+    parts = rel.parts
+    if not parts or parts[0] not in PUBLIC_TOP_DIRS:
+        return False, "公開対象の場所ではない（docs/・exports/ だけ）"
+    if any(p in SKIP_DIRS for p in parts) or any(p.startswith(".") and p not in (".nojekyll",) for p in parts):
+        return False, "隠しファイル・内部ディレクトリ"
+    if _DENY_NAME.search("/".join(parts)):
+        return False, "非公開・キャッシュ・バックアップ・認証情報を示す名前"
+    if rel.suffix.lower() not in PUBLIC_SUFFIXES and rel.name != ".nojekyll":
+        return False, f"公開してよい拡張子ではない（{rel.suffix or '拡張子なし'}）"
+    return True, ""
 SKIP_DIRS = {".git", ".private", "node_modules", "__pycache__"}
 REMOVABLE = {"tr", "li", "article", "p", "dd", "dt", "div", "section", "tbody", "details", "td", "a", "span"}
 BIG = 6000            # これより大きい要素は、外すと他の情報まで消えるので外さない（残れば fail closed）
@@ -338,7 +356,118 @@ def _has_in(pos: list, s: int, e: int) -> bool:
     return i < len(pos) and pos[i] < e
 
 
-def _redact_html(text: str, rx, stats: dict) -> tuple[str, int]:
+def _redact_html(text: str, rx, stats: dict, policy=None) -> tuple[str, int]:
+    """要素を外した結果、外側の要素が条件（大きさ・価格との同居）を満たすようになることがあるので、変化がなくなるまで繰り返す（冪等にする）。"""
+    unremovable = 0
+    for _ in range(8):
+        new, unremovable = _redact_html_once(text, rx, stats, policy)
+        if new == text:
+            break
+        text = new
+    return text, unremovable
+
+
+_CODE_BLOCK = re.compile(r"<(script|style)\b[^>]*>.*?</\1>", re.S | re.I)
+
+
+def _mask_prices_near(text: str, positions: list, stats: dict, window: int = 300) -> str:
+    """positions の前後 window 文字にある価格らしい数字を、同じ長さの「•」に置き換える（位置が動かない）。script・style の中は触らない（コードを壊さない）。"""
+    code = [(m.start(), m.end()) for m in _CODE_BLOCK.finditer(text)]
+    spans = []
+    for p0 in positions:
+        a, b = max(0, p0 - window), p0 + window
+        if spans and a <= spans[-1][1]:
+            spans[-1][1] = max(spans[-1][1], b)
+        else:
+            spans.append([a, b])
+    out, last, n = [], 0, 0
+    for a, b in spans:
+        for m in PRICE_TEXT.finditer(text, a, min(b, len(text))):
+            if any(c0 <= m.start() < c1 for c0, c1 in code) or m.start() < last:
+                continue
+            out.append(text[last:m.start()])
+            out.append("".join("•" if ch.isdigit() else ch for ch in m.group(0)))
+            last = m.end()
+            n += 1
+    out.append(text[last:])
+    stats["prices_masked"] = stats.get("prices_masked", 0) + n
+    return "".join(out)
+
+
+_TAG_OR_CODE = re.compile(r"(<(script|style)\b[^>]*>.*?</\2>|<!--.*?-->|<[^>]+>)", re.S | re.I)
+PRICE_HIDDEN = "—"
+
+
+def mask_text_prices(html: str, stats: dict) -> str:
+    """厳格モード（台帳で価格を公開できる取得元が 1 つも無い）: 本文の価格らしい数字をすべて「—」にする（タグ・属性・script・style は触らない）。
+    取得元の名前と結びつかない価格（公式価格・加工した利益など）も出さない。公式サイトというだけでは公開許可とみなさない。"""
+    out, last, n = [], 0, 0
+    for m in _TAG_OR_CODE.finditer(html):
+        seg = html[last:m.start()]
+        new, k = PRICE_TEXT.subn(PRICE_HIDDEN, seg)
+        out.append(new)
+        out.append(m.group(0))
+        n += k
+        last = m.end()
+    new, k = PRICE_TEXT.subn(PRICE_HIDDEN, html[last:])
+    out.append(new)
+    stats["prices_hidden_strict"] = stats.get("prices_hidden_strict", 0) + n + k
+    return "".join(out)
+
+
+def strip_price_numbers(x, stats: dict):
+    """厳格モードの JSON: 価格・利益・差額などを表す数値の項目を外す（構造は残す）。"""
+    if isinstance(x, dict):
+        out = {}
+        for k, v in x.items():
+            if _PRICE_KEY.search(str(k)) and isinstance(v, (int, float)) and not isinstance(v, bool):
+                stats["numbers_stripped_strict"] = stats.get("numbers_stripped_strict", 0) + 1
+                continue
+            out[k] = strip_price_numbers(v, stats)
+        return out
+    if isinstance(x, list):
+        return [strip_price_numbers(v, stats) for v in x]
+    return x
+
+
+def _scrub(x, rx, stats: dict):
+    """構造のあるデータの文字列のうち、非公開の取得元のドメイン・識別子を含むもの、取得元の名前と価格が同居するものを空文字にする（キーは残す）。"""
+    if rx is None:
+        return x
+    if isinstance(x, str):
+        if rx.hard_hits(x) or (list(rx.finditer(x)) and PRICE_TEXT.search(x)):
+            stats["strings_blanked"] = stats.get("strings_blanked", 0) + 1
+            return ""
+        return x
+    if isinstance(x, dict):
+        return {k: _scrub(v, rx, stats) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_scrub(v, rx, stats) for v in x]
+    return x
+
+
+_SCRIPT_JSON = re.compile(r"(<script\b[^>]*type\s*=\s*[\"']application/(?:ld\+)?json[\"'][^>]*>)(.*?)(</script>)", re.S | re.I)
+
+
+def _redact_json_scripts(text: str, policy, rx, stats: dict) -> str:
+    """HTML に埋め込まれた JSON（<script type=application/json>）を、JSON として判定し直す（行ごと・文字列ごと）。読めない JSON は触らない。"""
+    def fix(m):
+        body = m.group(2)
+        try:
+            obj = json.loads(body)
+        except ValueError:
+            return m.group(0)
+        st: dict = {}
+        new = _scrub(redact_json(obj, policy, st), rx, st)
+        for k, v in st.items():
+            stats[k] = stats.get(k, 0) + v
+        if not st:
+            return m.group(0)
+        return m.group(1) + json.dumps(new, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + m.group(3)
+    return _SCRIPT_JSON.sub(fix, text)
+
+
+def _redact_html_once(text: str, rx, stats: dict, policy=None) -> tuple[str, int]:
     """禁止の値を含む最小の要素を外す。
       hard（ドメイン・識別子）: それを含む最小の外せる要素（BIG 以下）。
       soft（取得元の名前）: それと価格らしい数字を両方含む最小の外せる要素（BIG 以下）。価格を含む外せる要素が無ければ（本文だけの段落など）そのまま。
@@ -346,13 +475,17 @@ def _redact_html(text: str, rx, stats: dict) -> tuple[str, int]:
     if rx is None:
         return text, 0
     import bisect
-    price_pos = [m.start() for m in PRICE_TEXT.finditer(text)]
-    soft = sorted(m.start() for m in rx.finditer(text))
+    if policy is not None:
+        text = _redact_json_scripts(text, policy, rx, stats)
+    # 構造のあるデータとして判定済みの JSON 埋め込み（<script type=application/json>）の中身は、価格と取得元名の近さでは見ない（同じ長さの空白に置き換えて位置を保つ）
+    det = _SCRIPT_JSON.sub(lambda m: m.group(1) + " " * len(m.group(2)) + m.group(3), text)
+    price_pos = [m.start() for m in PRICE_TEXT.finditer(det)]
+    soft = sorted(m.start() for m in rx.finditer(det))
     hard = sorted(h.s for h in rx.hard_hits(text))
     if not soft and not hard:
         return text, 0
     spans = sorted((x for x in _spans(text) if x[0] in REMOVABLE), key=lambda x: x[2] - x[1])
-    kept, unremovable = [], 0
+    kept, unremovable, to_mask = [], 0, []
     for tag, s, e in spans:
         size = e - s
         if not soft and not hard:
@@ -364,10 +497,14 @@ def _redact_html(text: str, rx, stats: dict) -> tuple[str, int]:
                 continue
             if size <= BIG:
                 kept.append((s, e))
+            elif need_price:
+                to_mask.extend(pos_list[i:j])                        # 大きすぎて外せない: 近くの価格の数字だけを伏せ字にする（要素は残す）
             else:
-                unremovable += j - i                                 # 条件を満たす要素が大きすぎて外せない
+                unremovable += j - i                                 # 外せないドメイン・識別子
             del pos_list[i:j]
     unremovable += len(hard)                                         # 外せる要素に入っていない hard（本文の直下など）
+    if to_mask:
+        text = _mask_prices_near(text, sorted(set(to_mask)), stats)
     kept = sorted(set(kept))
     kept = [c for c in kept if not any(o != c and o[0] <= c[0] and c[1] <= o[1] for o in kept)]       # 外側が内側を含むなら外側だけ
     out, last = [], 0
@@ -469,22 +606,33 @@ def build_public(root: Path, out_dir: Path, policy: Policy, *, dirs=("docs", "ex
     hard = collect_hard_markers(policy) + [m for m in hard_markers]
     policy.markers = {_norm(m) for m in markers}
     rx = _marker_regex(markers, hard)
+    strict = not policy.publishable_labels()       # 価格を公開できる取得元が 1 つも無い → 本文の価格をすべて伏せる
     files, totals = [], {"copied": 0, "redacted": 0, "excluded": 0}
     for d in dirs:
         base = root / d
         if not base.exists():
             continue
         for f in sorted(base.rglob("*")):
-            if not f.is_file() or any(p in SKIP_DIRS for p in f.parts):
+            if not f.is_file() and not f.is_symlink():
                 continue
             rel = f.relative_to(root)
             dest = out_dir / rel
             stats, action, detail = {}, "copied", ""
             suf = f.suffix.lower()
+            ok, why = classify_path(rel)
+            if f.is_symlink():
+                ok, why = False, "シンボリックリンク（リポジトリの外を読まない）"
+            if not ok:
+                totals["excluded"] += 1
+                files.append({"path": str(rel), "action": "excluded", "detail": why})
+                continue
             try:
                 if suf == ".json":
                     obj = json.loads(f.read_text(encoding="utf-8"))
                     new = redact_json(obj, policy, stats)
+                    new = _scrub(new, rx, stats)
+                    if strict:
+                        new = strip_price_numbers(new, stats)
                     text = json.dumps(new, ensure_ascii=False, indent=1) + "\n"
                     resid = _residual_json(new, rx) if rx else 0
                     if resid:
@@ -496,20 +644,25 @@ def build_public(root: Path, out_dir: Path, policy: Policy, *, dirs=("docs", "ex
                         dest.write_text(text if stats else f.read_text(encoding="utf-8"), encoding="utf-8")
                 elif suf in TEXT_SUFFIXES:
                     text = f.read_text(encoding="utf-8")
+                    src_text = text
+                    if strict and suf in (".html", ".htm"):
+                        text = mask_text_prices(text, stats)                     # 先に価格を伏せる（検査の側が見る形と同じ順序にする）
                     if rx is None:
                         new, resid = text, 0
                     elif suf in (".html", ".htm", ".xml"):
-                        new, resid = _redact_html(text, rx, stats)
+                        new, resid = _redact_html(text, rx, stats, policy)
+                    elif suf in (".js", ".svg", ".css"):
+                        new, resid = text, residual_of(text, suf, rx)            # コードは加工しない（検出があれば出力に含めない）
                     else:
                         new, resid = _redact_lines(text, rx, stats)
                         resid = 0                        # 該当する行は外した（行をまたぐ文脈は扱わない）
                     if resid:
                         action, detail = "excluded", f"取得元と価格が外せない形で残る（{resid}）"
                     else:
-                        action = "redacted" if new != text else "copied"
+                        action = "redacted" if new != src_text else "copied"
                         dest.parent.mkdir(parents=True, exist_ok=True)
                         dest.write_text(new, encoding="utf-8")
-                else:
+                else:                                                           # 画像・フォント（許可リストの拡張子）。中身は読まない
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(f, dest)
             except (OSError, ValueError, UnicodeDecodeError) as e:
@@ -533,3 +686,28 @@ def scan_leaks(out_dir: Path, canaries: list) -> list:
             if c in t:
                 hits.append((str(f.relative_to(out_dir)), c))
     return hits
+
+
+def verify_output(out_dir: Path, root: Path, policy: Policy) -> list:
+    """作った出力を、もう一度独立に検査する: 許可リストに合わないファイル、禁止の値が残るファイル。戻り値は問題の一覧（空なら合格）。"""
+    ms, hm = collect_markers(root, policy), collect_hard_markers(policy)
+    rx = _marker_regex(ms, hm)
+    bad = []
+    for f in sorted(out_dir.rglob("*")):
+        if not f.is_file():
+            continue
+        rel = f.relative_to(out_dir)
+        if rel.name == ".public_gate_output":
+            continue
+        ok, why = classify_path(rel)
+        if not ok or f.is_symlink():
+            bad.append((str(rel), why or "symlink"))
+            continue
+        if f.suffix.lower() in TEXT_SUFFIXES | {".json"}:
+            try:
+                n = residual_of(f.read_text(encoding="utf-8"), f.suffix.lower(), rx)
+            except (OSError, UnicodeDecodeError):
+                n = 1
+            if n:
+                bad.append((str(rel), f"禁止の値が残る（{n}）"))
+    return bad

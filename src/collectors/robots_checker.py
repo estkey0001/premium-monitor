@@ -84,26 +84,54 @@ def _load_retry_state(path) -> dict:
     return {k: float(v) for k, v in d.items() if isinstance(k, str) and isinstance(v, (int, float)) and not isinstance(v, bool)} if isinstance(d, dict) else {}
 
 
-def _save_retry_state(path, state: dict, now: float) -> None:
-    """期限切れを除いて原子的に保存する（別プロセスが書き込み途中のファイルを読まない）。保存できなくても取得の判定は止めない（このプロセス内の記録は残る）。"""
+def _write_state(path, state: dict) -> None:
     import os
     import tempfile
     p = Path(path)
+    fd, tmp = tempfile.mkstemp(prefix=p.name + ".", suffix=".tmp", dir=str(p.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, p)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _record_retry_after(path, robots_url: str, until: float, now: float, lock_timeout_s: float = 10.0) -> bool:
+    """429 の「再取得してよい時刻」を、排他ロックの中で 読む→併合→書く。別のドメインの期限を失わず、同じドメインでは長い方を残す。
+    ロックは別ファイル（<path>.lock）。プロセスが途中で終了してもロックは OS が解放する。書けなかったら False（このプロセス内の記録は残るので、取得の判定は止めたまま）。"""
+    import time
+    p = Path(path)
     try:
         p.parent.mkdir(parents=True, exist_ok=True)
-        fd, tmp = tempfile.mkstemp(prefix=p.name + ".", suffix=".tmp", dir=str(p.parent))
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as f:
-                json.dump({k: v for k, v in state.items() if v > now}, f)
-            os.replace(tmp, p)
-        except BaseException:
+        import fcntl
+        with open(p.with_name(p.name + ".lock"), "a+") as lf:
+            end = time.monotonic() + lock_timeout_s
+            while True:
+                try:
+                    fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except OSError:
+                    if time.monotonic() >= end:
+                        logger.warning("robots の Retry-After の記録のロックを取れなかった: %s", p)
+                        return False
+                    time.sleep(0.02)
             try:
-                os.unlink(tmp)
-            except OSError:
-                pass
-            raise
-    except OSError:
+                st = _load_retry_state(p)
+                st[robots_url] = max(st.get(robots_url, 0.0), until)                     # 同一ドメインの競合は長い方を残す
+                _write_state(p, {k: v for k, v in st.items() if v > now})                # 期限切れは落とす。別ドメインの記録はそのまま残す
+                return True
+            finally:
+                fcntl.flock(lf, fcntl.LOCK_UN)
+    except (OSError, ImportError):
         logger.warning("robots の Retry-After の記録を保存できなかった: %s", p)
+        return False
 
 
 class RobotsChecker:
@@ -162,9 +190,7 @@ class RobotsChecker:
                 wait = DEFAULT_429_COOLDOWN_S if wait is None else wait
                 now = time.time()
                 self._retry_after_until[robots_url] = now + wait
-                st = _load_retry_state(self.retry_state_path)
-                st[robots_url] = now + wait
-                _save_retry_state(self.retry_state_path, st, now)       # 次のプロセスも期限内は取りに行かない
+                _record_retry_after(self.retry_state_path, robots_url, now + wait, now)       # 次のプロセスも期限内は取りに行かない（排他ロックの中で併合）
             logger.debug("robots.txt not loaded (status=%d → %s): %s", response.status_code, status, robots_url)
             self._parsers[robots_url] = None           # 同じプロセスでは取り直さない（即時の再試行をしない）
             return None

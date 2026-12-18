@@ -359,3 +359,97 @@ def test_401_403_5xx_は_Retry_Afterの記録を作らず_404_410は制限なし
         monkeypatch.setattr(requests, "get", lambda url, s=status, **kw: _Resp(s, ""))
         assert RobotsChecker(retry_state_path=st).is_allowed(URL) is allowed
     assert not st.exists()
+
+
+# ---- Retry-After の記録の排他制御（複数プロセス・途中終了・破損・書き込み失敗） ----
+def _proc_record(path, url, until, q):
+    from src.collectors.robots_checker import _record_retry_after
+    import time
+    q.put(_record_retry_after(path, url, until, time.time() - 1))
+
+
+def test_複数プロセスが別ドメインの429を同時に記録しても_互いの期限を失わない(tmp_path):
+    import multiprocessing as mp
+    import time
+    st = tmp_path / "s.json"
+    q = mp.Queue()
+    now = time.time()
+    ps = [mp.Process(target=_proc_record, args=(st, f"https://d{i}.example/robots.txt", now + 600 + i, q)) for i in range(8)]
+    [p.start() for p in ps]
+    [p.join(30) for p in ps]
+    assert [q.get() for _ in ps] == [True] * 8
+    d = json.loads(st.read_text())
+    assert set(d) == {f"https://d{i}.example/robots.txt" for i in range(8)}                # 8 ドメインとも残る
+
+
+def test_同一ドメインの期限が競合したら_長い方を維持する_短い方で上書きしない(tmp_path):
+    import multiprocessing as mp
+    import time
+    st = tmp_path / "s.json"
+    q = mp.Queue()
+    now = time.time()
+    u = "https://same.example/robots.txt"
+    ps = [mp.Process(target=_proc_record, args=(st, u, now + 100 + i * 50, q)) for i in range(6)]
+    [p.start() for p in ps]
+    [p.join(30) for p in ps]
+    assert json.loads(st.read_text())[u] == pytest.approx(now + 100 + 5 * 50, abs=1)
+    from src.collectors.robots_checker import _record_retry_after
+    assert _record_retry_after(st, u, now + 10, now) is True and json.loads(st.read_text())[u] == pytest.approx(now + 350, abs=1)      # 短い期限では縮めない
+
+
+def test_期限が過ぎた記録は次の書き込みで落ちる_別ドメインの有効な記録は残る(tmp_path):
+    import time
+    from src.collectors.robots_checker import _record_retry_after
+    st = tmp_path / "s.json"
+    now = time.time()
+    _record_retry_after(st, "https://old.example/robots.txt", now + 5, now)
+    _record_retry_after(st, "https://new.example/robots.txt", now + 500, now + 10)        # 10 秒後の書き込み: old は期限切れ
+    d = json.loads(st.read_text())
+    assert "https://old.example/robots.txt" not in d and "https://new.example/robots.txt" in d
+
+
+def _hold_lock_and_die(path):
+    import fcntl
+    import os
+    f = open(str(path) + ".lock", "a+")
+    fcntl.flock(f, fcntl.LOCK_EX)
+    os._exit(1)                                                                              # ロックを持ったまま異常終了
+
+
+def test_途中終了したプロセスのロックは残らず_状態ファイルは壊れない(tmp_path):
+    import multiprocessing as mp
+    import time
+    from src.collectors.robots_checker import _record_retry_after
+    st = tmp_path / "s.json"
+    now = time.time()
+    _record_retry_after(st, "https://a.example/robots.txt", now + 500, now)
+    p = mp.Process(target=_hold_lock_and_die, args=(st,))
+    p.start(); p.join(10)
+    assert _record_retry_after(st, "https://b.example/robots.txt", now + 500, now, lock_timeout_s=3) is True
+    assert set(json.loads(st.read_text())) == {"https://a.example/robots.txt", "https://b.example/robots.txt"}
+
+
+def test_状態ファイルの破損_再起動_書き込み失敗(tmp_path, monkeypatch):
+    import os
+    import time
+    from src.collectors import robots_checker as rcmod
+    st = tmp_path / "s.json"
+    st.write_text('{"https://a.example/robots.txt": 9', encoding="utf-8")                  # 書き込み途中で切れた JSON
+    now = time.time()
+    assert rcmod._load_retry_state(st) == {}                                                 # 破損は引き継ぎなし（待たずに取るのではなく、新たに 1 回確認する）
+    assert rcmod._record_retry_after(st, "https://a.example/robots.txt", now + 300, now) is True       # 破損していても新しく書き直せる
+    chk = RobotsChecker(retry_state_path=st)                                                  # 再起動（新しいインスタンス）でも読める
+    assert 250 <= chk.retry_after_seconds("https://a.example/x") <= 300
+    monkeypatch.setattr(os, "replace", lambda *a, **k: (_ for _ in ()).throw(OSError("disk full")))
+    assert rcmod._record_retry_after(st, "https://c.example/robots.txt", now + 300, now) is False        # 書けなかった: 例外にせず False
+    monkeypatch.undo()
+    assert "https://c.example/robots.txt" not in json.loads(st.read_text()) and [p.name for p in tmp_path.iterdir() if p.name.endswith(".tmp")] == []
+
+
+def test_書き込みに失敗しても_そのプロセスは期限内に再取得しない(monkeypatch, tmp_path):
+    calls = []
+    import os
+    monkeypatch.setattr(requests, "get", _r429("120", calls))
+    monkeypatch.setattr(os, "replace", lambda *a, **k: (_ for _ in ()).throw(OSError("disk full")))
+    chk = RobotsChecker(retry_state_path=tmp_path / "s.json")
+    assert chk.is_allowed(URL) is False and chk.is_allowed(URL) is False and len(calls) == 1      # 記録に失敗しても、アクセス制限は緩めない

@@ -49,7 +49,7 @@ RECHECK_FAILURE_WARNING_DAYS = 3
 RECHECK_FAILURE_HIGH_DAYS = 7
 # 既知のブロック・仕様（取得の作法を守った結果で、回避しない）。連続しても WARNING（degraded）。これ以外の理由は予想外（HIGH）
 KNOWN_BLOCKED_REASONS = frozenset({
-    "http_403", "http_401", "site_blocked", "robots_unreachable", "robots_disallowed", "rate_limited_429",
+    "http_403", "http_401", "site_blocked", "robots_unreachable", "robots_forbidden", "robots_rate_limited", "robots_disallowed", "rate_limited_429",
     "service_unavailable", "not_supported", "product_not_listed"})
 
 

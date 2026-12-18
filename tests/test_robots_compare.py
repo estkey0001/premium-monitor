@@ -198,36 +198,60 @@ def test_fetch_policy_200_body_is_interpreted(monkeypatch):
     assert chk.robots_status(URL) == "allowed" and polite.robots_block_reason(URL) == ""
 
 
-@pytest.mark.parametrize("status", [401, 403, 404, 410, 429])
-def test_fetch_policy_4xx_is_not_found_current_behavior(monkeypatch, status):
-    """現状: robots.txt が HTTP 4xx（401・403・429 を含む）のときは not_found（制限なし）として扱う。
-    ※ 401/403/429 まで「制限なし」にするのは RFC 9309 の 4xx の読み（Google は 429 を別扱い）より緩い。Protego の導入とは無関係で、
-    ここでは変えずに現状を固定する（見直すなら別の変更で）。ページ自体の 401/403/429 は取得時に ShopCutoff が打ち切る。"""
+@pytest.mark.parametrize("status", [404, 410])
+def test_fetch_policy_404_410_is_not_found_no_robots_restriction(monkeypatch, status):
+    """採用する運用: 404・410 は robots.txt が存在しない（制限なし）。ただし取得の許可ではない（データ利用の条件は別に満たす）。"""
     chk = _checker_with(monkeypatch, _Resp(status, "User-agent: *\nDisallow: /\n"))
     assert chk.robots_status(URL) == "not_found"
-    assert chk.is_allowed(URL) is True
-    assert polite.robots_block_reason(URL) == ""
-    # 本文は 4xx のとき解釈しない（Protego を使うことになっても、取得結果の扱いはこの層のまま）
-    assert chk.get_crawl_delay(URL) is None
+    assert chk.is_allowed(URL) is True and polite.robots_block_reason(URL) == ""
+    assert chk.get_crawl_delay(URL) is None                                   # 本文は 4xx のとき解釈しない
 
 
-@pytest.mark.parametrize("status", [500, 502, 503, 504, 302, 301])
-def test_fetch_policy_5xx_and_unresolved_redirect_are_unreachable(monkeypatch, status):
-    """5xx・リダイレクトが解決しなかった（3xx のまま）ときは unknown = robots_unreachable（取りに行かない）。"""
+@pytest.mark.parametrize("status,state,reason", [(401, "unauthorized", "robots_forbidden"), (403, "forbidden", "robots_forbidden"),
+                                                 (429, "rate_limited", "robots_rate_limited"),
+                                                 (500, "unavailable", "robots_unreachable"), (502, "unavailable", "robots_unreachable"),
+                                                 (503, "unavailable", "robots_unreachable"), (504, "unavailable", "robots_unreachable"),
+                                                 (400, "unknown", "robots_unreachable"), (451, "unknown", "robots_unreachable"),
+                                                 (302, "unknown", "robots_unreachable"), (301, "unknown", "robots_unreachable")])
+def test_fetch_policy_stops_unless_loaded_or_not_found(monkeypatch, status, state, reason):
+    """401・403・429・5xx・判定不能は停止。RobotsChecker.is_allowed と polite.robots_block_reason の結果が一致する（失敗を一律に許可しない）。"""
     chk = _checker_with(monkeypatch, _Resp(status, "User-agent: *\nAllow: /\n"))
-    assert chk.robots_status(URL) == "unknown"
-    assert polite.robots_block_reason(URL) == "robots_unreachable"
-    assert polite.robots_allowed(URL) is False
-    assert chk.is_allowed(URL) is True  # RobotsChecker.is_allowed 単体は fail-open（既存仕様）。取得の関門は polite / base.fetch_page
+    assert chk.robots_status(URL) == state
+    assert polite.robots_block_reason(URL) == reason and polite.robots_allowed(URL) is False
+    assert chk.is_allowed(URL) is False
+    assert reason in polite.CUTOFF_IMMEDIATE                                  # その取得元の残りは、この実行では取りに行かない
+
+
+def test_fetch_policy_429_retry_after_is_respected_and_not_retried_immediately(monkeypatch):
+    calls = []
+
+    class R(_Resp):
+        headers = {"Retry-After": "120"}
+
+    def fake_get(url, **kw):
+        calls.append(url)
+        return R(429, "")
+
+    monkeypatch.setattr(requests, "get", fake_get)
+    chk = RobotsChecker()
+    assert chk.is_allowed(URL) is False and chk.is_allowed(URL) is False and len(calls) == 1      # 即時の再試行をしない
+    assert 100 <= chk.retry_after_seconds(URL) <= 120
+    assert RobotsChecker().retry_after_seconds(URL) is None
+
+
+@pytest.mark.parametrize("value,ok", [("30", 30), ("abc", None), ("", None), (None, None)])
+def test_retry_after_parsing(value, ok):
+    from src.collectors.robots_checker import _retry_after_seconds
+    assert _retry_after_seconds(value) == ok
 
 
 @pytest.mark.parametrize("exc", [requests.Timeout("t"), requests.ConnectionError("c"), requests.exceptions.SSLError("s"),
                                  requests.TooManyRedirects("r")])
 def test_fetch_policy_timeout_and_network_errors_are_unreachable(monkeypatch, exc):
     chk = _checker_with(monkeypatch, exc=exc)
-    assert chk.robots_status(URL) == "unknown"
-    assert polite.robots_block_reason(URL) == "robots_unreachable"
-    assert polite.robots_allowed(URL) is False
+    assert chk.robots_status(URL) == "unavailable"
+    assert polite.robots_block_reason(URL) == "robots_unreachable" and polite.robots_allowed(URL) is False
+    assert chk.is_allowed(URL) is False
 
 
 def test_fetch_policy_followed_redirect_uses_final_body(monkeypatch):

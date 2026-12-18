@@ -29,7 +29,7 @@ GAP_CAUSES = (SALE_ENDED, SOURCE_NOT_IMPLEMENTED, SOURCE_BLOCKED, IDENTITY_NOT_M
 
 # 公式の再確認（`scripts/recheck_official.py`）の失敗の理由（`collectors.polite` の語彙。ここでは文字列の一致だけで、その部品には依存しない。
 # 語彙が増えたときに取りこぼさないよう、テストが polite の集合との整合を確かめる）
-_BLOCKED_REASONS = frozenset({"http_403", "http_401", "site_blocked", "rate_limited_429", "robots_disallowed", "robots_unreachable",
+_BLOCKED_REASONS = frozenset({"http_403", "http_401", "site_blocked", "rate_limited_429", "robots_disallowed", "robots_unreachable", "robots_forbidden", "robots_rate_limited",
                               "blocked_cloud_ip", "cloudflare_blocked", "access_denied", "html_scraping_disabled"})   # 遮断・規約上の拒否（回避しない）
 _UNREACHABLE_REASONS = frozenset({"timeout", "connection_error", "ssl_error", "service_unavailable",
                                   "http_500", "http_502", "http_503", "http_504"})                                   # 到達できなかった（一時的な障害を含む。人が確認する）

@@ -122,7 +122,7 @@ def _camera_failures() -> dict:
 
 def _unattempted_reason(reason: str) -> str:
     return {"site_blocked": "遮断", "rate_limited_429": "遮断(429)", "http_403": "遮断(403)",
-            "robots_disallowed": "robots で禁止", "robots_unreachable": "robots 取得不可",
+            "robots_disallowed": "robots で禁止", "robots_unreachable": "robots 取得不可", "robots_forbidden": "robots 取得が拒否（401・403）", "robots_rate_limited": "robots 取得が制限（429）",
             "product_not_listed": "未掲載", "price_not_found": "価格不明", "page_not_found": "ページなし",
             "search_route_not_found": "検索経路なし"}.get(reason, reason)
 

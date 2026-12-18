@@ -132,7 +132,7 @@ def _condition_registry() -> dict:
     return {c["channel_id"]: c for c in d.get("channels") or [] if isinstance(c, dict) and c.get("channel_id")}
 
 
-def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOURS, extra_stock=None, ledger="load") -> dict:
+def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOURS, extra_stock=None, ledger="load", storage_only: bool = False) -> dict:
     """集計を作る（読むだけ）。extra_stock は軽量確認（stock_probe）が今回取得した販売店の履歴の行（同じキーなら新しい確認時刻のものを使う。行に latest_attempt_at / latest_attempt_ok があれば、最新の取得の結果として使う）。ledger は公開許可台帳（既定は data/publication_ledger.json。テスト・オフライン再生では差し替える）。購入側・買取側とも、選んだ「1行」から価格・店・日時・URL を取る（pc 参照）。"""
     import yaml
     from src.market import normalized_prices as npx
@@ -151,11 +151,17 @@ def build(now: datetime | None = None, fresh_hours: float = pc.DEFAULT_FRESH_HOU
     # （既存の非公開の履歴ファイルは消さない。使わないだけ）
     from src.market import publication_guard as pg
     ledger = pg.load_ledger() if ledger == "load" else ledger
-    stock = [e for e in stock if e.get("source_type") != "retail_store" or pg.can_store(ledger, str(e.get("store_id") or ""), now)]
+
+    def _stor_ok(e) -> bool:       # 保存用の再生成（storage_only）: 購入側の行は、すべて「取得元が識別でき、内部利用・保存とも許可されている」ものだけ
+        sid = str(e.get("store_id") or e.get("source_id") or "")
+        return bool(sid) and bool(pg.can_use_internally(ledger, sid, now)) and bool(pg.can_store(ledger, sid, now))
+    stock = [e for e in stock if (_stor_ok(e) if storage_only else (e.get("source_type") != "retail_store" or pg.can_store(ledger, str(e.get("store_id") or ""), now)))]
+    if storage_only:                                           # 買取側の観測も同様（取得元の ID が無い・未許可・保存禁止は使わない）
+        obs = [o for o in obs if _stor_ok({"source_id": o.get("source_id")})]
     if extra_stock:
         by_key = {e.get("key"): e for e in stock}
         for e in extra_stock:
-            if not isinstance(e, dict) or (e.get("source_type") == "retail_store" and not pg.can_store(ledger, str(e.get("store_id") or ""), now)):
+            if not isinstance(e, dict) or (e.get("source_type") == "retail_store" and not pg.can_store(ledger, str(e.get("store_id") or ""), now)) or (storage_only and not _stor_ok(e)):
                 continue
             old = by_key.get(e.get("key"))
             if old is None or str(e.get("last_checked_at") or "") >= str(old.get("last_checked_at") or ""):

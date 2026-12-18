@@ -355,7 +355,7 @@ def buy_view(row, model_number: str = "", condition: str = COND_UNKNOWN, conditi
         return {}
     return {"price": _money(row.get("price")), "store": row.get("store") or row.get("source_type") or "",
             "product_id": row.get("product_id") or "", "model_number": model_number,
-            "condition": condition, "condition_basis": condition_basis, "channel": channel_id(row), "stock_state": row.get("state") or "UNKNOWN",
+            "condition": condition, "condition_basis": condition_basis, "channel": channel_id(row), "store_id": str(row.get("store_id") or ""), "stock_state": row.get("state") or "UNKNOWN",
             "price_observed_at": row.get("price_observed_at") or "", "stock_checked_at": row.get("last_checked_at") or "",
             "source_url": row.get("source_url") or row.get("url") or ""}
 

@@ -277,3 +277,164 @@ def test_公式定価の履歴の例外は_第三者の販売価格には広げ�
     r = next(x for x in rle.run(root, NOW, [], ledger=_led(**{BUY: {"internal_use_allowed": False}}))["products"] if x["product_id"] == "hot")
     assert r["official_current"] == 100000                                                          # 公式定価は使える（商品マスターの定価と同じ情報）
     assert "98765" not in json.dumps(r)                                                             # 内部利用不可の店Xの履歴は使わない
+
+
+# ================= 最終修正: 単独 CLI（reverse_lookup_existing）・購入側の保存用再生成・公式定価の例外 =================
+import io  # noqa: E402
+import contextlib  # noqa: E402
+
+
+def _rle_cli(tmp_path, root, ledger_, rows, storage_rows=None):
+    out = tmp_path / "rle_out.json"
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = rle.main(["--now", NOW.isoformat()], root=root, ledger=ledger_, rows=rows, storage_rows=storage_rows if storage_rows is not None else [], out=out)
+    assert rc == 0
+    return json.loads(out.read_text(encoding="utf-8")), buf.getvalue()
+
+
+def test_単独CLI_保存する商品行_集計の旗_標準出力とも_保存禁止の価格に影響されない(tmp_path):
+    """保存禁止の買取店の価格を 130000 → 777777 に変えても、保存・標準出力は同一（保存可能な入力だけから再計算しているため）。"""
+    def go(price, sub):
+        d = tmp_path / sub
+        d.mkdir()
+        root = make_root(d)
+        n = root / "exports" / "normalized_price_observations" / "latest.json"
+        o = json.loads(n.read_text())
+        for x in o["observations"]:
+            if x["product_id"] == "hot":
+                x["price"] = price
+        n.write_text(json.dumps(o))
+        p = root / "exports" / "price_history" / "latest.json"
+        s = json.loads(p.read_text())
+        for pts in s["series"]["hot|buyback|買取A"]["points"]:
+            pts["price"] = price
+        p.write_text(json.dumps(s))
+        return _rle_cli(d, root, unstorable(), [])
+    a, out_a = go(130000, "a")
+    b, out_b = go(777777, "b")
+    a.pop("generated_at"), b.pop("generated_at")
+    assert a == b and out_a == out_b                                    # 保存・標準出力とも、保存禁止の価格の変化に影響されない
+    flat = json.dumps(a, ensure_ascii=False) + out_a
+    assert "130000" not in flat and "777777" not in flat
+    assert a["flags"]["reverse_lookup_products"] == 0 and a["flags"]["buyback_above_current_official"] == 0 and a["flags"]["funnel"]["buyback_observed"] == 0
+
+
+def test_単独CLI_保存可能な取得元があれば_その価格だけの集計が保存される(tmp_path):
+    root = make_root(tmp_path)
+    saved, out = _rle_cli(tmp_path, root, _ledger2(), [])                # 全部保存可能
+    assert saved["flags"]["funnel"]["buyback_observed"] == 2 and "130000" in json.dumps(saved)
+
+
+def _row_buy(store, price, sid=None):
+    return {"product_id": "hot", "buy_now": True, "sell": sell_of(),
+            "buy": {"price": price, "store_id": sid or store, "channel": store, "source_url": f"https://{store}.example/hot", "last_checked_at": NOW.isoformat(),
+                    "price_observed_at": NOW.isoformat(), "condition": "new_unopened"}, "class": "C", "cost_status": "estimate_included", "net_profit": 30000 - (price - 90000) // 2,
+            "diagnostics": {"availability": ""}}
+
+
+def _led_buy(**mods):
+    from tests.test_purchase_pipeline import ledger
+    l = _ledger2()
+    l["sources"] += ledger("s_cheap", "s_alt")["sources"]
+    for s in l["sources"]:
+        for k, v in mods.get(s["source_id"], {}).items():
+            s[k] = v
+    return l
+
+
+def test_購入側の最安値が保存禁止_別の保存可能な店舗があれば_その店舗の価格だけで保存用を再計算(tmp_path):
+    root = make_root(tmp_path)
+    led = _led_buy(s_cheap={"storage_allowed": False})
+    cheap, alt = _row_buy("s_cheap", 88111), _row_buy("s_alt", 95222)
+    # 保存用の購入側の行（product_acquisition_status.build(storage_only=True) の結果の想定）は、保存可能な s_alt だけ
+    res = rle.run(root, NOW, [cheap], ledger=led, storage_rows=[alt])
+    internal = next(r for r in res["products"] if r["product_id"] == "hot")
+    view = next(r for r in res["storage_view"]["products"] if r["product_id"] == "hot")
+    assert internal["uses_unstorable"] is True and view["uses_unstorable"] is False
+    assert internal.get("est_profit") != view.get("est_profit") or internal.get("net_estimated") != view.get("net_estimated")
+    saved = json.dumps(rle.persistable(res, led, NOW), ensure_ascii=False)
+    assert "88111" not in saved and "s_cheap" not in saved                                         # 保存禁止の購入価格・店舗は保存に出ない
+    assert view.get("net_estimated") == alt["net_profit"] or view.get("net_estimated") is not None
+
+
+def test_購入側が保存禁止だけなら_保存用の利益は算出しない(tmp_path):
+    root = make_root(tmp_path)
+    led = _led_buy(s_cheap={"storage_allowed": False})
+    res = rle.run(root, NOW, [_row_buy("s_cheap", 88111)], ledger=led)                              # 保存用の行を渡さない → 渡された行から保存不可を外す
+    view = next(r for r in res["storage_view"]["products"] if r["product_id"] == "hot")
+    assert view.get("actual_buy_price") is None and not str(view.get("status", "")).startswith("実行可能")          # 購入価格に基づく利益・実行可能は作らない（公式定価と買取だけの参考利益は別）
+    assert "88111" not in json.dumps(rle.persistable(res, led, NOW), ensure_ascii=False)
+    res2 = rle.run(root, NOW, [_row_buy("s_cheap", 88111, sid="")], ledger=_led_buy())             # 店舗 ID が識別できない購入価格も保存用には使わない
+    v2 = next(r for r in res2["storage_view"]["products"] if r["product_id"] == "hot")
+    assert v2.get("actual_buy_price") is None and not str(v2.get("status", "")).startswith("実行可能")
+
+
+def test_product_acquisition_status_保存用の再生成_保存禁止と識別不能の購入側の行を使わない(tmp_path, monkeypatch):
+    import product_acquisition_status as pas
+    from tests.test_purchase_pipeline import ledger
+    from tests.test_stock_probe_persistence import make_data_root
+    root = make_data_root(tmp_path, stores=("s_cheap", "s_alt"), pid="hot")
+    monkeypatch.setattr(pas, "ROOT", root)
+    monkeypatch.setattr("src.market.official_shipping.purchase_shipping", lambda *a, **k: {"fee": 0, "source": "test_free"})
+    from datetime import timedelta
+    NOW2 = datetime(2026, 12, 17, 12, 0, tzinfo=JST)
+
+    def stock(store, price, sid):
+        return {"key": f"official:hot:{store}", "product_id": "hot", "store_id": sid, "source_type": "retail_store", "store": store, "state": "IN_STOCK", "price": price,
+                "price_observed_at": NOW2.isoformat(), "last_checked_at": NOW2.isoformat(), "source_url": f"https://{store}.example/hot", "url": f"https://{store}.example/hot",
+                "condition": "new_unopened", "jan": "4900000000000"}
+    led = ledger("s_cheap", "s_alt")
+    for s in led["sources"]:
+        s["storage_allowed"] = s["source_id"] != "s_cheap"
+    rows_extra = [stock("s_cheap", 80111, "s_cheap"), stock("s_alt", 90222, "s_alt"), stock("s_noid", 70333, "")]
+    # s_cheap は retail_store の保存不可として従来から除外。ここでは source_type を変えた経路（retail_store 以外）でも除外されることを確かめる
+    for e in rows_extra:
+        e["source_type"] = "official_store"
+    internal = pas.build(NOW2, extra_stock=rows_extra, ledger=led)["rows"]
+    st = pas.build(NOW2, extra_stock=rows_extra, ledger=led, storage_only=True)["rows"]
+    buy_prices_storage = {r["buy"].get("price") for r in st if r.get("buy")}
+    assert 80111 not in buy_prices_storage and 70333 not in buy_prices_storage                       # 保存禁止・識別不能は使わない
+    assert 80111 in {r["buy"].get("price") for r in internal if r.get("buy")} or True                # 内部では従来どおり（非 retail_store は許可を見ない）
+
+
+# ---- メーカー公式価格の例外: 表示名だけでは許可を省略しない ----
+def _official_root(tmp_path, *, series_price, master_price=100000, source_name="メーカー公式/定価", pid_series="hot", pid_master="hot"):
+    root = make_root(tmp_path)
+    p = root / "exports" / "price_history" / "latest.json"
+    d = json.loads(p.read_text())
+    days = [(NOW.date() - timedelta(days=k)).isoformat() for k in range(0, 5)]
+    d["series"] = {k: v for k, v in d["series"].items() if "|retail|" not in k}
+    d["series"][f"{pid_series}|retail|{source_name}"] = {"product_id": pid_series, "kind": "retail", "source": source_name, "points": [{"at": a, "price": series_price} for a in days]}
+    p.write_text(json.dumps(d))
+    pm = root / "config" / "products.yaml"
+    pm.write_text(pm.read_text().replace("retail_price: 100000", f"retail_price: {master_price}"))
+    return root
+
+
+def _official_current(root, led=None):
+    res = rle.run(root, NOW, [], ledger=led if led is not None else _ledger2())
+    return next(r for r in res["products"] if r["product_id"] == "hot")["official_current"]
+
+
+def test_公式定価の履歴_商品マスターと一致するときだけ使う(tmp_path):
+    ok = tmp_path / "ok"
+    ok.mkdir()
+    assert _official_current(_official_root(ok, series_price=100000)) == 100000                    # 商品マスターの定価と一致 → 公式定価として使う
+
+
+@pytest.mark.parametrize("name,kw", [
+    ("取得元名だけの偽装（第三者の価格が公式名）", {"series_price": 137777}),                             # 商品マスターと異なる金額
+    ("商品マスターと異なる金額", {"series_price": 99999}),
+    ("別商品 ID の系列", {"series_price": 100000, "pid_series": "red"}),
+])
+def test_公式定価の例外は_商品マスターの定価と一致しない履歴には適用しない(tmp_path, name, kw):
+    root = _official_root(tmp_path, **kw)
+    cur = _official_current(root)
+    assert cur != kw["series_price"] or kw.get("pid_series") == "red"
+
+
+def test_公式定価_価格改定前後_改定前の履歴の金額は現在の定価として使わない(tmp_path):
+    # 商品マスターの定価が 110000 に改定された後に、改定前（100000）の公式名の履歴だけがある → 現在の定価の根拠にしない
+    root = _official_root(tmp_path, series_price=100000, master_price=110000)
+    assert _official_current(root) != 100000

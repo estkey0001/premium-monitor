@@ -116,6 +116,7 @@ def test_保存許可が無い取得元の価格は_内部の計算には使う�
     res = run(root, led_ab(storage_allowed=False))
     assert rec(res)["reference_buyback"] == HIGH                              # 内部利用は許可されている
     saved = rle.persistable(res, led_ab(storage_allowed=False), NOW)
-    assert str(HIGH) not in json.dumps(saved, ensure_ascii=False) and rec(saved)["uses_unstorable"] is True
+    assert str(HIGH) not in json.dumps(saved, ensure_ascii=False) and rec(saved)["uses_unstorable"] is False       # 保存する結果は、保存を許可された入力だけからの再計算（内部の結果は True のまま）
+    assert rec(res)["uses_unstorable"] is True
     saved_ok = rle.persistable(run(root, led_ab()), led_ab(), NOW)
     assert str(HIGH) in json.dumps(saved_ok, ensure_ascii=False)              # 保存も許可されていれば残す

@@ -126,7 +126,7 @@ def _as_candidate(e: dict) -> dict:
 
 def run(now: datetime, *, acquisition_rows: list, fetch=None, catalog: dict | None = None, ledger="load", state: dict | None = None,
         history: dict | None = None, plan_only: bool = False, root: Path = ROOT, clock=None, market_candidates: dict | None = None,
-        acquire=None, sleep=None, offline: bool = False, load_info: dict | None = None) -> dict:
+        acquire=None, sleep=None, offline: bool = False, load_info: dict | None = None, storage_rows: list | None = None) -> dict:
     """acquire(now, entries, ledger) -> 購入側の行（最新の軽量確認の結果を反映した集計）。None のときは渡された acquisition_rows を使う。"""
     import reverse_lookup_existing as rle
     import stock_probe as probe
@@ -135,10 +135,10 @@ def run(now: datetime, *, acquisition_rows: list, fetch=None, catalog: dict | No
     from src.market import stock_probe as sp
     from src.market import watch_priority as wp
     ledger = pg.load_ledger() if ledger == "load" else ledger
-    analysis = rle.run(root, now, acquisition_rows, ledger=ledger)                                                   # ① 前回までの状態で優先順位を決める
+    analysis = rle.run(root, now, acquisition_rows, ledger=ledger, storage_rows=storage_rows)                       # ① 前回までの状態で優先順位を決める
     recs = analysis["products"]
     iv = wp.intervals(recs)
-    sview = rle.run(root, now, acquisition_rows, ledger=ledger, storage_only=True)           # 保存する出力の元: 保存を許可された入力だけから作り直す
+    sview = analysis["storage_view"]                                                         # 保存する出力の元: 保存を許可された入力（購入側の観測も）だけから作り直した結果
     out = {"generated_at": now.isoformat(timespec="seconds"), "data_kind": "real_existing_data", "flags": analysis["flags"],
            "plan": wp.plan(recs), "notification_candidates": [], "notify": False, "delivered": False, "dropped_executable": [],
            "storage_view": {"plan": wp.plan(sview["products"]), "flags": sview["flags"]},
@@ -272,7 +272,7 @@ def main(argv=None, *, fetch=None, now=None, ledger="load", root: Path = ROOT) -
         def acquire(n, entries, led):
             return pas.build(n, extra_stock=entries, ledger=led)["rows"]
 
-        res = run(now, acquisition_rows=pas.build(now, ledger=ledger)["rows"], market_candidates=mkt, fetch=fetch, catalog=catalog, ledger=ledger,
+        res = run(now, acquisition_rows=pas.build(now, ledger=ledger)["rows"], storage_rows=pas.build(now, ledger=ledger, storage_only=True)["rows"], market_candidates=mkt, fetch=fetch, catalog=catalog, ledger=ledger,
                   state=state, history=history, plan_only=a.plan, root=root, clock=now_jst if (fetch and not a.fixture_dir) else None,
                   acquire=acquire, sleep=sleep, offline=offline, load_info=load_info)
         new_state, new_hist = res.pop("_state", None), res.pop("_history", None)
@@ -286,7 +286,8 @@ def main(argv=None, *, fetch=None, now=None, ledger="load", root: Path = ROOT) -
         spst.atomic_write(out, json.dumps(persistable(res), ensure_ascii=False, indent=1))
     finally:
         lock.__exit__(None, None, None)
-    print(f"[internal_monitor] 計画 {len(res['plan'])} 件 / 実行可能 {len(res['executable'])} 件 / 通知候補 {len(res['notification_candidates'])} 件（配信しない） / 取り下げ {len(res['dropped_executable'])} 件")
+    pr = persistable(res)                                                                              # 標準出力も、保存する出力と同じ方針（価格・利益額は出さず、件数だけ）
+    print(f"[internal_monitor] 計画 {len(pr['plan'])} 件 / 実行可能 {len(pr['executable'])} 件 / 通知候補 {len(pr['notification_candidates'])} 件（配信しない） / 取り下げ {len(pr['dropped_executable'])} 件")
     return 0
 
 

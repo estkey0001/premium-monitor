@@ -36,25 +36,62 @@ OUT = PRIVATE / "internal_monitor.json"
 EXEC_KEYS = ("product_id", "name", "status", "current_buyback", "actual_buy_price", "net_estimated", "limits", "best_source", "independent_sources_fresh", "buy_channel", "buy_url")
 
 
-def _covered_ok(pid: str, view: dict, now: datetime):
-    """その商品の、今回の軽量確認の結果（最新の試行の結果つき）。(確認した行があるか, 今も購入できる行があるか)。"""
+def _norm(v) -> str:
+    return "".join(str(v or "").lower().split())
+
+
+def _sku_mismatch(e: dict) -> str:
+    """確認した行の、期待した型番・JAN・容量・色と、観測した値の食い違い（両方あって違うときだけ）。食い違いの項目名（空なら食い違いなし）。"""
+    for k in ("model_number", "jan", "capacity", "color"):
+        x, o = _norm(e.get(f"expected_{k}")), _norm(e.get(f"observed_{k}"))
+        if x and o and x != o:
+            return k
+    return ""
+
+
+def _route_rows(r: dict, view: dict) -> tuple:
+    """(この商品を確認した行の全部, 実行可能の購入経路（販売店 ID）と一致する行)。商品 ID だけの一致で、別の店の在庫を使わない。"""
+    rows = [e for e in (view or {}).get("entries", {}).values() if e.get("product_id") == r["product_id"]]
+    ch = _norm(r.get("buy_channel"))
+    mine = [e for e in rows if ch and _norm(e.get("store_id")) == ch]
+    return rows, mine
+
+
+def _covered_ok(r: dict, view: dict, now: datetime):
+    """その実行可能な購入経路について、今回の軽量確認の結果（最新の試行の結果つき）を照合する。(確認した行があるか, 今も購入できるか, 取り下げの理由)。
+    照合: 商品 ID・販売店 ID（購入経路）・型番・JAN・容量・色・購入条件（会員限定）・最新の価格・最新の在庫観測。"""
     import src.market.stock_probe as sp
-    rows = [e for e in (view or {}).get("entries", {}).values() if e.get("product_id") == pid]
+    rows, mine = _route_rows(r, view)
     if not rows:
-        return False, True                                    # 軽量確認の対象外。購入側の集計（鮮度つき）をそのまま使う
-    ok = any(e.get("latest_attempt_ok") is not False and sp.buy_state(e, now)["kind"] in ("buy_now", "restocked") for e in rows)
-    return True, ok
+        return False, True, ""                              # 軽量確認の対象外。購入側の集計（鮮度つき）をそのまま使う
+    if not mine:
+        return True, False, "route_not_verified_by_probe"    # 商品は確認したが、この購入経路（販売店）は確認していない: 別店の在庫で維持しない
+    reasons = []
+    for e in mine:
+        if e.get("latest_attempt_ok") is False:
+            reasons.append("latest_attempt_failed")        # 最新の取得が失敗（旧観測の在庫ありを使わない）
+        elif _sku_mismatch(e):
+            reasons.append("sku_mismatch:" + _sku_mismatch(e))
+        elif e.get("membership_required") is True:
+            reasons.append("membership_required")
+        elif sp.buy_state(e, now)["kind"] not in ("buy_now", "restocked"):
+            reasons.append("not_buyable_now")                # 売り切れ・不明・有効期間切れ
+        elif isinstance(e.get("price"), int) and isinstance(r.get("actual_buy_price"), int) and e["price"] != r["actual_buy_price"]:
+            reasons.append("price_changed")                  # 最新の価格が、利益の計算に使った価格と違う
+        else:
+            return True, True, ""
+    return True, False, reasons[0] if reasons else "not_buyable_now"
 
 
 def _executable(recs: list, view: dict | None, now: datetime) -> tuple[list, list]:
-    """(実行可能, 取り下げた理由つきの記録)。軽量確認で確認した商品は、最新の結果で今も購入できるときだけ残す。"""
+    """(実行可能, 取り下げた理由つきの記録)。軽量確認で確認した商品は、その購入経路（販売店）の最新の結果で今も購入できるときだけ残す。"""
     keep, dropped = [], []
     for r in recs:
         if not r["status"].startswith("実行可能"):
             continue
-        covered, ok = _covered_ok(r["product_id"], view or {}, now)
+        covered, ok, why = _covered_ok(r, view or {}, now)
         if covered and not ok:
-            dropped.append({"product_id": r["product_id"], "reason": "latest_probe_not_buyable"})
+            dropped.append({"product_id": r["product_id"], "reason": why or "latest_probe_not_buyable"})
             continue
         keep.append({k: r[k] for k in EXEC_KEYS})
     return keep, dropped
@@ -130,10 +167,10 @@ def run(now: datetime, *, acquisition_rows: list, fetch=None, catalog: dict | No
     out["probe"] = {k: res[k] for k in ("status", "skipped_by_interval", "skipped_by_backoff", "skipped_products", "stopped_sources", "groups", "events", "state")}
     out["executable"] = out.pop("_exec_after", [])
     out.pop("_recs_after", None)
-    fresh_keys = {(c["product_id"], c["net_profit"]) for c in res["candidates"]}                     # ⑧ 通知候補（⑨ で重複を除いた新規）
-    out["executable_unchanged_suppressed"] = [e["product_id"] for e in out["executable"] if (e["product_id"], e["net_estimated"]) not in fresh_keys]
+    fresh_keys = {(c["product_id"], (c.get("buy") or {}).get("source_url") or "", (c.get("buy") or {}).get("price"), c["net_profit"]) for c in res["candidates"]}   # 商品・購入先・購入価格・利益                     # ⑧ 通知候補（⑨ で重複を除いた新規）
+    out["executable_unchanged_suppressed"] = [e["product_id"] for e in out["executable"] if (e["product_id"], e.get("buy_url") or "", e.get("actual_buy_price"), e["net_estimated"]) not in fresh_keys]
     out["notification_candidates"] = discovered + [{"kind": "executable", **e, "notify": False, "delivered": False}
-                                                   for e in out["executable"] if (e["product_id"], e["net_estimated"]) in fresh_keys] + \
+                                                   for e in out["executable"] if (e["product_id"], e.get("buy_url") or "", e.get("actual_buy_price"), e["net_estimated"]) in fresh_keys] + \
         [{"kind": "restock", **e, "notify": False, "delivered": False} for e in res["events"] if e.get("kind") == "restock"]
     out["_state"] = res["_state"]
     out["_history"] = hist
@@ -197,24 +234,33 @@ def main(argv=None, *, fetch=None, now=None, ledger="load", root: Path = ROOT) -
     catalog = yaml.safe_load(cat_path.read_text(encoding="utf-8")) or {}
     mkt = _load_market_candidates(sd / "discovery")
     state_path, hist_path = sd / "stock_probe_state.json", sd / "stock_history.json"
-    state, load_info = spst.load(state_path)                      # 前回の状態（失効・破損は安全に初期化して理由を出す）
-    history = sh.load(hist_path)
+    try:
+        lock = spst.exclusive(sd / ".internal_monitor.lock")       # 読む→判定→保存の全体を 1 プロセスだけが行う（別プロセスの更新を上書きしない）
+        lock.__enter__()
+    except spst.LockBusy as e:
+        print(f"[internal_monitor] 別のプロセスが実行中のため何もしない（{e}）。状態は変更していない")
+        return 0
+    try:
+        state, load_info = spst.load(state_path)                      # 前回の状態（失効・破損は安全に初期化して理由を出す）
+        history = sh.load(hist_path)
 
-    def acquire(n, entries, led):
-        return pas.build(n, extra_stock=entries, ledger=led)["rows"]
+        def acquire(n, entries, led):
+            return pas.build(n, extra_stock=entries, ledger=led)["rows"]
 
-    res = run(now, acquisition_rows=pas.build(now, ledger=ledger)["rows"], market_candidates=mkt, fetch=fetch, catalog=catalog, ledger=ledger,
-              state=state, history=history, plan_only=a.plan, root=root, clock=now_jst if (fetch and not a.fixture_dir) else None,
-              acquire=acquire, sleep=sleep, offline=offline, load_info=load_info)
-    new_state, new_hist = res.pop("_state", None), res.pop("_history", None)
-    if new_state is None and not a.plan:                          # 取得しなかった実行でも、通知候補を生成した記録（重複除外）は次回へ残す
-        new_state, new_hist = state, history
-    if new_state is not None:                                      # ⑩ 次回の状態を保存（取得しない --plan では前回の状態を書き換えない）
-        spst.save(state_path, new_state)
-        sh.save(hist_path, new_hist)
-    out = sd / "internal_monitor.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+        res = run(now, acquisition_rows=pas.build(now, ledger=ledger)["rows"], market_candidates=mkt, fetch=fetch, catalog=catalog, ledger=ledger,
+                  state=state, history=history, plan_only=a.plan, root=root, clock=now_jst if (fetch and not a.fixture_dir) else None,
+                  acquire=acquire, sleep=sleep, offline=offline, load_info=load_info)
+        new_state, new_hist = res.pop("_state", None), res.pop("_history", None)
+        if new_state is None and not a.plan:                          # 取得しなかった実行でも、通知候補を生成した記録（重複除外）は次回へ残す
+            new_state, new_hist = state, history
+        if new_state is not None:                                      # ⑩ 次回の状態を保存（取得しない --plan では前回の状態を書き換えない）
+            spst.save(state_path, new_state)
+            sh.save(hist_path, new_hist)
+        out = sd / "internal_monitor.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        spst.atomic_write(out, json.dumps(res, ensure_ascii=False, indent=1))
+    finally:
+        lock.__exit__(None, None, None)
     print(f"[internal_monitor] 計画 {len(res['plan'])} 件 / 実行可能 {len(res['executable'])} 件 / 通知候補 {len(res['notification_candidates'])} 件（配信しない） / 取り下げ {len(res['dropped_executable'])} 件")
     return 0
 

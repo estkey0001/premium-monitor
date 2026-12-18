@@ -57,7 +57,7 @@ def test_連携_計画だけ_利益商品は利益候補_赤字は休止_取得�
 def test_連携_購入可能なら実行可能になり_通知候補は配信しない_台帳が空なら取得しない(tmp_path):
     root = make_root(tmp_path)
     acq = [{"product_id": "hot", "buy_now": True, "sell": {"store": "買取A", "price": 130000},
-            "buy": {"price": 100000, "source_url": "https://s1.example/hot", "last_checked_at": NOW.isoformat(), "condition": "new_unopened"}, "class": "C",
+            "buy": {"price": 100000, "source_url": "https://s1.example/hot", "channel": "s1", "last_checked_at": NOW.isoformat(), "condition": "new_unopened"}, "class": "C",
             "cost_status": "estimate_included", "net_profit": 130000 - 100000 - 1800, "diagnostics": {"availability": ""}}]
     cat = {"stores": {"s1": {"name": "s1", "parser": "parse_nikon_direct"}},
            "entries": [{"product_id": p, "store_id": "s1", "url": f"https://s1.example/{p}", "expected_model_number": "Z8", "expected_jan": JAN} for p in ("hot", "red")]}

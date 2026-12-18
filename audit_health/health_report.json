@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17 20:33 JST",
-  "date": "2026-12-17",
+  "generated_at": "2026-12-18 20:21 JST",
+  "date": "2026-12-18",
   "health_score": {
     "data_quality": 14.3,
     "profit_discovery": 15.0,
@@ -337,15 +337,15 @@
   "diff_vs_prev": {
     "available": true,
     "stale_rate": {
-      "prev": 0.6229,
+      "prev": 0.6203,
       "cur": 0.6203
     },
     "zero_rate": {
-      "prev": 0.161,
+      "prev": 0.1603,
       "cur": 0.1603
     },
     "item_url_rate": {
-      "prev": 0.4788,
+      "prev": 0.481,
       "cur": 0.481
     },
     "main_route_count": {

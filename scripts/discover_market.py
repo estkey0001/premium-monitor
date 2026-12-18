@@ -48,17 +48,15 @@ def load_signals(samples: Path, observed_at: str) -> tuple[list, dict]:
     return sig, per
 
 
-def run(now, *, samples: Path | None, manual_csv: Path | None = None, root: Path = ROOT) -> dict:
+def run(now, *, samples: Path | None, permissions, manual_csv: Path | None = None, root: Path = ROOT) -> dict:
     import yaml
 
     from src.market import manual_entry as me
     from src.market import market_pipeline as mp
     from src.market import product_discovery as pd
-    from src.market import profit_classes as pc
     from src.models.beginner_deal import DEFAULT_COSTS
     products = (yaml.safe_load((root / "config" / "products.yaml").read_text(encoding="utf-8")) or {}).get("products") or []
     idx = pd.master_index(products)
-    total = pc.costs_total(pc.build_costs(buy_shipping=0, buy_shipping_basis="assumed_zero_unverified", defaults=DEFAULT_COSTS))
     signals, per = load_signals(samples, now.isoformat(timespec="seconds")) if samples else ([], {})
     bb, rt, manual = [], [], {"rows": 0, "rejected": [], "skipped": []}
     if manual_csv is not None and manual_csv.exists():
@@ -66,7 +64,7 @@ def run(now, *, samples: Path | None, manual_csv: Path | None = None, root: Path
         o = me.to_observations(m["rows"], now)
         bb, rt = o["buyback"], o["retail"]
         manual = {"rows": len(m["rows"]), "rejected": m["rejected"], "skipped": o["skipped"]}
-    res = mp.run(signals, idx=idx, buyback_obs=bb, retail_obs=rt, costs_total=total, now=now,
+    res = mp.run(signals, idx=idx, buyback_obs=bb, retail_obs=rt, cost_defaults=DEFAULT_COSTS, now=now, permissions=permissions,
                  source_kinds={s: "feed" for s in {x.get("source_id") for x in signals}})
     res["data_origin"] = "sample" if samples else "none"
     res["input"] = {"signals": len(signals), "per_file": per, "manual": manual, "formats_supported": 10}
@@ -80,7 +78,12 @@ def main(argv=None) -> int:
     ap.add_argument("--manual-csv")
     ap.add_argument("--out", default=str(ROOT / ".private" / "discovery" / "market_pipeline.json"))
     a = ap.parse_args(argv)
-    res = run(now_jst(), samples=Path(a.samples) if a.samples else None, manual_csv=Path(a.manual_csv) if a.manual_csv else None)
+    from src.market import permissions as perm
+    from src.market import publication_guard as pg
+    now = now_jst()
+    # 本番の入口: 許可は台帳だけで決める（テスト用の許可設定は使えない。台帳に無い取得元の信号・観測は使わない）
+    permissions = perm.Permissions.from_ledger(pg.load_ledger(), now, perm.load_registry(ROOT))
+    res = run(now, samples=Path(a.samples) if a.samples else None, manual_csv=Path(a.manual_csv) if a.manual_csv else None, permissions=permissions)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, ensure_ascii=False, indent=1, default=str), encoding="utf-8")

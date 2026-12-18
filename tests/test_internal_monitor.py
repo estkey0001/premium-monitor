@@ -19,7 +19,7 @@ def make_root(tmp_path):
     """合成データの作業ルート: 商品2つ（利益見込みと赤字）、買取の履歴、公式の履歴。"""
     (tmp_path / "config").mkdir()
     (tmp_path / "config" / "products.yaml").write_text(
-        "products:\n  - {id: hot, genre: camera, name: 利益商品, retail_price: 100000}\n  - {id: red, genre: camera, name: 赤字商品, retail_price: 100000}\n", encoding="utf-8")
+        "products:\n  - {id: hot, genre: camera, name: 利益商品, retail_price: 100000, jan_code: '4900000000000', model_number: X-1}\n  - {id: red, genre: camera, name: 赤字商品, retail_price: 100000, jan_code: '4900000000001', model_number: X-2}\n", encoding="utf-8")
     d = tmp_path / "exports" / "price_history"
     d.mkdir(parents=True)
     days = [(NOW.date() - timedelta(days=k)).isoformat() for k in range(0, 5)]
@@ -31,8 +31,10 @@ def make_root(tmp_path):
     n = tmp_path / "exports" / "normalized_price_observations"
     n.mkdir(parents=True)
     obs = [{"product_id": pid, "canonical_price_type": "BUYBACK_CASH", "is_fresh": True, "condition": "new_unopened", "is_exact_product_match": True,
-            "source_name": "買取A", "observed_at": NOW.isoformat(), "price": bb, "confidence": "high"} for pid, bb in (("hot", 130000), ("red", 90000))]
+            "source_name": "買取A", "observed_at": NOW.isoformat(), "price": bb, "region": "domestic", "item_url": "https://kaitori.example/item/" + pid} for pid, bb in (("hot", 130000), ("red", 90000))]
     (n / "latest.json").write_text(json.dumps({"observations": obs}), encoding="utf-8")
+    (tmp_path / "config" / "resale_sourcing.yaml").write_text(
+        "routes:\n  - {domain: s1.example, status: OK, evidence_url: 'https://s1.example/terms', checked_on: '2026-12-01'}\n", encoding="utf-8")
     return tmp_path
 
 
@@ -47,8 +49,8 @@ def test_連携_計画だけ_利益商品は利益候補_赤字は休止_取得�
 
 def test_連携_購入可能なら実行可能になり_通知候補は配信しない_台帳が空なら取得しない(tmp_path):
     root = make_root(tmp_path)
-    acq = [{"product_id": "hot", "buy_now": True, "buy": {"price": 100000, "source_url": "https://s1.example/hot"}, "class": "C",
-            "diagnostics": {"availability": ""}}]
+    acq = [{"product_id": "hot", "buy_now": True, "buy": {"price": 100000, "source_url": "https://s1.example/hot", "last_checked_at": NOW.isoformat()}, "class": "C",
+            "cost_status": "estimate_included", "net_profit": 130000 - 100000 - 1800, "diagnostics": {"availability": ""}}]
     cat = {"stores": {"s1": {"name": "s1", "parser": "parse_nikon_direct"}},
            "entries": [{"product_id": p, "store_id": "s1", "url": f"https://s1.example/{p}", "expected_model_number": "Z8", "expected_jan": JAN} for p in ("hot", "red")]}
     calls = []

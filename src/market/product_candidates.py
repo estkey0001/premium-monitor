@@ -107,7 +107,7 @@ def missing_info(c: dict) -> list:
     return m
 
 
-def build(signals: list, idx: dict, now: datetime, *, source_kinds: dict | None = None, storable=lambda s: True, allowed=lambda s: True) -> dict:
+def build(signals: list, idx: dict, now: datetime, *, allowed, storable, source_kinds: dict | None = None) -> dict:
     """信号 → 候補。source_kinds: {取得元: official|retail|buyback|feed|manual}。allowed(source) が偽の取得元（許可失効・未承認）の信号は使わない。"""
     source_kinds = source_kinds or {}
     cands, anns, dropped, dup = {}, [], {"not_allowed": 0, "no_name": 0, "no_identity": 0, "known": 0, "unmatched_announcement": 0}, 0

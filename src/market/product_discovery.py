@@ -88,7 +88,7 @@ def official_refs(candidates_yaml: dict) -> dict:
     return out
 
 
-def discover(items: list, idx: dict, refs: dict, now: datetime, *, costs_total=None, storable=lambda sid: True,
+def discover(items: list, idx: dict, refs: dict, now: datetime, *, storable, costs_total=None,
              max_age_hours: float = MAX_AGE_HOURS) -> dict:
     """発見の素材 → 未登録の候補。{candidates, announcements, known_skipped, stale_skipped}。"""
     cands: dict = {}

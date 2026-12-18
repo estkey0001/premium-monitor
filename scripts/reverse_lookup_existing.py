@@ -39,6 +39,8 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None) -> dict
     acq = {r["product_id"]: r for r in acquisition_rows or []}
     costs = pc.build_costs(buy_shipping=0, buy_shipping_basis="assumed_zero_unverified", defaults=DEFAULT_COSTS)
     total = pc.costs_total(costs)
+    from src.market import permissions as perm
+    registry = perm.load_registry(root)                    # 転売目的の仕入れ可否の台帳（OK は根拠つきで人が足したものだけ）
     out = []
     for p in products:
         pid = p["id"]
@@ -57,7 +59,7 @@ def run(root: Path, now: datetime, acquisition_rows: list | None = None) -> dict
                 bb.setdefault(o.get("source_name"), []).append({"at": o.get("observed_at"), "price": o.get("price")})
                 if cur is None or (o.get("price") or 0) > (cur.get("price") or 0):
                     cur = o
-        out.append(rh.analyze_product(p, bb, retail, cur, acq.get(pid), total, now))
+        out.append(rh.analyze_product(p, bb, retail, cur, acq.get(pid), total, now, resale_registry=registry))
     def src_any(r, win, f):
         return any(f(v[win]) for v in r["sources"].values())
     flags = {

@@ -93,7 +93,7 @@ def test_期限切れ_未来_価格なし_識別できない行は候補にし�
     idx, refs = pd.master_index([]), {}
     mk = lambda **k: {"kind": "buyback_list", "source_id": "s", "name": "X 256GB MHRN4J/A", "price": 1000, "url": "https://s/x", "observed_at": NOW.isoformat(), **k}  # noqa: E731
     items = [mk(), mk(observed_at=(NOW - timedelta(hours=30)).isoformat()), mk(observed_at=(NOW + timedelta(hours=2)).isoformat()), mk(price=0), mk(name="名前だけ")]
-    out = pd.discover(items, idx, refs, NOW, costs_total=1800)
+    out = pd.discover(items, idx, refs, NOW, costs_total=1800, storable=lambda s: True)
     assert len(out["candidates"]) == 1 and out["stale_skipped"] == 4
 
 
@@ -101,5 +101,5 @@ def test_発表の発見は価格なしの発表のみ_購入先や利益を推�
     from src.discovery.engine import models as m
     lead = m.Lead(lead_id="ld1", url="https://blog.ja.playstation.com/2026/12/01/x/", host="blog.ja.playstation.com", found_by="rss",
                   first_seen_at=NOW.isoformat(), last_seen_on="2026-12-17", source_url="https://blog.ja.playstation.com/feed/", decision_reason="new_url")
-    out = pd.discover(pd.from_leads([lead]), pd.master_index([]), {}, NOW, costs_total=1800)
+    out = pd.discover(pd.from_leads([lead]), pd.master_index([]), {}, NOW, costs_total=1800, storable=lambda s: True)
     assert out["candidates"] == [] and out["announcements"][0]["status"].startswith("発表のみ")

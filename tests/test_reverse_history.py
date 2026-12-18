@@ -62,25 +62,50 @@ def test_評価の基準_信頼度():
     assert rh.tier(10000, 0.69) == "B" and rh.tier(5000, 0.0) == "B" and rh.tier(4999, 1) == "below" and rh.tier(None, 1) == "none"
 
 
-def _analyze(sell_pts, retail_pts, current=None, acq=None, msrp=100000):
-    p = {"id": "p", "name": "商品", "genre": "camera", "retail_price": msrp}
-    return rh.analyze_product(p, {"買取A": sell_pts}, retail_pts, current, acq, 1800, NOW)
+REG_OK = {"shop.example": {"status": "OK", "evidence_url": "https://shop.example/terms", "checked_on": "2026-12-01"}}
 
 
-NEWOBS = {"condition": "new_unopened", "confidence": "high"}
+def _analyze(sell_pts, retail_pts, current=None, acq=None, msrp=100000, registry=REG_OK):
+    p = {"id": "p", "name": "商品", "genre": "camera", "retail_price": msrp, "jan_code": "4900000000000", "model_number": "X-1"}
+    return rh.analyze_product(p, {"買取A": sell_pts}, retail_pts, current, acq, 1800, NOW, resale_registry=registry)
+
+
+# 現在の買取の観測（商品一致・鮮度・国内・新品）。信頼度は固定値ではなく、この証拠から計算する
+NEWOBS = {"condition": "new_unopened", "is_exact_product_match": True, "is_fresh": True, "observed_at": NOW.isoformat(), "region": "domestic",
+          "item_url": "https://kaitori.example/item/1"}
+
+
+def buyable(price=100000, url="https://shop.example/x", cost_status="estimate_included", net=38200):
+    """購入側の集計（購入できる在庫・送料は根拠つき）"""
+    return {"buy_now": True, "class": "C", "cost_status": cost_status, "net_profit": net, "diagnostics": {"availability": ""},
+            "buy": {"price": price, "source_url": url, "last_checked_at": NOW.isoformat()}}
 
 
 def test_購入可能でない商品は実行可能にならず_転売不可の経路は除外():
     sell = pts({0: 140000, 1: 140000, 2: 140000})
     retail = pts({0: 100000})
     r = _analyze(sell, retail, NEWOBS, {"buy_now": False, "diagnostics": {"availability": "LOTTERY_OPEN"}})
-    assert r["net_estimated"] == 38200 and r["tier_by_net"] == "S" and r["status"] == "監視"      # 抽選待ち。実行可能のSには入れない
-    r2 = _analyze(sell, retail, NEWOBS, {"buy_now": True, "buy": {"price": 100000, "source_url": "https://store.canon.jp/x"}})
+    assert r["reference_profit"] == 38200 and r["estimated_profit"] is None and r["tier_by_net"] == "none" and r["status"] == "監視"   # 抽選待ち。実行可能のSには入れない
+    r2 = _analyze(sell, retail, NEWOBS, buyable(url="https://store.canon.jp/x"))
     assert r2["status"] == "除外" and "転売" in r2["status_reason"]
-    r3 = _analyze(sell, retail, NEWOBS, {"buy_now": True, "buy": {"price": 100000, "source_url": "https://shop.example/x"}})
-    assert r3["status"] == "実行可能S" and r3["actual_buy_price"] == 100000
-    r4 = _analyze(sell, retail, {"condition": "unknown", "confidence": "high"}, {"buy_now": True, "buy": {"price": 100000, "source_url": "https://shop.example/x"}})
+    r3 = _analyze(sell, retail, NEWOBS, buyable())
+    assert r3["status"] == "実行可能S" and r3["actual_buy_price"] == 100000 and r3["confidence"] >= 0.80
+    r4 = _analyze(sell, retail, {**NEWOBS, "condition": "unknown"}, buyable())
     assert r4["status"] == "参考"                                                                  # 買取の状態が未確認
+
+
+def test_転売仕入れがUNKNOWNや台帳なしの経路は実行可能にしない():
+    sell, retail = pts({0: 140000}), pts({0: 100000})
+    r = _analyze(sell, retail, NEWOBS, buyable(url="https://unknown-shop.example/x"))
+    assert r["resale_sourcing"] == "UNKNOWN" and r["status"] == "参考" and "UNKNOWN" in r["status_reason"]
+    r2 = _analyze(sell, retail, NEWOBS, buyable(), registry=None)
+    assert r2["resale_sourcing"] == "UNKNOWN" and not r2["status"].startswith("実行可能")
+
+
+def test_送料が確認できない利益は参考利益だけで_実行可能にならない():
+    sell, retail = pts({0: 140000}), pts({0: 100000})
+    r = _analyze(sell, retail, NEWOBS, buyable(cost_status="unknown", net=None))
+    assert r["reference_profit"] == 38200 and r["estimated_profit"] is None and r["verified_profit"] is None and not r["status"].startswith("実行可能")
 
 
 def test_赤字_古い買取_不明は除外か参考():
@@ -97,6 +122,8 @@ def test_取得元ごとに別に扱い_混ぜない():
     assert r["sources"]["B"]["last_price"] == 120000
 
 
-def test_信頼度の段階を数値に対応づける():
-    r = _analyze(pts({0: 140000}), pts({0: 100000}), {"condition": "new", "confidence": "medium"})
-    assert r["confidence"] == 0.70 and r["tier_by_net"] == "A"
+def test_信頼度は固定値の対応表ではなく_証拠から計算する():
+    r = _analyze(pts({0: 140000}), pts({0: 100000}), {**NEWOBS, "confidence": "high"}, buyable())
+    low = _analyze(pts({0: 140000}), pts({0: 100000}), {**NEWOBS, "confidence": "high", "is_exact_product_match": False}, buyable())
+    assert r["confidence"] != 0.85 and r["confidence_detail"]["breakdown"] and low["confidence"] < r["confidence"] and not low["status"].startswith("実行可能")
+    assert not hasattr(rh, "CONFIDENCE_SCORE")

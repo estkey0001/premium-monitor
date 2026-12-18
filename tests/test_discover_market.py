@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import discover_market as dm  # noqa: E402
+from src.market import synthetic_permissions as sp  # noqa: E402
 
 JST = timezone(timedelta(hours=9))
 NOW = datetime(2026, 12, 18, 12, 0, tzinfo=JST)
@@ -27,7 +28,7 @@ def test_サンプルから候補まで1回で動く_未登録は昇格しない
     (s / "c.csv").write_text(CSV, encoding="utf-8")
     m = tmp_path / "manual.csv"
     m.write_text(MANUAL, encoding="utf-8")
-    res = dm.run(NOW, samples=s, manual_csv=m)
+    res = dm.run(NOW, samples=s, manual_csv=m, permissions=sp.synthetic())
     assert res["data_origin"] == "sample" and res["input"]["signals"] >= 3 and res["delivered"] is False
     names = " ".join(c.get("name") or "" for c in res["candidates"])
     assert "ZZテストレンズ" in names and "ZZテストゲーム機" in names
@@ -39,7 +40,7 @@ def test_サンプルから候補まで1回で動く_未登録は昇格しない
 
 
 def test_入力が無ければ何も作らない(tmp_path):
-    res = dm.run(NOW, samples=None)
+    res = dm.run(NOW, samples=None, permissions=sp.synthetic())
     assert res["candidates"] == [] and res["data_origin"] == "none"
 
 
@@ -49,4 +50,6 @@ def test_CLIは非公開の出力先に書く(tmp_path, capsys):
     (s / "a.rss.xml").write_text(RSS, encoding="utf-8")
     out = tmp_path / ".private" / "o.json"
     assert dm.main(["--samples", str(s), "--out", str(out)]) == 0
-    assert json.loads(out.read_text(encoding="utf-8"))["data_origin"] == "sample"
+    got = json.loads(out.read_text(encoding="utf-8"))
+    assert got["data_origin"] == "sample"
+    assert got["candidates"] == [] and got["dropped"]["not_allowed"] >= 1        # 本番の入口は台帳だけで許可を決める。台帳に無い取得元（sample:…）の信号は使わない

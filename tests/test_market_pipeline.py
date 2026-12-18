@@ -29,14 +29,25 @@ def sig(name, j, price=None, src="maker", **k):
             "signal_type": "product", "via": "list", **k}
 
 
-def bb(name, j, price, src="bb1", hours=1, cond="new_unopened"):
-    return {"source_id": src, "name": name, "jan": j, "price": price, "url": f"https://{src}.example/{j}", "observed_at": (NOW - timedelta(hours=hours)).isoformat(),
-            "condition": cond, "evidence": "item"}
+def bb(name, j, price, src="src_kaitori_rudeya", hours=1, cond="new_unopened", **k):
+    n = abs(hash((name, src))) % 10 ** 6
+    url = {"src_kaitori_rudeya": f"https://kaitori-rudeya.com/product/item/{n}", "kaitori_shouten": f"https://www.kaitorishouten-co.jp/products/detail/{n}"}.get(src, f"https://{src}.example/{j}")
+    return {"source_id": src, "name": name, "jan": j, "price": price, "url": url, "observed_at": (NOW - timedelta(hours=hours)).isoformat(),
+            "condition": cond, "evidence": "item", "region": "domestic", "buyback_conditions_confirmed": True, **k}
 
 
 def shop(name, j, price, state="IN_STOCK", src="shop1", hours=1, **k):
-    return {"source_id": src, "name": name, "jan": j, "price": price, "url": f"https://{src}.example/{j}", "stock_state": state,
-            "checked_at": (NOW - timedelta(hours=hours)).isoformat(), **k}
+    return {"source_id": src, "name": name, "jan": j, "price": price, "url": f"https://{src}.example/{j}", "stock_state": state, "region": "domestic",
+            "checked_at": (NOW - timedelta(hours=hours)).isoformat(), "shipping_yen": 0, "shipping_basis": f"official:https://{src}.example/shipping",
+            "purchase_conditions_confirmed": True, "item_condition": "new", **k}
+
+
+def PERM(allowed=lambda s: s != "bb_expired", storable=lambda s: True, ok=("shop1.example", "shopB.example", "ngshop.example"), registry=None):
+    from src.market import synthetic_permissions as sp
+    return sp.synthetic(allowed=allowed, storable=storable, resale_ok_domains=ok, registry=registry)
+
+
+COSTS_DEF = {"shipping_jpy": 1000, "transfer_fee_jpy": 300, "transport_jpy": 500, "insurance_jpy": 0}
 
 
 KINDS = ["exec_S", "exec_A", "exec_B", "restock", "lottery", "price_missing", "stock_unknown", "price_range", "over_list_small", "resale_ng",
@@ -59,7 +70,7 @@ def build():
                 continue
             ok_off = sig(name, j, 100000, src="maker", via="list")
             if kind == "exec_S":
-                S.append(ok_off); B.append(bb(name, j, 140000)); R.append(shop(name, j, 100000)); exp[name] = "実行可能S"
+                S.append(ok_off); B.append(bb(name, j, 140000)); B.append(bb(name, j, 138000, src="kaitori_shouten")); R.append(shop(name, j, 100000)); exp[name] = "実行可能S"
             elif kind == "exec_A":
                 S.append(ok_off); B.append(bb(name, j, 115000)); R.append(shop(name, j, 100000)); exp[name] = "実行可能A"
             elif kind == "exec_B":
@@ -103,18 +114,16 @@ def build():
     return S, B, R, exp
 
 
-def run(S, B, R):
-    return mp.run(S, idx=IDX, buyback_obs=B, retail_obs=R, costs_total=COSTS, now=NOW,
-                  source_kinds={"maker": "official", "shopB": "retail", "shopC": "retail"},
-                  allowed=lambda s: s != "bb_expired" or True, resale_ng=lambda u: "ngshop" in u)
+def run(S, B, R, perm=None, **k):
+    return mp.run(S, idx=IDX, buyback_obs=B, retail_obs=R, cost_defaults=COSTS_DEF, now=NOW, permissions=perm or PERM(),
+                  source_kinds={"maker": "official", "shopB": "retail", "shopC": "retail"}, **k)
 
 
 def test_合成120商品_全シナリオの期待どおり():
     S, B, R, exp = build()
     assert len(KINDS) * PER == 120
     # 許可失効: bb_expired の買取は使わない
-    out = mp.run(S, idx=IDX, buyback_obs=B, retail_obs=R, costs_total=COSTS, now=NOW, source_kinds={"maker": "official"},
-                 allowed=lambda s: s != "bb_expired", resale_ng=lambda u: "ngshop" in u)
+    out = run(S, B, R)
     by = {c["name"]: c for c in out["candidates"] if "name" in c}
     bad = []
     for name, e in exp.items():
@@ -142,11 +151,10 @@ def test_合成120商品_全シナリオの期待どおり():
 
 def test_購入できない候補は実行可能に入らない_通知は配信しない():
     S, B, R, exp = build()
-    out = mp.run(S, idx=IDX, buyback_obs=B, retail_obs=R, costs_total=COSTS, now=NOW, source_kinds={"maker": "official"},
-                 allowed=lambda s: s != "bb_expired", resale_ng=lambda u: "ngshop" in u)
+    out = run(S, B, R)
     for r in out["candidates"]:
         if r["executable"]:
-            assert r["purchase_price"] is not None and r["independent_buyback_sources"] >= 1 and r["net_estimated"] >= 5000
+            assert r["purchase_price"] is not None and r["independent_buyback_operators"] >= 1 and r["net_estimated"] >= 5000
     assert out["delivered"] is False and all(n["notify"] is False for n in out["notification_candidates"])
     assert {n["kind"] for n in out["notification_candidates"]} == {"executable", "watch_candidate"}
     assert all(r["approval_state"] == "unapproved" and r["human_confirmed"] is False and r["registered_in_master"] is False for r in out["candidates"])
@@ -154,7 +162,7 @@ def test_購入できない候補は実行可能に入らない_通知は配信�
 
 def test_重複_別容量_別型番_限定版セット_既存商品の扱い():
     S, B, R, exp = build()
-    out = mp.run(S, idx=IDX, buyback_obs=B, retail_obs=R, costs_total=COSTS, now=NOW, source_kinds={"maker": "official"}, allowed=lambda s: s != "bb_expired")
+    out = run(S, B, R)
     names = [c["name"] for c in out["candidates"] if "name" in c]
     dup = [n for n, e in exp.items() if e == "dup"]
     assert out["duplicates_removed"] >= 2 * len(dup)                                  # 同じ商品が 3 サイトに出た分（各 2 件）
@@ -173,20 +181,19 @@ def test_重複_別容量_別型番_限定版セット_既存商品の扱い():
 
 def test_許可失効の取得元の行は使わず件数だけ数える():
     S, B, R, exp = build()
-    out = mp.run(S, idx=IDX, buyback_obs=B, retail_obs=R, costs_total=COSTS, now=NOW, source_kinds={"maker": "official"}, allowed=lambda s: s != "bb_expired")
+    out = run(S, B, R)
     assert out["stats"]["buyback_rows_not_allowed"] == PER
-    out2 = mp.run(S, idx=IDX, buyback_obs=B, retail_obs=R, costs_total=COSTS, now=NOW, source_kinds={"maker": "official"}, allowed=lambda s: s != "maker")
+    out2 = run(S, B, R, perm=PERM(allowed=lambda s: s != "maker"))
     assert out2["candidates"] == [] or all(c["status"] != "実行可能S" for c in out2["candidates"])          # 公式の信号が使えなければ、公式価格が無い
 
 
 def test_保存許可の無い取得元は名前_価格_URLを保存しない():
     S = [sig("秘密のカメラ 001", jan(7), 123456, src="nostore")]
-    out = mp.run(S, idx=IDX, buyback_obs=[], retail_obs=[], costs_total=COSTS, now=NOW, storable=lambda s: s != "nostore")
+    out = run(S, [], [], perm=PERM(storable=lambda s: s != "nostore"))
     c = out["candidates"][0]
     dumped = str(c)
     assert "秘密のカメラ" not in dumped and "123456" not in dumped and "nostore.example" not in dumped and "restricted" in c
-    out2 = mp.run(S + [sig("秘密のカメラ 001", jan(7), 123456, src="store_ok")], idx=IDX, buyback_obs=[], retail_obs=[], costs_total=COSTS, now=NOW,
-                  storable=lambda s: s == "store_ok")
+    out2 = run(S + [sig("秘密のカメラ 001", jan(7), 123456, src="store_ok")], [], [], perm=PERM(storable=lambda s: s == "store_ok"))
     c2 = out2["candidates"][0]
     assert "nostore" not in c2["sources"] and "store_ok" in c2["sources"]
 

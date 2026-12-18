@@ -22,8 +22,7 @@ SURGE_RATIO = 1.10                              # 直近の価格が、それ以
 NARROW_RATIO = 0.5                              # 価格差が以前の半分未満に縮小
 TIERS = ((30000, 0.80, "S"), (10000, 0.70, "A"), (5000, 0.0, "B"))
 TARGETS = (0, 5000, 10000, 30000)
-# 観測の信頼度（high / medium / low の段階）を、基準の数値（S 0.80・A 0.70）に対応づける。数値の信頼度が付いた観測はそのまま使う
-CONFIDENCE_SCORE = {"high": 0.85, "medium": 0.70, "low": 0.50}
+# 信頼度は固定値の対応表にしない（market/confidence.py が実際の証拠から計算する）
 # 転売目的の仕入れ可否（購入経路の規約。UNKNOWN は「可」ではない）。規約の再調査（2026-12-17）による
 RESALE_SOURCING = {"store.canon.jp": "NG", "sony.jp": "NG", "store.sony.jp": "NG", "nij.nikon.com": "UNKNOWN"}
 
@@ -110,6 +109,12 @@ def limits(sell, costs_total) -> dict:
     return {f"max_buy_for_{t}": int(sell - costs_total - t) for t in TARGETS}
 
 
+def _age_h(at, now):
+    from src.market import profit_classes as _pc
+    t = _pc.parse_dt(at)
+    return None if t is None else max(0.0, (now - t).total_seconds() / 3600)
+
+
 def tier(net, confidence) -> str:
     if net is None:
         return "none"
@@ -119,17 +124,15 @@ def tier(net, confidence) -> str:
     return "below"
 
 
-def resale_status(url_or_domain: str) -> str:
-    s = str(url_or_domain or "")
-    for dom, st in RESALE_SOURCING.items():
-        if dom in s:
-            return st
-    return "UNKNOWN"
+def resale_status(url_or_domain: str, registry: dict | None = None) -> str:
+    """転売目的の仕入れ可否（OK / NG / UNKNOWN）。OK は台帳（config/resale_sourcing.yaml）に根拠つきで載っている経路だけ。UNKNOWN は可ではない。"""
+    from src.market import permissions as perm
+    return perm.resale_for_url(url_or_domain, registry)
 
 
 def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: dict | None, acquisition: dict | None,
-                    costs_total, now: datetime, history_comparable=None) -> dict:
-    """1商品の逆引き。bb_series: {取得元: 点の一覧}（取得元ごとに別。混ぜない）。current_sell: NPO の現在の買取観測（状態確認済み）。"""
+                    costs_total, now: datetime, history_comparable=None, resale_registry: dict | None = None) -> dict:
+    """1商品の逆引き（送料が確認できない利益は「参考利益」。実行可能は見積経費込みの利益と、必須条件の充足が要る）。bb_series: {取得元: 点の一覧}（取得元ごとに別。混ぜない）。current_sell: NPO の現在の買取観測（状態確認済み）。"""
     today = now.date()
     retail = daily(retail_pts)
     msrp = p.get("retail_price")
@@ -149,20 +152,39 @@ def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: di
     cur_official = retail[max(retail)] if retail else None
     official_basis = "official_history" if retail else ("config_msrp" if msrp else "none")
     official = cur_official if cur_official else (int(msrp) if msrp else None)
-    net_est = (sell - official - costs_total) if (sell and official and costs_total is not None) else None
-    raw = (current_sell or {}).get("confidence")
-    conf = raw if isinstance(raw, (int, float)) and not isinstance(raw, bool) else CONFIDENCE_SCORE.get(str(raw))
+    net_ref = (sell - official - costs_total) if (sell and official and costs_total is not None) else None       # 送料 0 円の仮定を含む参考の利益
     cond_ok = bool(current_sell) and str(current_sell.get("condition") or "").startswith(("new", "未開封"))
     acq = acquisition or {}
     buy = (acq.get("buy") or {})
     purchasable = bool(acq.get("buy_now"))
-    resale = resale_status(buy.get("source_url") or buy.get("store"))
+    resale = resale_status(buy.get("source_url") or buy.get("store"), resale_registry)
+    # 見積経費込みの利益: 購入できる在庫があり、送料が公式の根拠つきで確認でき、買取（鮮度内）がそろったときの、購入側の集計（acq）の純利益
+    ship_ok = bool(purchasable and acq.get("cost_status") in ("estimate_included", "all_verified"))
+    est_profit = acq.get("net_profit") if (ship_ok and isinstance(acq.get("net_profit"), int) and not isinstance(acq.get("net_profit"), bool)) else None
+    ver_profit = est_profit if acq.get("cost_status") == "all_verified" else None
+    cs = current_sell or {}
+    exact = cs.get("is_exact_product_match") is True
+    pcol, ocol = str(p.get("color") or "").lower(), str(cs.get("color") or "").lower()
+    facts = {"jan_match": bool(exact and p.get("jan_code")), "model_match": bool(exact and p.get("model_number")), "identity_ok": exact,
+             "capacity_ok": True if exact else None,
+             "color_ok": (True if (cs.get("color_scope") == "any" or (pcol and pcol == ocol) or (not pcol and not ocol)) else (None if not (pcol and ocol) else False)) if exact else None,
+             "region_ok": True if cs.get("region") == "domestic" else None, "condition_new_ok": cond_ok,
+             "buyback_evidence_ok": bool(exact and (cs.get("item_url") or cs.get("evidence") in ("item", "list_row_unique"))),
+             "buyback_fresh_ok": cs.get("is_fresh") is True, "buyback_age_h": _age_h(cs.get("observed_at"), now),
+             "stock_ok": purchasable, "stock_age_h": _age_h(buy.get("last_checked_at"), now), "price_confirmed": bool(purchasable and buy.get("price")),
+             "resale_ok": resale == "OK", "shipping_confirmed": ship_ok, "costs_numeric": est_profit is not None, "costs_status": acq.get("cost_status"),
+             "permitted": bool(current_sell), "purchase_conditions_ok": bool(acq.get("class") == "C"), "buyback_conditions_ok": cond_ok,
+             "independent_sources": 0, "retail_item_url_ok": bool(buy.get("source_url") or buy.get("url"))}
+    from src.market import confidence as cf
+    conf = cf.compute(facts)
     rec = {"product_id": p["id"], "name": p.get("name"), "category": p.get("genre"),
            "msrp_config": msrp, "official_current": cur_official, "official_basis": official_basis,
            "sources": {s: {k: v for k, v in d.items() if k != "_dm"} for s, d in per_source.items()},
            "best_source": best_src, "current_buyback": sell, "independent_sources_fresh": len(fresh),
-           "buyback_condition_confirmed": cond_ok, "confidence": conf, "confidence_label": raw if isinstance(raw, str) else None,
-           "est_costs_total": costs_total, "net_estimated": net_est, "tier_by_net": tier(net_est, conf),
+           "buyback_condition_confirmed": cond_ok, "confidence": conf["confidence"], "confidence_detail": conf,
+           "est_costs_total": costs_total, "price_gap": (sell - official) if (sell and official) else None, "reference_profit": net_ref,
+           "estimated_profit": est_profit, "verified_profit": ver_profit,
+           "net_estimated": est_profit if est_profit is not None else net_ref, "tier_by_net": cf.tier(est_profit, conf),
            "limits": limits(sell, costs_total), "purchasable_now": purchasable, "resale_sourcing": resale,
            "actual_buy_price": buy.get("price") if purchasable else None,
            "any_over_list_30d": any(v["over_list_30d"]["achievement"] for v in per_source.values()),
@@ -189,8 +211,10 @@ def classify(r: dict) -> tuple[str, str]:
     if r.get("resale_sourcing") == "NG" and r.get("purchasable_now"):
         return "除外", "転売目的の仕入れ不可の経路"
     t = r.get("tier_by_net")
-    if r.get("purchasable_now") and r.get("buyback_condition_confirmed") and r.get("resale_sourcing") != "NG" and t in ("S", "A", "B"):
-        return "実行可能" + t, "購入可能・新品系の買取・信頼度基準を満たす"
+    if r.get("purchasable_now") and r.get("buyback_condition_confirmed") and r.get("resale_sourcing") == "OK" and t in ("S", "A", "B"):
+        return "実行可能" + t, "必須条件（識別・根拠・鮮度・仕入れ可・送料確認）を満たし、信頼度基準を満たす"
+    if r.get("purchasable_now") and r.get("resale_sourcing") == "UNKNOWN" and (r.get("net_estimated") or 0) >= 5000:
+        return "参考", "転売目的の仕入れ可否が未確認（UNKNOWN）。確認できるまで実行可能にしない"
     if str(r.get("availability") or "").startswith(("LOTTERY", "PREORDER")) or r.get("acq_class") == "B":
         return "監視", "抽選・予約・再入荷待ち"
     return "参考", "購入条件または買取条件が未確認" if net >= 0 else "除外"

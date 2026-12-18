@@ -1,0 +1,12 @@
+Disallow: /before-any-agent/
+garbage line without colon
+Disalow: /typo/
+User-agent *
+Disallow /missing-colon/
+User-agent: *
+Disallow: /ok/		# 末尾コメント
+  Disallow: /indented/
+DISALLOW: /upper/
+Disallow: /null%00byte
+:::
+Allow:/nospace

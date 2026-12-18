@@ -1,0 +1,12 @@
+User-agent: alpha
+User-agent: premiummonitor
+Disallow: /shared/
+
+User-agent: beta
+Disallow: /beta-only/
+
+User-agent: *
+Disallow: /star-only/
+
+User-agent: premiummonitor
+Disallow: /second-group/

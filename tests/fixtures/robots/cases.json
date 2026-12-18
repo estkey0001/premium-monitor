@@ -1,0 +1,1182 @@
+[
+{
+"fixture": "basic.txt",
+"user_agent": "Other",
+"url": "https://shop.example/private/x",
+"rfc": false,
+"note": "前回の 15 ケース",
+"id": "basic_000",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "basic.txt",
+"user_agent": "Other",
+"url": "https://shop.example/private/public/a",
+"rfc": true,
+"note": "前回の 15 ケース",
+"id": "basic_001",
+"legacy": false,
+"protego": true
+},
+{
+"fixture": "basic.txt",
+"user_agent": "Other",
+"url": "https://shop.example/doc/a.pdf",
+"rfc": false,
+"note": "前回の 15 ケース",
+"id": "basic_002",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "basic.txt",
+"user_agent": "Other",
+"url": "https://shop.example/doc/a.pdf?x=1",
+"rfc": true,
+"note": "前回の 15 ケース",
+"id": "basic_003",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "basic.txt",
+"user_agent": "Other",
+"url": "https://shop.example/doc/a.pdfx",
+"rfc": true,
+"note": "前回の 15 ケース",
+"id": "basic_004",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "basic.txt",
+"user_agent": "Other",
+"url": "https://shop.example/search?q=1",
+"rfc": false,
+"note": "前回の 15 ケース",
+"id": "basic_005",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "basic.txt",
+"user_agent": "Other",
+"url": "https://shop.example/search",
+"rfc": true,
+"note": "前回の 15 ケース",
+"id": "basic_006",
+"legacy": false,
+"protego": true
+},
+{
+"fixture": "basic.txt",
+"user_agent": "Other",
+"url": "https://shop.example/items/1",
+"rfc": true,
+"note": "前回の 15 ケース",
+"id": "basic_007",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "basic.txt",
+"user_agent": "PremiumMonitor",
+"url": "https://shop.example/admin",
+"rfc": false,
+"note": "前回の 15 ケース",
+"id": "basic_008",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "basic.txt",
+"user_agent": "PremiumMonitor",
+"url": "https://shop.example/admin/help",
+"rfc": true,
+"note": "前回の 15 ケース",
+"id": "basic_009",
+"legacy": false,
+"protego": true
+},
+{
+"fixture": "basic.txt",
+"user_agent": "PremiumMonitor",
+"url": "https://shop.example/private/x",
+"rfc": true,
+"note": "前回の 15 ケース",
+"id": "basic_010",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "basic.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/admin/x",
+"rfc": false,
+"note": "前回の 15 ケース",
+"id": "basic_011",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "basic.txt",
+"user_agent": "BadBot",
+"url": "https://shop.example/x",
+"rfc": false,
+"note": "前回の 15 ケース",
+"id": "basic_012",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "basic.txt",
+"user_agent": "Other",
+"url": "https://shop.example/p%72ivate/x",
+"rfc": false,
+"note": "前回の 15 ケース",
+"id": "basic_013",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "basic.txt",
+"user_agent": "Other",
+"url": "https://shop.example/Private/x",
+"rfc": true,
+"note": "前回の 15 ケース",
+"id": "basic_014",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "conflict.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/a/x",
+"rfc": false,
+"note": "Allow/Disallow の競合（最長一致・同長は Allow）",
+"id": "conflict_015",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "conflict.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/a/b/x",
+"rfc": true,
+"note": "Allow/Disallow の競合（最長一致・同長は Allow）",
+"id": "conflict_016",
+"legacy": false,
+"protego": true
+},
+{
+"fixture": "conflict.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/a/b/c",
+"rfc": false,
+"note": "Allow/Disallow の競合（最長一致・同長は Allow）",
+"id": "conflict_017",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "conflict.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/a/b/cd",
+"rfc": false,
+"note": "Allow/Disallow の競合（最長一致・同長は Allow）",
+"id": "conflict_018",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "conflict.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/same",
+"rfc": true,
+"note": "Allow/Disallow の競合（最長一致・同長は Allow）",
+"id": "conflict_019",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "conflict.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/order1",
+"rfc": false,
+"note": "Allow/Disallow の競合（最長一致・同長は Allow）",
+"id": "conflict_020",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "conflict.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/order1/",
+"rfc": true,
+"note": "Allow/Disallow の競合（最長一致・同長は Allow）",
+"id": "conflict_021",
+"legacy": false,
+"protego": true
+},
+{
+"fixture": "conflict.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/x",
+"rfc": true,
+"note": "Allow/Disallow の競合（最長一致・同長は Allow）",
+"id": "conflict_022",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "conflict.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/docs/a.html",
+"rfc": true,
+"note": "Allow/Disallow の競合（最長一致・同長は Allow）",
+"id": "conflict_023",
+"legacy": false,
+"protego": true
+},
+{
+"fixture": "conflict.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/docs/a.txt",
+"rfc": false,
+"note": "Allow/Disallow の競合（最長一致・同長は Allow）",
+"id": "conflict_024",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "wildcard.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/x/tmp/y",
+"rfc": false,
+"note": "ワイルドカード *",
+"id": "wildcard_025",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "wildcard.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/tmp/y",
+"rfc": true,
+"note": "ワイルドカード *",
+"id": "wildcard_026",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "wildcard.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/p?sessionid=1",
+"rfc": false,
+"note": "ワイルドカード *",
+"id": "wildcard_027",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "wildcard.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/img/a.gif",
+"rfc": false,
+"note": "ワイルドカード *",
+"id": "wildcard_028",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "wildcard.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/img.gif",
+"rfc": false,
+"note": "ワイルドカード *",
+"id": "wildcard_029",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "wildcard.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/a-b-c",
+"rfc": false,
+"note": "ワイルドカード *",
+"id": "wildcard_030",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "wildcard.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/abx",
+"rfc": true,
+"note": "ワイルドカード *",
+"id": "wildcard_031",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "wildcard.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/plain",
+"rfc": true,
+"note": "ワイルドカード *",
+"id": "wildcard_032",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "wildcard_all.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/open/a",
+"rfc": true,
+"note": "Disallow: /* と Allow",
+"id": "wildcard_all_033",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "wildcard_all.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/other",
+"rfc": false,
+"note": "Disallow: /* と Allow",
+"id": "wildcard_all_034",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "wildcard_all.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/",
+"rfc": false,
+"note": "Disallow: /* と Allow",
+"id": "wildcard_all_035",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "endanchor.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/data.json",
+"rfc": false,
+"note": "末尾一致 $",
+"id": "endanchor_036",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "endanchor.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/data.json?x=1",
+"rfc": true,
+"note": "末尾一致 $",
+"id": "endanchor_037",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "endanchor.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/data.jsonx",
+"rfc": true,
+"note": "末尾一致 $",
+"id": "endanchor_038",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "endanchor.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/exact",
+"rfc": false,
+"note": "末尾一致 $",
+"id": "endanchor_039",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "endanchor.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/exact/",
+"rfc": true,
+"note": "末尾一致 $",
+"id": "endanchor_040",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "endanchor.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/exactly",
+"rfc": true,
+"note": "末尾一致 $",
+"id": "endanchor_041",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "endanchor.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/dir/a",
+"rfc": false,
+"note": "末尾一致 $",
+"id": "endanchor_042",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "endanchor.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/dir/",
+"rfc": false,
+"note": "末尾一致 $",
+"id": "endanchor_043",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "endanchor.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/mid$dle",
+"rfc": false,
+"note": "末尾一致 $",
+"id": "endanchor_044",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "endanchor.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/middle",
+"rfc": true,
+"note": "末尾一致 $",
+"id": "endanchor_045",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "encoding.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/a%2Fb",
+"rfc": false,
+"note": "URL エンコード ",
+"id": "encoding_046",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "encoding.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/a/b",
+"rfc": true,
+"note": "URL エンコード %2F は区切りの / と別物",
+"id": "encoding_047",
+"legacy": false,
+"protego": true
+},
+{
+"fixture": "encoding.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/caf%C3%A9",
+"rfc": false,
+"note": "URL エンコード ",
+"id": "encoding_048",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "encoding.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/café",
+"rfc": false,
+"note": "URL エンコード 生の UTF-8",
+"id": "encoding_049",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "encoding.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/~user",
+"rfc": false,
+"note": "URL エンコード ",
+"id": "encoding_050",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "encoding.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/%7Euser",
+"rfc": false,
+"note": "URL エンコード %7E = ~",
+"id": "encoding_051",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "encoding.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/%7Euser2",
+"rfc": false,
+"note": "URL エンコード ",
+"id": "encoding_052",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "encoding.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/~user2",
+"rfc": false,
+"note": "URL エンコード ",
+"id": "encoding_053",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "encoding.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/pct%2FLow",
+"rfc": false,
+"note": "URL エンコード 16進の大小は同じ",
+"id": "encoding_054",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "encoding.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/sp%20ace",
+"rfc": null,
+"note": "URL エンコード 規則に生の空白（曖昧）",
+"id": "encoding_055",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "japanese.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/商品/x",
+"rfc": false,
+"note": "日本語 URL 生の日本語",
+"id": "japanese_056",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "japanese.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/%E5%95%86%E5%93%81/x",
+"rfc": false,
+"note": "日本語 URL エンコード済み",
+"id": "japanese_057",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "japanese.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/商品/公開/x",
+"rfc": true,
+"note": "日本語 URL Allow が長い",
+"id": "japanese_058",
+"legacy": false,
+"protego": true
+},
+{
+"fixture": "japanese.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/検索",
+"rfc": false,
+"note": "日本語 URL 規則はエンコード済み",
+"id": "japanese_059",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "japanese.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/%E6%A4%9C%E7%B4%A2",
+"rfc": false,
+"note": "日本語 URL ",
+"id": "japanese_060",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "japanese.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/カート",
+"rfc": false,
+"note": "日本語 URL ",
+"id": "japanese_061",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "japanese.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/%E3%82%AB%E3%83%BC%E3%83%88",
+"rfc": false,
+"note": "日本語 URL ",
+"id": "japanese_062",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "japanese.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/他",
+"rfc": true,
+"note": "日本語 URL ",
+"id": "japanese_063",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "query.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/search?q=a",
+"rfc": false,
+"note": "クエリ付き URL",
+"id": "query_064",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "query.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/search?x=1",
+"rfc": true,
+"note": "クエリ付き URL",
+"id": "query_065",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "query.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/search",
+"rfc": true,
+"note": "クエリ付き URL",
+"id": "query_066",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "query.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/a?utm_source=x",
+"rfc": false,
+"note": "クエリ付き URL",
+"id": "query_067",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "query.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/a?b=1&utm_x=1",
+"rfc": true,
+"note": "クエリ付き URL",
+"id": "query_068",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "query.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/list?page=2",
+"rfc": false,
+"note": "クエリ付き URL",
+"id": "query_069",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "query.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/list?page=21",
+"rfc": true,
+"note": "クエリ付き URL",
+"id": "query_070",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "query.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/list",
+"rfc": true,
+"note": "クエリ付き URL",
+"id": "query_071",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "empty_disallow.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/anything",
+"rfc": true,
+"note": "空の Disallow = 全許可",
+"id": "empty_disallow_072",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "empty_disallow.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/",
+"rfc": true,
+"note": "空の Disallow",
+"id": "empty_disallow_073",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "empty_disallow.txt",
+"user_agent": "StrictBot",
+"url": "https://shop.example/x",
+"rfc": false,
+"note": "別グループの全面禁止",
+"id": "empty_disallow_074",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "empty_disallow_mixed.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/x",
+"rfc": true,
+"note": "空の Disallow と非空の混在",
+"id": "empty_disallow_mixed_075",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "empty_disallow_mixed.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/secret/a",
+"rfc": false,
+"note": "",
+"id": "empty_disallow_mixed_076",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "multigroup.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/shared/x",
+"rfc": false,
+"note": "複数の User-agent グループ（同名のグループは併合）",
+"id": "multigroup_077",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "multigroup.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/second-group/x",
+"rfc": false,
+"note": "複数の User-agent グループ（同名のグループは併合）",
+"id": "multigroup_078",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "multigroup.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/star-only/x",
+"rfc": true,
+"note": "複数の User-agent グループ（同名のグループは併合）",
+"id": "multigroup_079",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "multigroup.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/beta-only/x",
+"rfc": true,
+"note": "複数の User-agent グループ（同名のグループは併合）",
+"id": "multigroup_080",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "multigroup.txt",
+"user_agent": "alpha",
+"url": "https://shop.example/shared/x",
+"rfc": false,
+"note": "複数の User-agent グループ（同名のグループは併合）",
+"id": "multigroup_081",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "multigroup.txt",
+"user_agent": "alpha",
+"url": "https://shop.example/second-group/x",
+"rfc": true,
+"note": "複数の User-agent グループ（同名のグループは併合）",
+"id": "multigroup_082",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "multigroup.txt",
+"user_agent": "BETA",
+"url": "https://shop.example/beta-only/x",
+"rfc": false,
+"note": "複数の User-agent グループ（同名のグループは併合）",
+"id": "multigroup_083",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "multigroup.txt",
+"user_agent": "gamma",
+"url": "https://shop.example/star-only/x",
+"rfc": false,
+"note": "複数の User-agent グループ（同名のグループは併合）",
+"id": "multigroup_084",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "multigroup.txt",
+"user_agent": "gamma",
+"url": "https://shop.example/shared/x",
+"rfc": true,
+"note": "複数の User-agent グループ（同名のグループは併合）",
+"id": "multigroup_085",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "host_a.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://a.example/a-only/x",
+"rfc": false,
+"note": "個別ホスト A",
+"id": "host_a_086",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "host_a.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://a.example/b-only/x",
+"rfc": true,
+"note": "個別ホスト A",
+"id": "host_a_087",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "host_b.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://b.example/public/x",
+"rfc": true,
+"note": "個別ホスト B",
+"id": "host_b_088",
+"legacy": false,
+"protego": true
+},
+{
+"fixture": "host_b.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://b.example/b-only/x",
+"rfc": false,
+"note": "",
+"id": "host_b_089",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "host_b.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://b.example/other",
+"rfc": false,
+"note": "",
+"id": "host_b_090",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "host_a.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://b.example/a-only/x",
+"rfc": null,
+"note": "本文は A・URL は別ホスト（どちらのライブラリもホストを見ない）",
+"id": "host_a_091",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "crawl_delay.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/slow/x",
+"rfc": false,
+"note": "Crawl-delay の本文での許可判定",
+"id": "crawl_delay_092",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "crawl_delay.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/fast",
+"rfc": true,
+"note": "",
+"id": "crawl_delay_093",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "broken.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/before-any-agent/",
+"rfc": true,
+"note": "壊れた robots.txt User-agent より前の行は無視",
+"id": "broken_094",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "broken.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/typo/",
+"rfc": true,
+"note": "壊れた robots.txt 綴りの誤り",
+"id": "broken_095",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "broken.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/missing-colon/",
+"rfc": null,
+"note": "壊れた robots.txt コロン無し（実装により解釈が分かれる）",
+"id": "broken_096",
+"legacy": true,
+"protego": false
+},
+{
+"fixture": "broken.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/ok/",
+"rfc": false,
+"note": "壊れた robots.txt 末尾コメント",
+"id": "broken_097",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "broken.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/indented/",
+"rfc": false,
+"note": "壊れた robots.txt 字下げ",
+"id": "broken_098",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "broken.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/upper/",
+"rfc": false,
+"note": "壊れた robots.txt DISALLOW の大文字",
+"id": "broken_099",
+"legacy": false,
+"protego": false
+},
+{
+"fixture": "broken.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/nospace",
+"rfc": true,
+"note": "壊れた robots.txt Allow:/ の後に空白なし（Allow 側）",
+"id": "broken_100",
+"legacy": true,
+"protego": true
+},
+{
+"fixture": "broken.txt",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/null%00byte",
+"rfc": null,
+"note": "壊れた robots.txt NUL の混入",
+"id": "broken_101",
+"legacy": false,
+"protego": false
+},
+{
+"id": "inline_empty",
+"inline_body": "",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/x",
+"rfc": true,
+"note": "空の本文 = 制限なし",
+"legacy": true,
+"protego": true
+},
+{
+"id": "inline_ws_only",
+"inline_body": "  \n\n\t\n",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/x",
+"rfc": true,
+"note": "空白だけ",
+"legacy": true,
+"protego": true
+},
+{
+"id": "inline_comments_only",
+"inline_body": "# だけ\n# 以上\n",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/x",
+"rfc": true,
+"note": "コメントだけ",
+"legacy": true,
+"protego": true
+},
+{
+"id": "inline_bom",
+"inline_body": "\ufeffUser-agent: *\nDisallow: /bom/\n",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/bom/x",
+"rfc": false,
+"note": "先頭に BOM",
+"legacy": true,
+"protego": true
+},
+{
+"id": "inline_crlf",
+"inline_body": "User-agent: *\r\nDisallow: /crlf/\r\n",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/crlf/x",
+"rfc": false,
+"note": "CRLF",
+"legacy": false,
+"protego": false
+},
+{
+"id": "inline_cr_only",
+"inline_body": "User-agent: *\rDisallow: /cr/\r",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/cr/x",
+"rfc": false,
+"note": "CR だけの改行",
+"legacy": false,
+"protego": false
+},
+{
+"id": "inline_no_trailing_nl",
+"inline_body": "User-agent: *\nDisallow: /nonl/",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/nonl/x",
+"rfc": false,
+"note": "末尾の改行なし",
+"legacy": false,
+"protego": false
+},
+{
+"id": "inline_deny_all",
+"inline_body": "User-agent: *\nDisallow: /\n",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/",
+"rfc": false,
+"note": "全面禁止",
+"legacy": false,
+"protego": false
+},
+{
+"id": "inline_deny_all2",
+"inline_body": "User-agent: *\nDisallow: /\n",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/robots.txt",
+"rfc": true,
+"note": "全面禁止でも robots.txt 自体は許可（Google 流。取得はこの判定を通らない）",
+"legacy": false,
+"protego": true
+},
+{
+"id": "inline_allow_all",
+"inline_body": "User-agent: *\nAllow: /\n",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/x",
+"rfc": true,
+"note": "全面許可",
+"legacy": true,
+"protego": true
+},
+{
+"id": "inline_html_body",
+"inline_body": "<html><body>Not Found</body></html>",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/x",
+"rfc": true,
+"note": "本文が HTML（200 で返る壊れた応答）",
+"legacy": true,
+"protego": true
+},
+{
+"id": "inline_agent_ver",
+"inline_body": "User-agent: PremiumMonitor\nDisallow: /pm/\n",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/pm/x",
+"rfc": false,
+"note": "UA の版付き（/1.0）の照合",
+"legacy": false,
+"protego": false
+},
+{
+"id": "inline_agent_ver_lower",
+"inline_body": "User-agent: premiummonitor\nDisallow: /pm/\n",
+"user_agent": "PREMIUMMONITOR/1.0",
+"url": "https://shop.example/pm/x",
+"rfc": false,
+"note": "UA の大文字小文字",
+"legacy": false,
+"protego": false
+},
+{
+"id": "inline_agent_substr",
+"inline_body": "User-agent: Premium\nDisallow: /pm/\n",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/pm/x",
+"rfc": true,
+"note": "UA の部分一致では適用しない（RFC は完全一致の製品名）",
+"legacy": false,
+"protego": false
+},
+{
+"id": "inline_long_rule",
+"inline_body": "User-agent: *\nDisallow: /aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/x",
+"rfc": true,
+"note": "長い規則",
+"legacy": true,
+"protego": true
+},
+{
+"id": "inline_sitemap_only",
+"inline_body": "Sitemap: https://shop.example/s.xml\n",
+"user_agent": "PremiumMonitor/1.0",
+"url": "https://shop.example/x",
+"rfc": true,
+"note": "Sitemap だけ",
+"legacy": true,
+"protego": true
+}
+]

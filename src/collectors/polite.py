@@ -86,19 +86,24 @@ def robots_checker():
 
 
 def robots_block_reason(url: str) -> str:
-    """取得しない理由（空なら取得してよい）。robots.txt で禁止 → robots_disallowed、robots.txt に到達できない
-    （5xx・通信の失敗）→ robots_unreachable（規約上の禁止と一時的な障害を取り違えないため。Phase 12 再レビュー N-M2）。"""
+    """取得しない理由（空なら取得してよい）。robots.txt で禁止 → robots_disallowed。取得できなかった場合は、一律の許可にしない:
+    401・403 → robots_forbidden、429 → robots_rate_limited（Retry-After まで再取得しない）、5xx・タイムアウト・DNS・TLS → robots_unreachable（一時停止）、
+    判定不能 → robots_unreachable。404・410（robots.txt が無い）だけが制限なし（データ利用の条件は別に満たす必要がある）。
+    robots_checker.is_allowed は、この関数と同じ結果になる。"""
     rc = robots_checker()
     status_fn = getattr(rc, "robots_status", None)
-    if callable(status_fn):
-        st = status_fn(url)
-        if st == "unknown":
-            return "robots_unreachable"
-        if st == "disallowed":
-            return "robots_disallowed"
-        if st in ("allowed", "not_found"):
-            return ""
-    return "" if rc.is_allowed(url) else "robots_disallowed"
+    if not callable(status_fn):
+        return "" if rc.is_allowed(url) else "robots_disallowed"
+    st = status_fn(url)
+    if st in ("allowed", "not_found"):
+        return ""
+    if st == "disallowed":
+        return "robots_disallowed"
+    if st in ("unauthorized", "forbidden"):
+        return "robots_forbidden"
+    if st == "rate_limited":
+        return "robots_rate_limited"
+    return "robots_unreachable"                       # unavailable・unknown・state_unknown（待機の状態を確認できない）・想定外の値は、すべて止める
 
 
 def robots_allowed(url: str) -> bool:
@@ -124,7 +129,7 @@ def polite_wait(url: str, source_id: str = "") -> float:
 # ── 店（取得元）単位の打ち切り ─────────────────────────────────────────────
 # ブロック・規約上の拒否（再試行しても変わらない）→ その取得元の残りはこの実行では取りに行かない
 CUTOFF_IMMEDIATE = frozenset({"http_403", "http_401", "site_blocked", "rate_limited_429", "robots_disallowed",
-                              "robots_unreachable",
+                              "robots_unreachable", "robots_forbidden", "robots_rate_limited",
                               "blocked_cloud_ip", "cloudflare_blocked", "access_denied",
                               "html_scraping_disabled"})
 # 店の共通の検索ルート自体が存在しない（設定の URL の誤り・サイトの作り替え）→ 即打ち切る。ブロックではない（遮断として読まない。

@@ -451,6 +451,8 @@ def build_summary_md(result: dict) -> str:
         "rate_limited_429":          "GitHub Actions IP がレートリミットでブロックされている",
         "service_unavailable":       "503サーバー障害 — 復旧待ち",
         "robots_disallowed":         "robots.txt で禁止されているので取得しない（Phase 12）",
+        "robots_forbidden":          "robots.txt の取得が 401・403 で拒否されたので取得しない",
+        "robots_rate_limited":       "robots.txt の取得が 429（Retry-After まで待つ）なので取得しない",
         "robots_unreachable":        "robots.txt に到達できない（5xx・通信の失敗。一時的な障害の可能性）ので取得しない（Phase 12）",
     }
     for shop_id, cls in OPTIONAL_SHOPS.items():

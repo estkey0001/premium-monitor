@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /*/tmp/
+Disallow: /*?sessionid=
+Disallow: /img*.gif
+Disallow: /a*b*c

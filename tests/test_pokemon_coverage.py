@@ -656,9 +656,9 @@ def test_robots_fetch_failure_is_reported_as_unknown(monkeypatch):
         raise requests.ConnectionError("down")
     monkeypatch.setattr(requests, "get", boom)
     rc = RobotsChecker()
-    assert rc.robots_status("https://example.org/page") == "unknown"
-    # 既存仕様（fail-open）は変えていないが、根拠は unknown として区別される
-    assert rc.is_allowed("https://example.org/page") is True
+    assert rc.robots_status("https://example.org/page") == "unavailable"
+    # 取得に失敗したときは許可しない（一律の許可にしない）
+    assert rc.is_allowed("https://example.org/page") is False
 
 
 def test_robots_404_is_reported_as_not_found(monkeypatch):

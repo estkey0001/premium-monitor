@@ -67,18 +67,19 @@ REG_OK = {"shop.example": {"status": "OK", "evidence_url": "https://shop.example
 
 def _analyze(sell_pts, retail_pts, current=None, acq=None, msrp=100000, registry=REG_OK):
     p = {"id": "p", "name": "商品", "genre": "camera", "retail_price": msrp, "jan_code": "4900000000000", "model_number": "X-1"}
-    return rh.analyze_product(p, {"買取A": sell_pts}, retail_pts, current, acq, 1800, NOW, resale_registry=registry)
+    return rh.analyze_product(p, {"買取A": sell_pts}, retail_pts, current, acq, 1800, NOW, resale_registry=registry, permit=lambda o: True)   # 許可は台帳から（この試験では許可済み）
 
 
 # 現在の買取の観測（商品一致・鮮度・国内・新品）。信頼度は固定値ではなく、この証拠から計算する
 NEWOBS = {"condition": "new_unopened", "is_exact_product_match": True, "is_fresh": True, "observed_at": NOW.isoformat(), "region": "domestic",
-          "item_url": "https://kaitori.example/item/1"}
+          "item_url": "https://kaitori.example/item/1", "price": 140000, "source_name": "買取A", "source_id": "src_a"}
 
 
 def buyable(price=100000, url="https://shop.example/x", cost_status="estimate_included", net=38200):
     """購入側の集計（購入できる在庫・送料は根拠つき）"""
     return {"buy_now": True, "class": "C", "cost_status": cost_status, "net_profit": net, "diagnostics": {"availability": ""},
-            "buy": {"price": price, "source_url": url, "last_checked_at": NOW.isoformat()}}
+            "sell": {"store": "買取A", "price": 140000},     # 購入側の集計が使った買取（現在の観測と同一）
+            "buy": {"price": price, "source_url": url, "last_checked_at": NOW.isoformat(), "condition": "new_unopened"}}
 
 
 def test_購入可能でない商品は実行可能にならず_転売不可の経路は除外():

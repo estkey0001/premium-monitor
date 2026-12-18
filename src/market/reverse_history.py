@@ -239,7 +239,7 @@ def analyze_product(p: dict, bb_series: dict, retail_pts: list, current_sell: di
 def classify(r: dict) -> tuple[str, str]:
     """実行可能 / 監視 / 参考 / 除外。購入可能でない商品を、S・A・B の実行可能に入れない。"""
     net = r.get("net_estimated")
-    if r.get("current_buyback") is None and r.get("observed_buyback") is None:
+    if r.get("current_buyback") is None:
         return "除外", "買取価格が古い・観測なし"
     if net is None:
         return "参考", "公式価格または経費が不明"

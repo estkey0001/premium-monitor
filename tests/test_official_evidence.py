@@ -84,7 +84,8 @@ def test_9_認証情報_セッションID_トークンらしいクエリは_URL_
 
 
 def test_9b_その他のクエリは除去して保存する_商品識別用のクエリは登録されたものだけ残す(monkeypatch):
-    assert oe.official_url_check(PID, GOOD + "?utm_source=a&ref=b")[2] == GOOD
+    assert oe.official_url_check(PID, GOOD + "?utm_source=a&utm_medium=b")[2] == GOOD                  # 追跡用だけは除去して採用
+    assert not oe.official_url_check(PID, GOOD + "?utm_source=a&ref=b")[0]                              # 識別用か判断できないキー（ref）は、除去して公式と認めない
     o = oe._registry()
     reg = "https://maker.example/Product/Detail.aspx?shop=0&pid=S1"
     monkeypatch.setitem(o.VERIFIED_URLS, "q_prod", {"source": "s", "url": reg, "link_type": "item", "price": 1, "conf": "high", "checked_on": "2026-12-01", "price_kind": "official_direct"})
@@ -94,8 +95,12 @@ def test_9b_その他のクエリは除去して保存する_商品識別用の�
     assert not oe.official_url_check("q_prod", "https://maker.example/Product/Detail.aspx")[0]                    # 識別用のクエリが無い
 
 
-def test_識別情報だけの登録で公式価格の種類が無い商品は_価格の根拠にしない():
-    assert oe.official_url_check("prod_gr4", "https://ricohimagingstore.com/Form/Product/ProductDetail.aspx?shop=0&pid=S0001551") == (False, "price_kind_unregistered", "")
+def test_識別情報だけの登録で公式価格の種類が無い商品は_価格の根拠にしない(monkeypatch):
+    o = oe._registry()
+    monkeypatch.setitem(o.IDENTITY_EVIDENCE, "SYNTH_idonly", {"model_number": "X1", "url": "https://maker.example/p/x1"})   # 取得元（ホスト）にも価格の意味が登録されていない
+    assert oe.official_url_check("SYNTH_idonly", "https://maker.example/p/x1") == (False, "price_kind_unregistered", "")
+    # RICOH は、取得元（リコーイメージングストア）が「定価」と明記している（SOURCE_PRICE_KINDS）ので、詳細ページの価格は根拠にできる
+    assert oe.official_url_check("prod_gr4", "https://ricohimagingstore.com/Form/Product/ProductDetail.aspx?shop=0&pid=S0001551")[0]
 
 
 @pytest.mark.parametrize("path", ["/jp/shop/buy-iphone/../buy-iphone/iphone-17", "/jp/shop/buy-iphone/%2e%2e/buy-iphone/iphone-17", "/jp/shop/buy-iphone/iphone-17/%2e"])
@@ -188,7 +193,7 @@ def test_秘密らしい値を含む_URLは_履歴_逆引きの出力_標準出�
     dumped = json.dumps(h, ensure_ascii=False)
     assert SECRET not in dumped
     stored = [p.get("url") for p in list(h["series"].values())[0]["points"]]
-    assert stored == [None, None, OFF_URL, None]                                                   # 不要なフラグメントだけの URL は正規化して保存。認証情報入りは保存しない
+    assert stored == [None, None, None, None]                                                      # 認証情報入り・識別用か分からないクエリ付きは保存しない（フラグメントだけの URL は別テスト）
     # 2) すでに履歴に入っている秘密入りの URL（過去の履歴）: 逆引きは採用せず、出力にも出さない。履歴ファイルは書き換えない
     root = _official_root_hostile(tmp_path, hostile)
     before = (root / "exports/price_history/latest.json").read_bytes()
@@ -207,3 +212,12 @@ def test_秘密らしい値を含む_URLは_履歴_逆引きの出力_標準出�
 def _official_root_hostile(tmp_path, urls):
     pts = [{"at": a, "price": 100000, "url": u} for a, u in zip(_days(5, 4, 3, 2), urls)]
     return _official_root(tmp_path, pts)
+
+
+def test_フラグメントだけの_URL_は正規化して保存し_フラグメントの秘密は残らない(monkeypatch):
+    from src.market import price_history as ph
+    _reg(monkeypatch)
+    h = ph.merge(None, [{"product_id": "hot", "price_role": "official", "canonical_price_type": "RETAIL", "freshness_basis": "verified", "source_name": "メーカー公式/定価",
+                         "price": 100000, "observed_at": "2026-12-01", "rejection_reason": "", "item_url": f"{OFF_URL}#{SECRET}"}], now=NOW)
+    pts = list(h["series"].values())[0]["points"]
+    assert pts[0].get("url") == OFF_URL and SECRET not in str(h)

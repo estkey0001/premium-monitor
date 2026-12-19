@@ -112,9 +112,12 @@ def merge(history: dict | None, observations: list | None, now: datetime | None 
         point = {"at": at, "price": int(price)}
         if kind == KIND_RETAIL:                        # 公式定価の点は、公式商品レジストリに登録された公式 URL（正規化したもの）だけを根拠として添える。
             from src.market import official_evidence as oe       # https というだけの URL・クエリ・認証情報・フラグメントは保存しない（公開リポジトリに入るため）
-            ok, _why, canon = oe.official_url_check(pid, str(o.get("item_url") or o.get("source_url") or ""))
+            obs_ident = {k: o.get(k) for k in ("capacity", "color", "model_number", "jan_code", "product_code", "sku", "part_number", "edition", "bundle") if o.get(k)}
+            ok, _why, canon = oe.official_url_check(pid, str(o.get("item_url") or o.get("source_url") or ""), None, obs_ident or None)
             if ok:
                 point["url"] = canon
+                if o.get("product_code"):
+                    point["code"] = str(o.get("product_code"))
         if kind == KIND_SOLD_MEDIAN:
             point.update({"samples": o.get("sample_count"), "period_start": o.get("sold_period_start") or "",
                           "period_end": o.get("sold_period_end") or ""})

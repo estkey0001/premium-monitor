@@ -105,11 +105,39 @@ def merge(history: dict | None, observations: list | None, now: datetime | None 
         src = str(o.get("source_name") or o.get("source_id") or "")
         if not pid or not src:
             continue
+        basis, url, code = "", "", ""
+        if kind == KIND_RETAIL:
+            # 公式定価の点は、根拠の強さを basis で区別して保存する（確定済みの公式価格と、根拠不足の参考価格を混ぜない）。
+            #   verified  : 公式商品レジストリに登録された公式 URL（正規化したもの）で、対象の商品・SKU まで確認できた
+            #   registry  : 観測に URL が無いが、レジストリの記録（確認日・URL・同一性の証拠つき）と同じ価格で矛盾が無い
+            #   reference : 上のどれでもない参考価格（変動・値下がり判定などには使わない）
+            # URL がある観測で検証に失敗したもの（無関係なドメイン・別商品・認証情報つき等）は、価格点ごと保存しない。
+            from src.market import official_evidence as oe
+            obs_ident = {k: o[k] for k in o if str(k).lower() in oe._OBS_ALIASES and o[k] not in (None, "", [])}
+            obs_ident["product_id"] = pid
+            u = str(o.get("item_url") or o.get("source_url") or "")
+            if u:
+                a = oe.official_url_assess(pid, u, None, obs_ident)
+                if a["ok"]:
+                    basis, url = "verified", a["url"]
+                    code = str(o.get("product_code") or "")
+                elif a["status"] == "reference":
+                    basis = "reference"
+                else:
+                    continue
+            else:
+                basis = "registry" if oe.registry_basis_ok(pid, price, obs_ident) else "reference"
         key = series_key(pid, kind, src)
         s = series.setdefault(key, {"product_id": pid, "kind": kind, "source": src, "points": []})
         if any(_same_time(p["at"], at) for p in s["points"]):
             continue                                   # 同じ観測は足さない（書式が違っても同じ時刻なら同じ観測）
         point = {"at": at, "price": int(price)}
+        if basis:
+            point["basis"] = basis
+        if url:
+            point["url"] = url
+        if code:
+            point["code"] = code
         if kind == KIND_SOLD_MEDIAN:
             point.update({"samples": o.get("sample_count"), "period_start": o.get("sold_period_start") or "",
                           "period_end": o.get("sold_period_end") or ""})
@@ -119,8 +147,27 @@ def merge(history: dict | None, observations: list | None, now: datetime | None 
     return h
 
 
-def changes(history: dict | None, product_id: str, *, since: datetime | None = None) -> list[dict]:
-    """系列の隣り合う2点で価格が変わったところ（変化の前・後・時刻・取得元）。推測の変化は作らない。"""
+BASIS_CONFIRMED = ("verified", "registry")
+
+
+def basis_of(product_id: str, kind: str, pt: dict) -> str:
+    """価格点の根拠の強さ。公式定価以外は ""（この区別の対象外）。basis を持たない既存の点（旧形式）は、読むときに判定し直す（書き換えない）:
+    公式 URL が検証できれば verified、レジストリの記録と同じ価格なら registry、どちらでもなければ reference。"""
+    if kind != KIND_RETAIL:
+        return ""
+    b = pt.get("basis")
+    if b in ("verified", "registry", "reference"):
+        return b
+    from src.market import official_evidence as oe
+    if pt.get("url") and oe.official_url_check(product_id, str(pt["url"]), None, {"product_code": pt["code"]} if pt.get("code") else None)[0]:
+        return "verified"
+    return "registry" if not pt.get("url") and oe.registry_basis_ok(product_id, pt.get("price")) else "reference"
+
+
+def changes(history: dict | None, product_id: str, *, since: datetime | None = None, include_reference: bool = False) -> list[dict]:
+    """系列の隣り合う2点で価格が変わったところ（変化の前・後・時刻・取得元）。推測の変化は作らない。
+    公式定価の系列は、両方の点が確定済み（verified / registry）のときだけ変化として数える。根拠不足の参考価格（reference）を
+    含む変化は、include_reference=True のときだけ返し、basis="reference" を付ける（通常の価格変動・値下がり・値上がりの判定に使わない）。"""
     from src.tcg.models import parse_dt
     out = []
     for s in ((history or {}).get("series") or {}).values():
@@ -130,9 +177,13 @@ def changes(history: dict | None, product_id: str, *, since: datetime | None = N
         for a, b in zip(pts, pts[1:]):
             if a["price"] == b["price"]:
                 continue
+            ba, bb = basis_of(product_id, s.get("kind"), a), basis_of(product_id, s.get("kind"), b)
+            weak = s.get("kind") == KIND_RETAIL and not (ba in BASIS_CONFIRMED and bb in BASIS_CONFIRMED)
+            if weak and not include_reference:
+                continue
             at = parse_dt(str(b["at"]).replace(" ", "T", 1))
             if since is not None and (at is None or at < since):
                 continue
             out.append({"kind": s["kind"], "source": s["source"], "before": a["price"], "after": b["price"],
-                        "changed_at": b["at"], "previous_at": a["at"]})
+                        "changed_at": b["at"], "previous_at": a["at"], **({"basis": "reference"} if weak else {})})
     return sorted(out, key=lambda c: c["changed_at"], reverse=True)

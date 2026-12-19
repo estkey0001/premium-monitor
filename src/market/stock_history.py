@@ -51,8 +51,8 @@ def load(path: Path) -> dict:
 
 
 def save(path: Path, data: dict) -> None:
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+    from src.market.stock_probe_state import atomic_write
+    atomic_write(path, json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True))
 
 
 # 観測の時刻が実行時刻より先にあってよい余裕（時計のずれ）。これより未来の観測は捨てる

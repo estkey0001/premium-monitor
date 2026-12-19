@@ -80,7 +80,10 @@ def run(catalog: dict, fetch, now: datetime, ledger, state: dict, history: dict,
             backoff.add(sid)                              # 失敗が続いた取得元は、次回取得可能日時まで取りに行かない
             continue
         key = ro.history_key(e)
+        listed = key in product_intervals or e["product_id"] in product_intervals
         iv = product_intervals.get(key, product_intervals.get(e["product_id"]))
+        if listed and iv is None:
+            continue                                      # 休止（取得しない商品。赤字・転売不可）
         last = sp._dt((st["products"].get(key) or {}).get("last_attempt_at"))
         if iv and last is not None and now - last < timedelta(minutes=float(iv)):
             if key not in skipped_products:

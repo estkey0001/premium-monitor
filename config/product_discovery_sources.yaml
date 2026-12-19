@@ -1,0 +1,11 @@
+# 新商品の発見に使う公式の発表元（src/market/product_discovery・scripts/discover_products.py が読む）。
+# enabled: true かつ checked_on（人が robots.txt と利用規約を確認した日）と evidence（確認した URL）があるものだけ読む。
+# AI は enabled を true にしない。分類の根拠は internal/audits/2026-12-16_次フェーズ/発見源の分類.md（2026-12-17 の暫定）。
+# 形式は discovery_frontier.yaml と同じ（kind: rss / sitemap / list）。
+schema: 1
+sources:
+  - {id: playstation_blog_jp, kind: rss, url: "https://blog.ja.playstation.com/feed/", enabled: false, checked_on: "", evidence: "", note: "robots の Crawl-delay 5 秒。ブログ規約は未確認"}
+  - {id: google_blog_rss, kind: rss, url: "https://blog.google/rss/", enabled: false, checked_on: "", evidence: "", note: "規約は未確認"}
+  - {id: canon_store_sitemap, kind: list, url: "https://store.canon.jp/sitemap.html", enabled: false, checked_on: "", evidence: "", note: "発見だけ。転売仕入れには使わない（規約）"}
+  - {id: sony_contents, kind: list, url: "https://www.sony.jp/contents.html", enabled: false, checked_on: "", evidence: "", note: "発見だけ。転売仕入れには使わない（規約）"}
+  - {id: apple_newsroom_atom, kind: rss, url: "https://www.apple.com/jp/newsroom/rss-feed.rss", enabled: false, checked_on: "", evidence: "", note: "サイト規約が自動取得を禁止。人の判断待ち"}

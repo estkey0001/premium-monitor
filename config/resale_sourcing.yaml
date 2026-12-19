@@ -1,0 +1,6 @@
+# 転売目的の仕入れ可否の台帳（購入経路のドメインごと）。
+# status: OK は、人が規約を確認して根拠 URL（evidence_url）と確認日（checked_on）を書いたものだけ有効。書かなければ UNKNOWN に落ちる。
+# NG は組み込み（src/market/permissions.py）にもある。ここで OK に上書きしても NG のまま。
+# UNKNOWN の経路は、調査候補には残るが、実行可能な候補・仕入れ通知には使わない。
+# 現在は OK の経路を登録していない（人の確認待ち）。
+routes: []

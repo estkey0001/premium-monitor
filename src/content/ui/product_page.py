@@ -352,7 +352,8 @@ def _chart(v: pd.ProductDetailView) -> str:
         axis += (f'<text x="{left}" y="{h - 6}" class="nu-hs-ax" font-size="24">{d0.strftime("%m/%d")}</text>'
                  f'<text x="{w - r}" y="{h - 6}" text-anchor="end" class="nu-hs-ax" font-size="24">{d1.strftime("%m/%d")}</text>')
     trs = "".join(
-        f'<tr><th scope="row">{esc(ph.KIND_LABELS.get(s["kind"], ""))}・{esc(s["source"])}</th>'
+        f'<tr><th scope="row">{esc(ph.KIND_LABELS.get(s["kind"], ""))}・{esc(s["source"])}'
+        f'{"（参考: 公式 URL の根拠なし）" if ph.basis_of(s.get("product_id"), s["kind"], p) == "reference" else ""}</th>'
         f'<td>{_time(p["at"])}</td><td class="nu-num">{_yen(p["price"])}</td></tr>'
         for s in v.history for p in sorted(s["points"], key=lambda p: p["at"], reverse=True))
     return (f'<figure class="nu-pd-chart"><svg viewBox="0 0 {w} {h}" role="img" aria-label="価格の履歴（実際に確認した値だけ）">'

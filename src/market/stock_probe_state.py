@@ -61,16 +61,64 @@ def load(path) -> tuple[dict, dict]:
     return normalize(data)
 
 
-def save(path, state: dict) -> None:
-    """一時ファイルに書いてから置き換える（書き込み途中のファイルを別プロセスが読まないように）。"""
-    import json
+def atomic_write(path, text: str) -> None:
+    """一時ファイルに書いて fsync してから置き換える（書き込み途中・電源断のファイルを別プロセスが読まないように）。失敗しても元のファイルは壊れず、一時ファイルを残さない。"""
     import os
+    import tempfile
     from pathlib import Path
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_name(p.name + f".tmp{os.getpid()}")
-    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
-    os.replace(tmp, p)
+    fd, tmp = tempfile.mkstemp(prefix=p.name + ".", suffix=".tmp", dir=str(p.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, p)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def save(path, state: dict) -> None:
+    import json
+    atomic_write(path, json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True))
+
+
+class LockBusy(RuntimeError):
+    """別のプロセスが状態を更新中（待ち時間を過ぎた）。"""
+
+
+def exclusive(path, timeout_s: float = 30.0):
+    """状態ディレクトリの排他ロック（読む→判定→保存の全体を 1 つのプロセスだけが行う。別プロセスの更新を上書きしない）。
+    使い方: with exclusive(dir/'.lock'): ...。ロックはプロセスの終了・異常終了で OS が解放する（残骸で永久に塞がらない）。"""
+    import contextlib
+    import fcntl
+    import time
+    from pathlib import Path
+
+    @contextlib.contextmanager
+    def _cm():
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "a+") as f:
+            end = time.monotonic() + timeout_s
+            while True:
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except OSError:
+                    if time.monotonic() >= end:
+                        raise LockBusy(f"state_locked:{p.name}") from None
+                    time.sleep(0.05)
+            try:
+                yield
+            finally:
+                fcntl.flock(f, fcntl.LOCK_UN)
+    return _cm()
 
 
 def _dt(v):

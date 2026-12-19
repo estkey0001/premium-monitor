@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T18:33:55+09:00",
+  "generated_at": "2026-12-19T18:11:25+09:00",
   "summary": {
     "total": 66,
     "ok": 20,
@@ -19,7 +19,7 @@
     "failure_rate_pct": 63.6,
     "sources_failed": 11,
     "sources_ok": 3,
-    "requests_failed": 30
+    "requests_failed": 16
   },
   "counter_definitions": {
     "rows_total": "商品 × 店の行の数（取得を試みた行 + 未対応でスキップした行）",
@@ -46,7 +46,7 @@
       ]
     },
     "iosys": {
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "after_attempts": 1,
       "skipped": [
         "iphone17pro512",
@@ -66,7 +66,7 @@
       ]
     },
     "2ndstreet": {
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "after_attempts": 1,
       "skipped": [
         "iphone17pro512",
@@ -75,14 +75,14 @@
       ]
     },
     "geo": {
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "after_attempts": 1,
       "skipped": [
         "ps5_pro"
       ]
     },
     "surugaya": {
-      "reason": "site_blocked",
+      "reason": "robots_forbidden",
       "after_attempts": 1,
       "skipped": [
         "ps5_pro"
@@ -118,13 +118,13 @@
       "requests": 1
     },
     "iosys": {
-      "requests": 1
+      "requests": 0
     },
     "geo": {
-      "requests": 1
+      "requests": 0
     },
     "surugaya": {
-      "requests": 1
+      "requests": 0
     },
     "sofmap": {
       "requests": 2
@@ -142,7 +142,7 @@
       "requests": 0
     },
     "2ndstreet": {
-      "requests": 1
+      "requests": 0
     },
     "netoff": {
       "requests": 1
@@ -520,11 +520,11 @@
     "iphone17pro256": {
       "prices": [
         180000,
-        185000
+        186000
       ],
-      "avg": 182500,
+      "avg": 183000,
       "min": 180000,
-      "max": 185000,
+      "max": 186000,
       "suspicious": false
     },
     "iphone17pro512": {
@@ -560,11 +560,11 @@
     },
     "switch2": {
       "prices": [
-        54300
+        54000
       ],
-      "avg": 54300,
-      "min": 54300,
-      "max": 54300,
+      "avg": 54000,
+      "min": 54000,
+      "max": 54000,
       "suspicious": false
     },
     "iphone17_256": {
@@ -666,9 +666,9 @@
       "failed": 4,
       "success_rate_pct": 0,
       "rate_429_count": 0,
-      "blocked_count": 4,
-      "top_reason": "http_403",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "blocked_count": 0,
+      "top_reason": "robots_forbidden",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": null,
       "last_observed_at": null
     },
@@ -681,7 +681,7 @@
       "rate_429_count": 0,
       "blocked_count": 0,
       "top_reason": "not_supported",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": null,
       "last_observed_at": null
     },
@@ -694,7 +694,7 @@
       "rate_429_count": 0,
       "blocked_count": 0,
       "top_reason": "http_404",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": null,
       "last_observed_at": null
     },
@@ -705,9 +705,9 @@
       "failed": 2,
       "success_rate_pct": 0,
       "rate_429_count": 0,
-      "blocked_count": 2,
-      "top_reason": "http_403",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "blocked_count": 0,
+      "top_reason": "robots_forbidden",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": "2026-10-17T16:28:50+09:00",
       "last_observed_at": "2026-10-17T16:28:50+09:00"
     },
@@ -720,7 +720,7 @@
       "rate_429_count": 0,
       "blocked_count": 0,
       "top_reason": "robots_unreachable",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": null,
       "last_observed_at": null
     },
@@ -733,7 +733,7 @@
       "rate_429_count": 0,
       "blocked_count": 0,
       "top_reason": "http_404",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": null,
       "last_observed_at": null
     },
@@ -744,9 +744,9 @@
       "failed": 6,
       "success_rate_pct": 0,
       "rate_429_count": 0,
-      "blocked_count": 6,
-      "top_reason": "http_403",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "blocked_count": 0,
+      "top_reason": "robots_forbidden",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": null,
       "last_observed_at": null
     },
@@ -759,7 +759,7 @@
       "rate_429_count": 6,
       "blocked_count": 0,
       "top_reason": "rate_limited_429",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": null,
       "last_observed_at": null
     },
@@ -772,9 +772,9 @@
       "rate_429_count": 0,
       "blocked_count": 0,
       "top_reason": "—",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
-      "last_success_at": "2026-12-18T18:35:29+09:00",
-      "last_observed_at": "2026-12-18T18:35:29+09:00"
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
+      "last_success_at": "2026-12-19T18:12:59+09:00",
+      "last_observed_at": "2026-12-19T18:12:59+09:00"
     },
     {
       "shop_id": "kaitori_shouten",
@@ -785,9 +785,9 @@
       "rate_429_count": 0,
       "blocked_count": 0,
       "top_reason": "suspicious_rejected",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
-      "last_success_at": "2026-12-18T18:46:04+09:00",
-      "last_observed_at": "2026-12-18T18:46:04+09:00"
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
+      "last_success_at": "2026-12-19T18:23:34+09:00",
+      "last_observed_at": "2026-12-19T18:23:34+09:00"
     },
     {
       "shop_id": "mobile_ichiban",
@@ -798,9 +798,9 @@
       "rate_429_count": 0,
       "blocked_count": 0,
       "top_reason": "product_not_listed",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
-      "last_success_at": "2026-12-18T18:34:21+09:00",
-      "last_observed_at": "2026-12-18T18:34:21+09:00"
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
+      "last_success_at": "2026-12-19T18:11:53+09:00",
+      "last_observed_at": "2026-12-19T18:11:53+09:00"
     },
     {
       "shop_id": "netoff",
@@ -811,7 +811,7 @@
       "rate_429_count": 0,
       "blocked_count": 0,
       "top_reason": "price_not_found",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": null,
       "last_observed_at": null
     },
@@ -824,7 +824,7 @@
       "rate_429_count": 0,
       "blocked_count": 0,
       "top_reason": "product_not_listed",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": null,
       "last_observed_at": null
     },
@@ -837,7 +837,7 @@
       "rate_429_count": 0,
       "blocked_count": 0,
       "top_reason": "service_unavailable",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": null,
       "last_observed_at": null
     },
@@ -848,9 +848,9 @@
       "failed": 2,
       "success_rate_pct": 0,
       "rate_429_count": 0,
-      "blocked_count": 2,
-      "top_reason": "site_blocked",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "blocked_count": 0,
+      "top_reason": "robots_forbidden",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": null,
       "last_observed_at": null
     },
@@ -863,15 +863,15 @@
       "rate_429_count": 0,
       "blocked_count": 0,
       "top_reason": "not_supported",
-      "last_attempt_at": "2026-12-18T18:33:55+09:00",
+      "last_attempt_at": "2026-12-19T18:11:25+09:00",
       "last_success_at": null,
       "last_observed_at": null
     }
   ],
   "failure_reason_ranking": [
     {
-      "reason": "http_403",
-      "count": 12
+      "reason": "robots_forbidden",
+      "count": 14
     },
     {
       "reason": "product_not_listed",
@@ -899,10 +899,6 @@
     },
     {
       "reason": "service_unavailable",
-      "count": 2
-    },
-    {
-      "reason": "site_blocked",
       "count": 2
     },
     {
@@ -918,10 +914,10 @@
     "ps5_pro: 成功0店舗 (目標2) — あと2店舗必要"
   ],
   "shop_priority_top5": [
-    "2ndstreet (http_403 4件)",
+    "2ndstreet (robots_forbidden 4件)",
     "bookoff (not_supported 2件)",
     "dosupara (http_404 2件)",
-    "geo (http_403 2件)",
+    "geo (robots_forbidden 2件)",
     "geo_mobile (robots_unreachable 4件)"
   ],
   "fetch_failed": [
@@ -932,12 +928,12 @@
       "reason": "product_not_listed",
       "url": "https://www.mobile-ichiban.com/",
       "final_url": "https://www.mobile-ichiban.com/",
-      "html_length": 266218,
+      "html_length": 266772,
       "http_status": 200,
-      "text_length": 6723,
-      "elapsed_seconds": 1.62934189100001,
+      "text_length": 6743,
+      "elapsed_seconds": 1.5128921149999996,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pro256",
@@ -951,21 +947,21 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pro256",
       "shop": "iosys",
       "status": "FAILED",
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "url": "https://k-tai-iosys.com/pricelist/smartphone/iphone/",
       "final_url": "https://k-tai-iosys.com/pricelist/smartphone/iphone/",
       "html_length": 0,
-      "http_status": 403,
+      "http_status": 0,
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pro256",
@@ -979,21 +975,21 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pro256",
       "shop": "2ndstreet",
       "status": "FAILED",
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "url": "https://www.2ndstreet.jp/sell/",
       "final_url": "https://www.2ndstreet.jp/sell/?keyword=iPhone%2017%20Pro%20256GB",
       "html_length": 0,
-      "http_status": 403,
+      "http_status": 0,
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pro256",
@@ -1007,7 +1003,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pro512",
@@ -1016,12 +1012,12 @@
       "reason": "product_not_listed",
       "url": "https://www.mobile-ichiban.com/",
       "final_url": "https://www.mobile-ichiban.com/",
-      "html_length": 6723,
+      "html_length": 6743,
       "http_status": 200,
-      "text_length": 6723,
-      "elapsed_seconds": 1.62934189100001,
+      "text_length": 6743,
+      "elapsed_seconds": 1.5128921149999996,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pro512",
@@ -1035,13 +1031,13 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pro512",
       "shop": "iosys",
       "status": "FAILED",
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "url": "https://k-tai-iosys.com/pricelist/smartphone/iphone/",
       "final_url": "",
       "html_length": 0,
@@ -1049,7 +1045,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pro512",
@@ -1063,13 +1059,13 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pro512",
       "shop": "2ndstreet",
       "status": "FAILED",
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "url": "https://www.2ndstreet.jp/sell/",
       "final_url": "",
       "html_length": 0,
@@ -1077,7 +1073,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pro512",
@@ -1091,7 +1087,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pm256",
@@ -1105,13 +1101,13 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pm256",
       "shop": "iosys",
       "status": "FAILED",
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "url": "https://k-tai-iosys.com/pricelist/smartphone/iphone/",
       "final_url": "",
       "html_length": 0,
@@ -1119,7 +1115,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pm256",
@@ -1133,13 +1129,13 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pm256",
       "shop": "2ndstreet",
       "status": "FAILED",
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "url": "https://www.2ndstreet.jp/sell/",
       "final_url": "",
       "html_length": 0,
@@ -1147,7 +1143,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pm256",
@@ -1161,7 +1157,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pm512",
@@ -1170,12 +1166,12 @@
       "reason": "product_not_listed",
       "url": "https://www.mobile-ichiban.com/",
       "final_url": "https://www.mobile-ichiban.com/",
-      "html_length": 6723,
+      "html_length": 6743,
       "http_status": 200,
-      "text_length": 6723,
-      "elapsed_seconds": 1.62934189100001,
+      "text_length": 6743,
+      "elapsed_seconds": 1.5128921149999996,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pm512",
@@ -1189,13 +1185,13 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pm512",
       "shop": "iosys",
       "status": "FAILED",
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "url": "https://k-tai-iosys.com/pricelist/smartphone/iphone/",
       "final_url": "",
       "html_length": 0,
@@ -1203,7 +1199,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pm512",
@@ -1217,13 +1213,13 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pm512",
       "shop": "2ndstreet",
       "status": "FAILED",
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "url": "https://www.2ndstreet.jp/sell/",
       "final_url": "",
       "html_length": 0,
@@ -1231,7 +1227,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone17pm512",
@@ -1245,27 +1241,27 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "switch2",
       "shop": "geo",
       "status": "FAILED",
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "url": "https://www.geo-online.co.jp/store_info/buy/",
       "final_url": "https://www.geo-online.co.jp/store_info/buy/",
       "html_length": 0,
-      "http_status": 403,
+      "http_status": 0,
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "switch2",
       "shop": "iosys",
       "status": "FAILED",
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "url": "https://k-tai-iosys.com/pricelist/smartphone/iphone/",
       "final_url": "",
       "html_length": 0,
@@ -1273,7 +1269,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "switch2",
@@ -1287,7 +1283,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "switch2",
@@ -1301,7 +1297,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "switch2",
@@ -1315,7 +1311,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "switch2",
@@ -1329,7 +1325,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "switch2",
@@ -1343,7 +1339,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "switch2",
@@ -1357,21 +1353,21 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "switch2",
       "shop": "surugaya",
       "status": "FAILED",
-      "reason": "site_blocked",
+      "reason": "robots_forbidden",
       "url": "https://www.suruga-ya.jp/kaitori/",
-      "final_url": "",
+      "final_url": "https://www.suruga-ya.jp/kaitori/kaitori_list.php?keyword=Nintendo%20Switch%202&category=&stock=2",
       "html_length": 0,
       "http_status": 0,
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "switch2",
@@ -1385,13 +1381,13 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "ps5_pro",
       "shop": "geo",
       "status": "FAILED",
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "url": "https://www.geo-online.co.jp/store_info/buy/",
       "final_url": "",
       "html_length": 0,
@@ -1399,13 +1395,13 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "ps5_pro",
       "shop": "iosys",
       "status": "FAILED",
-      "reason": "http_403",
+      "reason": "robots_forbidden",
       "url": "https://k-tai-iosys.com/pricelist/smartphone/iphone/",
       "final_url": "",
       "html_length": 0,
@@ -1413,7 +1409,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "ps5_pro",
@@ -1427,7 +1423,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:37:04+09:00"
+      "observed_at": "2026-12-19T18:14:33+09:00"
     },
     {
       "product_alias": "ps5_pro",
@@ -1441,7 +1437,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:37:04+09:00"
+      "observed_at": "2026-12-19T18:14:33+09:00"
     },
     {
       "product_alias": "ps5_pro",
@@ -1455,7 +1451,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "ps5_pro",
@@ -1469,7 +1465,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "ps5_pro",
@@ -1483,7 +1479,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "ps5_pro",
@@ -1497,7 +1493,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "ps5_pro",
@@ -1511,7 +1507,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "ps5_pro",
@@ -1525,13 +1521,13 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "ps5_pro",
       "shop": "surugaya",
       "status": "FAILED",
-      "reason": "site_blocked",
+      "reason": "robots_forbidden",
       "url": "https://www.suruga-ya.jp/kaitori/",
       "final_url": "",
       "html_length": 0,
@@ -1539,7 +1535,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "ps5_pro",
@@ -1553,7 +1549,7 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     },
     {
       "product_alias": "iphone16pro256",
@@ -1567,25 +1563,25 @@
       "text_length": 0,
       "elapsed_seconds": 0.0,
       "error_type": "",
-      "observed_at": "2026-12-18T18:33:55+09:00"
+      "observed_at": "2026-12-19T18:11:25+09:00"
     }
   ],
   "price_changes": [
     {
       "product_alias": "iphone17pro256",
       "shop": "kaitori_itchome",
-      "prev_price": 184000,
-      "new_price": 185000,
+      "prev_price": 185000,
+      "new_price": 186000,
       "change_pct": 0.5,
       "direction": "up"
     },
     {
       "product_alias": "switch2",
       "shop": "kaitori_shouten",
-      "prev_price": 53800,
-      "new_price": 54300,
-      "change_pct": 0.9,
-      "direction": "up"
+      "prev_price": 54300,
+      "new_price": 54000,
+      "change_pct": -0.6,
+      "direction": "down"
     }
   ],
   "price_baseline": {
@@ -1599,19 +1595,19 @@
     {
       "product_alias": "ps5_pro",
       "shop": "kaitori_shouten",
-      "price": 256400,
+      "price": 256700,
       "official_price": 137980,
       "reason": "above_genre_max",
-      "details": "game_console正常帯¥10,000〜¥200,000の上限超過（¥256,400。他店の裏付けなし・要確認）",
+      "details": "game_console正常帯¥10,000〜¥200,000の上限超過（¥256,700。他店の裏付けなし・要確認）",
       "action": "rejected"
     },
     {
       "product_alias": "ps5_pro",
       "shop": "mobile_ichiban",
-      "price": 256500,
+      "price": 256700,
       "official_price": 137980,
       "reason": "above_genre_max",
-      "details": "game_console正常帯¥10,000〜¥200,000の上限超過（¥256,500。他店の裏付けなし・要確認）",
+      "details": "game_console正常帯¥10,000〜¥200,000の上限超過（¥256,700。他店の裏付けなし・要確認）",
       "action": "rejected"
     }
   ]

@@ -1,6 +1,6 @@
 # Collector Quality Report
 
-生成日時: 2026-12-18 18:33:55 UTC+09:00
+生成日時: 2026-12-19 18:11:25 UTC+09:00
 
 ## サマリ
 
@@ -63,13 +63,13 @@
 | iphone17_256 | 1 | - | - | ¥141,000 | ¥141,000 | ¥141,000 | — |
 | iphone17pm256 | 3 | 3 | ✅ | ¥197,000 | ¥197,000 | ¥197,000 | — |
 | iphone17pm512 | 2 | 3 | ❌ | ¥220,000 | ¥220,000 | ¥220,000 | — |
-| iphone17pro256 | 2 | 3 | ❌ | ¥182,500 | ¥180,000 | ¥185,000 | — |
+| iphone17pro256 | 2 | 3 | ❌ | ¥183,000 | ¥180,000 | ¥186,000 | — |
 | iphone17pro512 | 2 | 3 | ❌ | ¥204,500 | ¥204,500 | ¥204,500 | — |
 | iphoneair_256 | 1 | - | - | ¥133,500 | ¥133,500 | ¥133,500 | — |
 | iphoneduo_256 | 1 | - | - | ¥347,000 | ¥347,000 | ¥347,000 | — |
 | ps5_pro | 0 | 2 | ❌ | — | — | — | — |
 | r5ii | 1 | - | - | ¥450,000 | ¥450,000 | ¥450,000 | — |
-| switch2 | 1 | 2 | ❌ | ¥54,300 | ¥54,300 | ¥54,300 | — |
+| switch2 | 1 | 2 | ❌ | ¥54,000 | ¥54,000 | ¥54,000 | — |
 | x100vi | 1 | - | - | ¥260,000 | ¥260,000 | ¥260,000 | — |
 | z8 | 1 | - | - | ¥420,000 | ¥420,000 | ¥420,000 | — |
 
@@ -97,13 +97,13 @@
 
 | 店舗 | 成功率 | OK | 失敗 | 429率 | ブロック率 | 主な失敗理由 |
 |------|-------|-----|------|------|-----------|------------|
-| 2ndstreet | 0% | 0 | 4 | — | 4/4 | http_403 |
+| 2ndstreet | 0% | 0 | 4 | — | — | robots_forbidden |
 | bookoff | 0% | 0 | 0 | — | — | not_supported |
 | dosupara | 0% | 0 | 2 | — | — | http_404 |
-| geo | 0% | 0 | 2 | — | 2/2 | http_403 |
+| geo | 0% | 0 | 2 | — | — | robots_forbidden |
 | geo_mobile | 0% | 0 | 4 | — | — | robots_unreachable |
 | hardoff | 0% | 0 | 2 | — | — | http_404 |
-| iosys | 0% | 0 | 6 | — | 6/6 | http_403 |
+| iosys | 0% | 0 | 6 | — | — | robots_forbidden |
 | janpara | 0% | 0 | 6 | 6/6 | — | rate_limited_429 |
 | kaitori_itchome | 100% | 4 | 0 | — | — | — |
 | kaitori_shouten | 88% | 15 | 2 | — | — | suspicious_rejected |
@@ -111,7 +111,7 @@
 | netoff | 0% | 0 | 4 | — | — | price_not_found |
 | pasoko | 0% | 0 | 2 | — | — | product_not_listed |
 | sofmap | 0% | 0 | 2 | — | — | service_unavailable |
-| surugaya | 0% | 0 | 2 | — | 2/2 | site_blocked |
+| surugaya | 0% | 0 | 2 | — | — | robots_forbidden |
 | tsutaya | 0% | 0 | 0 | — | — | not_supported |
 
 ## 優先修正対象
@@ -124,17 +124,17 @@
 - ps5_pro: 成功0店舗 (目標2) — あと2店舗必要
 
 ### 店舗別 TOP5（成功率0%）
-1. 2ndstreet (http_403 4件)
+1. 2ndstreet (robots_forbidden 4件)
 2. bookoff (not_supported 2件)
 3. dosupara (http_404 2件)
-4. geo (http_403 2件)
+4. geo (robots_forbidden 2件)
 5. geo_mobile (robots_unreachable 4件)
 
 ## 取得不可理由ランキング
 
 | 理由 | 件数 |
 |------|------|
-| http_403 | 12 |
+| robots_forbidden | 14 |
 | product_not_listed | 6 |
 | rate_limited_429 | 6 |
 | robots_unreachable | 4 |
@@ -142,7 +142,6 @@
 | http_404 | 4 |
 | not_supported | 4 |
 | service_unavailable | 2 |
-| site_blocked | 2 |
 | suspicious_rejected | 2 |
 
 ## 取得失敗一覧 (46件)
@@ -151,39 +150,39 @@
 |------|------|-----------|------|
 | iphone17pro256 | mobile_ichiban | FAILED | product_not_listed |
 | iphone17pro256 | janpara | FAILED | rate_limited_429 |
-| iphone17pro256 | iosys | FAILED | http_403 |
+| iphone17pro256 | iosys | FAILED | robots_forbidden |
 | iphone17pro256 | geo_mobile | FAILED | robots_unreachable |
-| iphone17pro256 | 2ndstreet | FAILED | http_403 |
+| iphone17pro256 | 2ndstreet | FAILED | robots_forbidden |
 | iphone17pro256 | netoff | FAILED | price_not_found |
 | iphone17pro512 | mobile_ichiban | FAILED | product_not_listed |
 | iphone17pro512 | janpara | FAILED | rate_limited_429 |
-| iphone17pro512 | iosys | FAILED | http_403 |
+| iphone17pro512 | iosys | FAILED | robots_forbidden |
 | iphone17pro512 | geo_mobile | FAILED | robots_unreachable |
-| iphone17pro512 | 2ndstreet | FAILED | http_403 |
+| iphone17pro512 | 2ndstreet | FAILED | robots_forbidden |
 | iphone17pro512 | netoff | FAILED | price_not_found |
 | iphone17pm256 | janpara | FAILED | rate_limited_429 |
-| iphone17pm256 | iosys | FAILED | http_403 |
+| iphone17pm256 | iosys | FAILED | robots_forbidden |
 | iphone17pm256 | geo_mobile | FAILED | robots_unreachable |
-| iphone17pm256 | 2ndstreet | FAILED | http_403 |
+| iphone17pm256 | 2ndstreet | FAILED | robots_forbidden |
 | iphone17pm256 | netoff | FAILED | price_not_found |
 | iphone17pm512 | mobile_ichiban | FAILED | product_not_listed |
 | iphone17pm512 | janpara | FAILED | rate_limited_429 |
-| iphone17pm512 | iosys | FAILED | http_403 |
+| iphone17pm512 | iosys | FAILED | robots_forbidden |
 | iphone17pm512 | geo_mobile | FAILED | robots_unreachable |
-| iphone17pm512 | 2ndstreet | FAILED | http_403 |
+| iphone17pm512 | 2ndstreet | FAILED | robots_forbidden |
 | iphone17pm512 | netoff | FAILED | price_not_found |
-| switch2 | geo | FAILED | http_403 |
-| switch2 | iosys | FAILED | http_403 |
+| switch2 | geo | FAILED | robots_forbidden |
+| switch2 | iosys | FAILED | robots_forbidden |
 | switch2 | janpara | FAILED | rate_limited_429 |
 | switch2 | hardoff | FAILED | http_404 |
 | switch2 | dosupara | FAILED | http_404 |
 | switch2 | pasoko | FAILED | product_not_listed |
 | switch2 | sofmap | FAILED | service_unavailable |
 | switch2 | bookoff | SKIP | not_supported |
-| switch2 | surugaya | FAILED | site_blocked |
+| switch2 | surugaya | FAILED | robots_forbidden |
 | switch2 | tsutaya | SKIP | not_supported |
-| ps5_pro | geo | FAILED | http_403 |
-| ps5_pro | iosys | FAILED | http_403 |
+| ps5_pro | geo | FAILED | robots_forbidden |
+| ps5_pro | iosys | FAILED | robots_forbidden |
 | ps5_pro | kaitori_shouten | FAILED | suspicious_rejected |
 | ps5_pro | mobile_ichiban | FAILED | suspicious_rejected |
 | ps5_pro | janpara | FAILED | rate_limited_429 |
@@ -192,7 +191,7 @@
 | ps5_pro | pasoko | FAILED | product_not_listed |
 | ps5_pro | sofmap | FAILED | service_unavailable |
 | ps5_pro | bookoff | SKIP | not_supported |
-| ps5_pro | surugaya | FAILED | site_blocked |
+| ps5_pro | surugaya | FAILED | robots_forbidden |
 | ps5_pro | tsutaya | SKIP | not_supported |
 | iphone16pro256 | kaitori_shouten | FAILED | product_not_listed |
 
@@ -200,12 +199,12 @@
 
 | 商品 | 店舗 | 前回 | 今回 | 変化率 |
 |------|------|------|------|--------|
-| switch2 | kaitori_shouten | ¥53,800 | ¥54,300 | ↑0.9% |
-| iphone17pro256 | kaitori_itchome | ¥184,000 | ¥185,000 | ↑0.5% |
+| switch2 | kaitori_shouten | ¥54,300 | ¥54,000 | ↓0.6% |
+| iphone17pro256 | kaitori_itchome | ¥185,000 | ¥186,000 | ↑0.5% |
 
 ## ⚠️ suspicious_price 一覧 (2件)
 
 | 商品 | 店舗 | 価格 | 理由 | 詳細 |
 |------|------|------|------|------|
-| ps5_pro | kaitori_shouten | ¥256,400 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥256,400。他店の裏付けなし・要確認） |
-| ps5_pro | mobile_ichiban | ¥256,500 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥256,500。他店の裏付けなし・要確認） |
+| ps5_pro | kaitori_shouten | ¥256,700 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥256,700。他店の裏付けなし・要確認） |
+| ps5_pro | mobile_ichiban | ¥256,700 | above_genre_max | game_console正常帯¥10,000〜¥200,000の上限超過（¥256,700。他店の裏付けなし・要確認） |

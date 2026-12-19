@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T20:05:22+09:00",
+  "generated_at": "2026-12-19T19:42:46+09:00",
   "apple": {
     "source": "apple_jp_official",
     "list_status": "ok",
@@ -12,13 +12,13 @@
       "iphone-duo"
     ],
     "checked": [
-      "iphone-air",
-      "iphone-duo"
+      "iphone-16",
+      "iphone-17"
     ],
     "errors": {},
     "unknown_parts": 10,
-    "matched": 4,
-    "pending": 3,
+    "matched": 1,
+    "pending": 2,
     "requests": 3,
     "cutoff": "",
     "saved": true
@@ -47,8 +47,8 @@
       "implemented": 14,
       "unimplemented": 11,
       "blocked": 5,
-      "robots_unreachable": 5,
-      "unreachable": 5,
+      "robots_unreachable": 0,
+      "unreachable": 3,
       "table": [
         {
           "source_id": "POKEMON_CENTER_ONLINE",
@@ -124,11 +124,11 @@
           "source_id": "MUGIWARA_STORE",
           "retailer": "ONE PIECE 麦わらストア",
           "adapter": "mugiwara_store_lottery",
-          "state": "SOURCE_UNREACHABLE",
+          "state": "SOURCE_FAILED",
           "health": "FAILED",
           "blocked": false,
-          "robots": "robots_unreachable",
-          "unreachable": true
+          "robots": null,
+          "unreachable": false
         },
         {
           "source_id": "TOYSRUS",
@@ -167,7 +167,7 @@
           "state": "SOURCE_UNREACHABLE",
           "health": "FAILED",
           "blocked": false,
-          "robots": "robots_unreachable",
+          "robots": null,
           "unreachable": true
         },
         {
@@ -187,7 +187,7 @@
           "state": "SOURCE_UNREACHABLE",
           "health": "FAILED",
           "blocked": false,
-          "robots": "robots_unreachable",
+          "robots": null,
           "unreachable": true
         },
         {
@@ -197,7 +197,7 @@
           "state": "SOURCE_UNREACHABLE",
           "health": "FAILED",
           "blocked": false,
-          "robots": "robots_unreachable",
+          "robots": null,
           "unreachable": true
         },
         {
@@ -214,11 +214,11 @@
           "source_id": "RAKUTEN_BOOKS",
           "retailer": "楽天ブックス",
           "adapter": null,
-          "state": "SOURCE_UNREACHABLE",
-          "health": "FAILED",
+          "state": "SOURCE_NOT_MONITORED",
+          "health": "OK_NO_EVENTS",
           "blocked": false,
-          "robots": "robots_unreachable",
-          "unreachable": true
+          "robots": null,
+          "unreachable": false
         },
         {
           "source_id": "SEVEN_NET",
@@ -322,9 +322,9 @@
     "unknown_official_products": 58,
     "apple_candidates": 15,
     "tcg_products": 56,
-    "event_candidates": 230,
+    "event_candidates": 231,
     "review_required_announcements": 4,
-    "matched_events": 63,
+    "matched_events": 64,
     "stale_events": 163,
     "approved_events": 0,
     "registered_events": 0
@@ -334,8 +334,8 @@
     "implemented": 14,
     "unimplemented": 11,
     "blocked": 5,
-    "robots_unreachable": 5,
-    "unreachable": 5,
+    "robots_unreachable": 0,
+    "unreachable": 3,
     "table": [
       {
         "source_id": "POKEMON_CENTER_ONLINE",
@@ -411,11 +411,11 @@
         "source_id": "MUGIWARA_STORE",
         "retailer": "ONE PIECE 麦わらストア",
         "adapter": "mugiwara_store_lottery",
-        "state": "SOURCE_UNREACHABLE",
+        "state": "SOURCE_FAILED",
         "health": "FAILED",
         "blocked": false,
-        "robots": "robots_unreachable",
-        "unreachable": true
+        "robots": null,
+        "unreachable": false
       },
       {
         "source_id": "TOYSRUS",
@@ -454,7 +454,7 @@
         "state": "SOURCE_UNREACHABLE",
         "health": "FAILED",
         "blocked": false,
-        "robots": "robots_unreachable",
+        "robots": null,
         "unreachable": true
       },
       {
@@ -474,7 +474,7 @@
         "state": "SOURCE_UNREACHABLE",
         "health": "FAILED",
         "blocked": false,
-        "robots": "robots_unreachable",
+        "robots": null,
         "unreachable": true
       },
       {
@@ -484,7 +484,7 @@
         "state": "SOURCE_UNREACHABLE",
         "health": "FAILED",
         "blocked": false,
-        "robots": "robots_unreachable",
+        "robots": null,
         "unreachable": true
       },
       {
@@ -501,11 +501,11 @@
         "source_id": "RAKUTEN_BOOKS",
         "retailer": "楽天ブックス",
         "adapter": null,
-        "state": "SOURCE_UNREACHABLE",
-        "health": "FAILED",
+        "state": "SOURCE_NOT_MONITORED",
+        "health": "OK_NO_EVENTS",
         "blocked": false,
-        "robots": "robots_unreachable",
-        "unreachable": true
+        "robots": null,
+        "unreachable": false
       },
       {
         "source_id": "SEVEN_NET",

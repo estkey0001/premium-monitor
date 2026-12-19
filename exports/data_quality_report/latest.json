@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T20:21:29+09:00",
+  "generated_at": "2026-12-19T19:58:55+09:00",
   "collection": {
     "total_shops": 16,
     "shops_with_success": 3,
@@ -15,11 +15,11 @@
     "current_success_rate_pct": 30.3,
     "delta_pct": 0.0,
     "trend": "横ばい",
-    "moving_avg_7d_pct": 29.2,
+    "moving_avg_7d_pct": 29.4,
     "top5_failure_reasons": [
       {
-        "reason": "http_403",
-        "count": 12
+        "reason": "robots_forbidden",
+        "count": 14
       },
       {
         "reason": "product_not_listed",
@@ -41,8 +41,8 @@
   },
   "failure_reasons": [
     {
-      "reason": "http_403",
-      "count": 12
+      "reason": "robots_forbidden",
+      "count": 14
     },
     {
       "reason": "product_not_listed",
@@ -70,10 +70,6 @@
     },
     {
       "reason": "service_unavailable",
-      "count": 2
-    },
-    {
-      "reason": "site_blocked",
       "count": 2
     },
     {
@@ -123,7 +119,7 @@
       "ok": 0,
       "failed": 4,
       "success_rate_pct": 0,
-      "top_reason": "http_403",
+      "top_reason": "robots_forbidden",
       "optional": true
     },
     {
@@ -147,7 +143,7 @@
       "ok": 0,
       "failed": 2,
       "success_rate_pct": 0,
-      "top_reason": "http_403",
+      "top_reason": "robots_forbidden",
       "optional": true
     },
     {
@@ -171,7 +167,7 @@
       "ok": 0,
       "failed": 6,
       "success_rate_pct": 0,
-      "top_reason": "http_403",
+      "top_reason": "robots_forbidden",
       "optional": false
     },
     {
@@ -211,7 +207,7 @@
       "ok": 0,
       "failed": 2,
       "success_rate_pct": 0,
-      "top_reason": "site_blocked",
+      "top_reason": "robots_forbidden",
       "optional": true
     },
     {
@@ -269,62 +265,62 @@
   "consecutive_failed_shops": [
     {
       "shop_id": "2ndstreet",
-      "consecutive_failures": 298
+      "consecutive_failures": 299
     },
     {
       "shop_id": "bookoff",
-      "consecutive_failures": 298
+      "consecutive_failures": 299
     },
     {
       "shop_id": "dosupara",
-      "consecutive_failures": 298
+      "consecutive_failures": 299
     },
     {
       "shop_id": "geo_mobile",
-      "consecutive_failures": 298
+      "consecutive_failures": 299
     },
     {
       "shop_id": "hardoff",
-      "consecutive_failures": 298
+      "consecutive_failures": 299
     },
     {
       "shop_id": "janpara",
-      "consecutive_failures": 298
+      "consecutive_failures": 299
     },
     {
       "shop_id": "pasoko",
-      "consecutive_failures": 298
+      "consecutive_failures": 299
     },
     {
       "shop_id": "sofmap",
-      "consecutive_failures": 298
+      "consecutive_failures": 299
     },
     {
       "shop_id": "surugaya",
-      "consecutive_failures": 298
+      "consecutive_failures": 299
     },
     {
       "shop_id": "tsutaya",
-      "consecutive_failures": 298
+      "consecutive_failures": 299
     },
     {
       "shop_id": "iosys",
-      "consecutive_failures": 231
+      "consecutive_failures": 232
     },
     {
       "shop_id": "netoff",
-      "consecutive_failures": 158
+      "consecutive_failures": 159
     },
     {
       "shop_id": "geo",
-      "consecutive_failures": 90
+      "consecutive_failures": 91
     }
   ],
   "improvement_priority": [
     {
       "shop_id": "iosys",
       "failed": 6,
-      "top_reason": "http_403",
+      "top_reason": "robots_forbidden",
       "priority": "required"
     },
     {

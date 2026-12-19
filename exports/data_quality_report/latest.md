@@ -1,4 +1,4 @@
-# データ取得品質レポート（2026-12-18 20:21 JST）
+# データ取得品質レポート（2026-12-19 19:58 JST）
 
 ## 取得成功率
 - 全対象店舗数: 16
@@ -10,22 +10,22 @@
 - 前回成功率: 30.3%
 - 今回成功率: 30.3%
 - 変化: 0.0pt（横ばい）
-- 7日移動平均: 29.2%
-- 主要失敗理由 TOP5: http_403 12, product_not_listed 6, rate_limited_429 6, robots_unreachable 4, price_not_found 4
+- 7日移動平均: 29.4%
+- 主要失敗理由 TOP5: robots_forbidden 14, product_not_listed 6, rate_limited_429 6, robots_unreachable 4, price_not_found 4
 
 ## 店舗別成功率（低い順）
-- 2ndstreet（optional）: 0%（OK 0/失敗 4・http_403）
+- 2ndstreet（optional）: 0%（OK 0/失敗 4・robots_forbidden）
 - bookoff（optional）: 0%（OK 0/失敗 0・not_supported）
 - dosupara（optional）: 0%（OK 0/失敗 2・http_404）
-- geo（optional）: 0%（OK 0/失敗 2・http_403）
+- geo（optional）: 0%（OK 0/失敗 2・robots_forbidden）
 - geo_mobile（optional）: 0%（OK 0/失敗 4・robots_unreachable）
 - hardoff（optional）: 0%（OK 0/失敗 2・http_404）
-- iosys: 0%（OK 0/失敗 6・http_403）
+- iosys: 0%（OK 0/失敗 6・robots_forbidden）
 - janpara（optional）: 0%（OK 0/失敗 6・rate_limited_429）
 - netoff（optional）: 0%（OK 0/失敗 4・price_not_found）
 - pasoko（optional）: 0%（OK 0/失敗 2・product_not_listed）
 - sofmap（optional）: 0%（OK 0/失敗 2・service_unavailable）
-- surugaya（optional）: 0%（OK 0/失敗 2・site_blocked）
+- surugaya（optional）: 0%（OK 0/失敗 2・robots_forbidden）
 
 ## 商品別成功率
 - ps5_pro: 0.0%
@@ -47,27 +47,27 @@
 - r5ii: 100.0%
 
 ## 連続失敗店舗（2回以上）
-- 2ndstreet: 298回連続
-- bookoff: 298回連続
-- dosupara: 298回連続
-- geo_mobile: 298回連続
-- hardoff: 298回連続
-- janpara: 298回連続
-- pasoko: 298回連続
-- sofmap: 298回連続
-- surugaya: 298回連続
-- tsutaya: 298回連続
-- iosys: 231回連続
-- netoff: 158回連続
-- geo: 90回連続
+- 2ndstreet: 299回連続
+- bookoff: 299回連続
+- dosupara: 299回連続
+- geo_mobile: 299回連続
+- hardoff: 299回連続
+- janpara: 299回連続
+- pasoko: 299回連続
+- sofmap: 299回連続
+- surugaya: 299回連続
+- tsutaya: 299回連続
+- iosys: 232回連続
+- netoff: 159回連続
+- geo: 91回連続
 
 ## 改善優先順位（required店舗）
-1. iosys（失敗6 / http_403）
+1. iosys（失敗6 / robots_forbidden）
 2. mobile_ichiban（失敗4 / product_not_listed）
 3. kaitori_shouten（失敗2 / suspicious_rejected）
 
 ## 失敗理由（内訳）
-- http_403: 12件
+- robots_forbidden: 14件
 - product_not_listed: 6件
 - rate_limited_429: 6件
 - robots_unreachable: 4件
@@ -75,7 +75,6 @@
 - http_404: 4件
 - not_supported: 4件
 - service_unavailable: 2件
-- site_blocked: 2件
 - suspicious_rejected: 2件
 
 ## 有効データ量（新品・未使用 / 14日以内 / price>0）

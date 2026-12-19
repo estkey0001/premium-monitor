@@ -1,6 +1,6 @@
 # Normalized Price Observations
 
-生成: 2026-12-18 20:21 JST
+生成: 2026-12-19 19:58 JST
 
 全価格（買取/販売/出品/落札/海外/下取/公式）を単一スキーマに正規化。
 `price_role`（buy/sell/official/trade_in）を必ず付与し、
@@ -70,7 +70,7 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 | Apple Watch Ultra 3 | official | official_price | ¥128,800 | medium | 9999.0d | メーカー公式/定価 |
 | AirPods Pro 3 | official | official_price | ¥42,800 | high | 0.8d | メーカー公式/定価 |
 | AirPods Max | official | official_price | ¥84,800 | medium | 9999.0d | メーカー公式/定価 |
-| Nintendo Switch 2 | official | official_price | ¥59,980 | high | 71.8d | メーカー公式/定価 |
+| Nintendo Switch 2 | official | official_price | ¥59,980 | high | 72.8d | メーカー公式/定価 |
 | Nintendo Switch 2 マリオカ | official | official_price | ¥59,980 | medium | 9999.0d | メーカー公式/定価 |
 | PlayStation 5 Pro | official | official_price | ¥137,980 | high | 0.8d | メーカー公式/定価 |
 | PlayStation 5 Digital  | official | official_price | ¥72,980 | medium | 9999.0d | メーカー公式/定価 |
@@ -92,14 +92,14 @@ ranking / sedori / LP はこの定義（src/market/normalized_prices.py）を唯
 | Canon EOS R5 Mark II | sell | buyback_price | ¥362,000 | used_s | 0.1d | フジヤカメラ |
 | Nikon Zf | sell | buyback_price | ¥152,000 | used_s | 0.1d | フジヤカメラ |
 | iPhone 17 Pro 256GB SI | sell | buyback_price | ¥180,000 | new_unopened_simfree | 0.1d | 買取商店 |
-| iPhone 17 Pro 256GB SI | sell | buyback_price | ¥185,000 | new_unopened_simfree | 0.1d | 買取一丁目 |
+| iPhone 17 Pro 256GB SI | sell | buyback_price | ¥186,000 | new_unopened_simfree | 0.1d | 買取一丁目 |
 | iPhone 17 Pro 512GB SI | sell | buyback_price | ¥204,500 | new_unopened_simfree | 0.1d | 買取商店 |
 | iPhone 17 Pro 512GB SI | sell | buyback_price | ¥204,500 | new_unopened_simfree | 0.1d | 買取一丁目 |
 | iPhone 17 Pro Max 256G | sell | buyback_price | ¥197,000 | new_unopened_simfree | 0.1d | モバイル一番 |
 | iPhone 17 Pro Max 256G | sell | buyback_price | ¥197,000 | new_unopened_simfree | 0.1d | 買取商店 |
 | iPhone 17 Pro Max 256G | sell | buyback_price | ¥197,000 | new_unopened_simfree | 0.1d | 買取一丁目 |
 | iPhone 17 Pro Max 512G | sell | buyback_price | ¥220,000 | new_unopened_simfree | 0.1d | 買取一丁目 |
-| Nintendo Switch 2 | sell | buyback_price | ¥54,300 | new_unopened | 0.1d | 買取商店 |
+| Nintendo Switch 2 | sell | buyback_price | ¥54,000 | new_unopened | 0.1d | 買取商店 |
 | iPhone 17 256GB SIMフリー | sell | buyback_price | ¥141,000 | new_unopened_simfree | 0.1d | 買取商店 |
 | AirPods Pro 3 | sell | buyback_price | ¥30,500 | new_unopened | 0.1d | 買取商店 |
 | iPhone Air 256GB SIMフリ | sell | buyback_price | ¥133,500 | new_unopened_simfree | 0.1d | 買取商店 |

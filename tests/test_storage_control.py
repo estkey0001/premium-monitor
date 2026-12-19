@@ -480,11 +480,11 @@ def test_商品マスターの当時の履歴が無く_根拠の無い履歴だ�
 def test_price_history_公式定価の点に添える根拠URLは_レジストリに登録された公式URLを正規化したものだけ():
     from src.market import price_history as ph
     base = {"product_id": "prod_iphone17_256", "price_role": "official", "canonical_price_type": "RETAIL", "freshness_basis": "verified", "source_name": "メーカー公式/定価",
-            "price": 159800, "observed_at": "2026-12-10", "rejection_reason": ""}
+            "price": 159800, "observed_at": "2026-12-10", "rejection_reason": "", "capacity": "256GB"}
     good = "https://www.apple.com/jp/shop/buy-iphone/iphone-17"
     pts = lambda h: list(h["series"].values())[0]["points"][0]   # noqa: E731
     assert pts(ph.merge(None, [{**base, "item_url": good + "?utm_source=x#top"}], now=NOW))["url"] == good        # 不要なクエリ・フラグメントを除去
     for i, bad in enumerate(["https://example.invalid/other-product", "https://www.apple.com/", good + "?access_token=ABC", "https://u:p@www.apple.com/jp/shop/buy-iphone/iphone-17",
                              "http://www.apple.com/jp/shop/buy-iphone/iphone-17"]):
         h = ph.merge(None, [{**base, "observed_at": f"2026-12-1{i}", "item_url": bad}], now=NOW)
-        assert "url" not in pts(h) and "ABC" not in json.dumps(h)                                                  # 保存しない（秘密らしい値は JSON のどこにも残らない）
+        assert not h["series"] and "ABC" not in json.dumps(h)                                                      # URL を検証できない観測は価格点ごと保存しない（秘密らしい値は JSON のどこにも残らない）

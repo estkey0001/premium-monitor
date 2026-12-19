@@ -20,14 +20,17 @@ GOOD = "https://www.apple.com/jp/shop/buy-iphone/iphone-17"
 PRODUCTS = {p["id"]: p for p in yaml.safe_load((ROOT / "config/products.yaml").read_text(encoding="utf-8"))["products"]}
 
 
+SEL = {"capacity": "256GB"}        # 共通の商品ページ（容量・色の SKU が複数）は、観測が対象の容量を示したときだけ確定する
+
+
 def ok(url, pid=PID, product=None):
-    return oe.official_url_check(pid, url, product)[0]
+    return oe.official_url_check(pid, url, product, SEL if pid in ("prod_iphone17_256", "prod_iphoneair_256", "prod_iphoneduo_256") else None)[0]
 
 
 def test_1_正しい公式商品ページは採用し_正規化した_URL_を返す():
-    assert oe.official_url_check(PID, GOOD, PRODUCTS[PID]) == (True, "ok", GOOD)
-    assert oe.official_url_check(PID, GOOD + "/", PRODUCTS[PID])[2] == GOOD                       # 末尾スラッシュ
-    assert oe.official_url_check(PID, "https://WWW.APPLE.COM:443/jp/shop/buy-iphone/iphone-17#x", PRODUCTS[PID])[2] == GOOD   # ホストの大文字・既定ポート・フラグメント
+    assert oe.official_url_check(PID, GOOD, PRODUCTS[PID], SEL) == (True, "ok", GOOD)
+    assert oe.official_url_check(PID, GOOD + "/", PRODUCTS[PID], SEL)[2] == GOOD                       # 末尾スラッシュ
+    assert oe.official_url_check(PID, "https://WWW.APPLE.COM:443/jp/shop/buy-iphone/iphone-17#x", PRODUCTS[PID], SEL)[2] == GOOD   # ホストの大文字・既定ポート・フラグメント
 
 
 @pytest.mark.parametrize("url", ["https://example.invalid/other-product", "https://example.invalid/other-model", "https://example.invalid/item?token=DEMO"])
@@ -50,7 +53,7 @@ def test_4_公式トップページ_カテゴリページは採用しない(url)
 def test_5_別の容量_色_型番_JAN_メーカーは採用しない():
     air = PRODUCTS["prod_iphoneair_256"]
     air_url = "https://www.apple.com/jp/shop/buy-iphone/iphone-air"
-    assert oe.official_url_check("prod_iphoneair_256", air_url, air)[0]
+    assert oe.official_url_check("prod_iphoneair_256", air_url, air, SEL)[0]
     assert oe.official_url_check("prod_iphoneair_256", air_url, {**air, "capacity": "512GB"})[1] == "capacity_mismatch"
     ps5 = PRODUCTS["prod_ps5_pro"]
     u = "https://pur.store.sony.jp/ps5/products/ps5/CFI-7100B01_purchase/"
@@ -84,7 +87,7 @@ def test_9_認証情報_セッションID_トークンらしいクエリは_URL_
 
 
 def test_9b_その他のクエリは除去して保存する_商品識別用のクエリは登録されたものだけ残す(monkeypatch):
-    assert oe.official_url_check(PID, GOOD + "?utm_source=a&utm_medium=b")[2] == GOOD                  # 追跡用だけは除去して採用
+    assert oe.official_url_check(PID, GOOD + "?utm_source=a&utm_medium=b", None, SEL)[2] == GOOD                  # 追跡用だけは除去して採用
     assert not oe.official_url_check(PID, GOOD + "?utm_source=a&ref=b")[0]                              # 識別用か判断できないキー（ref）は、除去して公式と認めない
     o = oe._registry()
     reg = "https://maker.example/Product/Detail.aspx?shop=0&pid=S1"
@@ -122,7 +125,7 @@ def test_10_観測日時の正当性_未来_不正_古すぎる値は拒否(at, 
 
 def test_11_価格改定前の正当な公式履歴も_根拠があれば採用する():
     for price, at in ((150000, "2026-08-01"), (159800, "2026-12-10")):
-        assert oe.point_ok({"at": at, "price": price, "url": GOOD}, PID, PRODUCTS[PID], NOW) == (True, "ok")
+        assert oe.point_ok({"at": at, "price": price, "url": GOOD, "capacity": "256GB"}, PID, PRODUCTS[PID], NOW) == (True, "ok")
 
 
 @pytest.mark.parametrize("pt", [{"at": "2026-12-10", "price": 159800}, {"at": "2026-12-10", "price": 159800, "url": "https://kaitori.example/iphone17"},
@@ -192,8 +195,8 @@ def test_秘密らしい値を含む_URLは_履歴_逆引きの出力_標準出�
                           "price": 100000 + i, "observed_at": f"2026-12-0{i + 1}", "rejection_reason": "", "item_url": u}], now=NOW)
     dumped = json.dumps(h, ensure_ascii=False)
     assert SECRET not in dumped
-    stored = [p.get("url") for p in list(h["series"].values())[0]["points"]]
-    assert stored == [None, None, None, None]                                                      # 認証情報入り・識別用か分からないクエリ付きは保存しない（フラグメントだけの URL は別テスト）
+    stored = [p.get("url") for s_ in h["series"].values() for p in s_["points"]]
+    assert stored == []                                                      # 認証情報入り・識別用か分からないクエリ付きは保存しない（フラグメントだけの URL は別テスト）
     # 2) すでに履歴に入っている秘密入りの URL（過去の履歴）: 逆引きは採用せず、出力にも出さない。履歴ファイルは書き換えない
     root = _official_root_hostile(tmp_path, hostile)
     before = (root / "exports/price_history/latest.json").read_bytes()

@@ -25,7 +25,14 @@ RICOH_LIST = "https://ricohimagingstore.com/Form/Product/ProductList.aspx?shop=0
 RICOH_DETAIL = "https://ricohimagingstore.com/Form/Product/ProductDetail.aspx?shop=0&pid=S0001551"
 
 
-def assess(pid, url, product=None, obs=None):
+MULTI = ("prod_iphone17_256", "prod_iphoneair_256", "prod_iphoneduo_256")
+
+
+def assess(pid, url, product=None, obs=None, sel=True):
+    """sel=True: 共通の商品ページ（複数 SKU）では、観測が対象の容量を示した状態で評価する（URL・商品側の検証を単独で試すため）。
+    sel=False: 何も選択していない観測（共通ページの確定ルールを試す）。"""
+    if sel and obs is None and pid in MULTI:
+        obs = {"capacity": "256GB"}
     return oe.official_url_assess(pid, url, product, obs)
 
 
@@ -46,8 +53,8 @@ def test_1_512GBの商品に256GBの登録ページを当てない(monkeypatch):
     monkeypatch.setitem(reg.VERIFIED_URLS, "SYNTH_p512", {"source": "src_apple_jp", "url": A17, "link_type": "item", "price": 1, "conf": "high", "checked_on": "2026-10-08", "price_kind": "official_direct"})
     monkeypatch.setitem(reg.OFFICIAL_DIRECT_OFFERS, "SYNTH_p512", {"url": A17, "capacity": "512GB"})
     p = {"id": "SYNTH_p512", "name": "iPhone 17 512GB", "brand": "Apple"}
-    assert assess("SYNTH_p512", A17 + "?capacity=256GB", p)["reason"] == "identity_query_mismatch"
-    assert assess("SYNTH_p512", A17 + "?capacity=512GB", p)["ok"]
+    assert assess("SYNTH_p512", A17 + "?capacity=256GB", p, {"capacity": "512GB"})["reason"] == "identity_query_mismatch"
+    assert assess("SYNTH_p512", A17 + "?capacity=512GB", p, {"capacity": "512GB"})["ok"]
     assert assess("prod_iphone17_256", A17, {"id": "prod_iphone17_256", "name": "iPhone 17 512GB", "brand": "Apple"})["reason"] == "capacity_mismatch"
 
 
@@ -61,11 +68,13 @@ def test_2_ProとPro_Maxを取り違えない(pid, url):
 
 # 3. 色違い
 def test_3_色クエリは商品マスターの色と一致するときだけ(monkeypatch):
-    assert assess("prod_iphone17_256", A17 + "?color=black")["reason"] == "identity_query_unverifiable"       # 色の照合先が無い → 公式と認めない
+    assert assess("prod_iphone17_256", A17 + "?color=black")["ok"]                                          # 登録された色違いの SKU の色の範囲（Black）
+    assert assess("prod_iphone17_256", A17 + "?color=red")["reason"] == "identity_query_mismatch"         # 登録された色の範囲外
+    assert assess("prod_airpods_pro3", "https://www.apple.com/jp/shop/buy-airpods/airpods-pro-3?color=black")["reason"] == "identity_query_unverifiable"   # 色の照合先が無い → 公式と認めない
     monkeypatch.setitem(reg.IDENTITY_EVIDENCE, "prod_iphone17_256", {**reg.IDENTITY_EVIDENCE["prod_iphone17_256"], "color": "Black"})
     assert assess("prod_iphone17_256", A17 + "?color=white")["reason"] == "identity_query_mismatch"
     assert assess("prod_iphone17_256", A17 + "?color=black")["ok"]
-    assert assess("prod_iphone17_256", A17, {"id": "prod_iphone17_256", "name": "iPhone 17 256GB", "brand": "Apple", "color": "White"})["reason"] == "color_mismatch"
+    assert assess("prod_iphone17_256", A17, {"id": "prod_iphone17_256", "name": "iPhone 17 256GB", "brand": "Apple", "color": "Red"})["reason"] == "color_mismatch"
 
 
 # 4. 国内版と海外版
@@ -164,6 +173,7 @@ def test_12_レジストリに無い商品_URLだけでは決められない():
 
 # ── 保存側（price_history）──
 def _obs(url, **extra):
+    extra = {"capacity": "256GB", **extra}
     return {"product_id": "prod_iphone17_256", "source_name": "公式", "price_role": "official", "canonical_price_type": "RETAIL", "freshness_basis": "verified",
             "price": 159800, "observed_at": "2026-12-07", "item_url": url, **extra}
 
@@ -174,21 +184,26 @@ def _point(url, **extra):
     return pts[0]
 
 
-def test_保存_512GBクエリのURLは保存しない_256GBと追跡用除去は正規化して保存する():
-    assert "url" not in _point(A17 + "?capacity=512GB")
+def _no_point(url, **extra):
+    return not ph.merge(None, [_obs(url, **extra)], now=NOW)["series"]
+
+
+def test_保存_512GBクエリのURLは価格点ごと保存しない_256GBと追跡用除去は正規化して保存する():
+    assert _no_point(A17 + "?capacity=512GB")
     assert _point(A17 + "?capacity=256GB&utm_source=x")["url"] == A17 + "?capacity=256GB"
     assert _point(A17 + "?utm_campaign=y")["url"] == A17
-    assert "url" not in _point(A17 + "?foo=1")
-    assert "url" not in _point(A17 + "?capacity=256GB&capacity=256GB")
+    assert _no_point(A17 + "?foo=1")
+    assert _no_point(A17 + "?capacity=256GB&capacity=256GB")
 
 
 def test_保存_観測の識別情報が矛盾すれば保存しない():
-    assert "url" not in _point(A17, capacity="512GB")
+    assert _no_point(A17, capacity="512GB")
     assert _point(A17, capacity="256GB")["url"] == A17
-    assert "url" not in _point(A17, sku=["a", "b"])
+    assert "url" not in _point(A17, sku=["MG674J/A", "MG684J/A"])            # 複数 SKU が同時に含まれ、対象行を決められない: 参考（URL なし）
+    assert _point(A17, sku=["MG674J/A", "MG684J/A"])["basis"] == "reference"
 
 
 def test_保存_判定_採用側も同じ判定():
     pt = {"at": "2026-12-07", "price": 159800, "url": A17 + "?capacity=512GB"}
     assert oe.point_ok(pt, "prod_iphone17_256", None, NOW) == (False, "identity_query_mismatch")
-    assert oe.point_ok({**pt, "url": A17}, "prod_iphone17_256", None, NOW)[0]
+    assert oe.point_ok({**pt, "url": A17, "capacity": "256GB"}, "prod_iphone17_256", None, NOW)[0]
